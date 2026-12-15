@@ -327,55 +327,199 @@ function renderQuizResults(results) {
         </div>
     `;
 }
-
 // ============ PRACTICE EXAMS ============
+// Full-length exams mirror the real test: 160 questions, 3 hours, forward-only,
+// weighted by the official domain percentages. Full exams 1 and 2 draw from
+// examBank with no overlap; the half and quick exams are random draws.
+
+const EXAM_DOMAINS = ['domain1', 'domain2', 'domain3', 'domain4', 'domain5', 'domain6'];
+const EXAM_PASS_TARGET = 70; // ISC2 does not publish a pass mark; 70% is our study target
+const EXAM_STATE_KEY = 'isc2-exam-in-progress';
+
+const EXAM_CONFIGS = {
+    '1':      { title: 'Full Practice Exam 1', minutes: 180, counts: [16, 27, 30, 29, 31, 27] },
+    '2':      { title: 'Full Practice Exam 2', minutes: 180, counts: [16, 27, 30, 29, 31, 27] },
+    'half':   { title: 'Half-Length Exam',     minutes: 90,  counts: [8, 14, 15, 14, 16, 13] },
+    'random': { title: 'Quick Random Exam',    minutes: 56,  counts: [5, 9, 9, 9, 10, 8] }
+};
 
 let currentExam = null;
 let examTimer = null;
 let examTimeRemaining = 0;
 
+function escapeHtml(text) {
+    return String(text)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function seededShuffle(array, seed) {
+    const shuffled = [...array];
+    let s = seed;
+    const rand = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+function randomShuffle(array) {
+    return seededShuffle(array, Math.floor(Math.random() * 233280));
+}
+
+function tagQuestion(q, domain) {
+    return { ...q, domain, domainName: quizData[domain]?.name || domain };
+}
+
+function buildExamQuestions(key) {
+    const config = EXAM_CONFIGS[key];
+    let questions = [];
+
+    if (key === '1' || key === '2') {
+        // Fixed split of the exam bank: exam 1 takes the first slice, exam 2 the next
+        const part = key === '1' ? 0 : 1;
+        EXAM_DOMAINS.forEach((domain, i) => {
+            const n = config.counts[i];
+            const pool = seededShuffle(examBank[domain] || [], 1000 + i);
+            questions.push(...pool.slice(part * n, part * n + n).map(q => tagQuestion(q, domain)));
+        });
+        return seededShuffle(questions, 4242 + part);
+    }
+
+    let counts = [...config.counts];
+    let pools = {};
+    if (key === 'half') {
+        EXAM_DOMAINS.forEach(d => { pools[d] = examBank[d] || []; });
+    } else {
+        // Quick exam: quizzes + exam bank + scenarios, optionally tilted to weak domains
+        EXAM_DOMAINS.forEach(d => { pools[d] = [...(quizData[d]?.questions || []), ...(examBank[d] || [])]; });
+        scenarioQuestions.forEach(sq => {
+            const d = sq.domains[0];
+            if (pools[d]) pools[d].push({ ...sq, question: `SCENARIO: ${sq.scenario}\n\n${sq.question}` });
+        });
+        if (document.getElementById('adaptive-mode-toggle')?.checked) {
+            const weak = getWeakDomains();
+            weak.slice(0, 3).forEach(d => {
+                const i = EXAM_DOMAINS.indexOf(d);
+                if (i >= 0) counts[i] += 4;
+            });
+            // Keep the total at 50 by trimming the strongest domains
+            let extra = counts.reduce((a, b) => a + b, 0) - 50;
+            for (let i = 0; extra > 0 && i < 50; i++) {
+                const idx = EXAM_DOMAINS.findIndex((d, j) => !weak.includes(d) && counts[j] > 3);
+                if (idx < 0) break;
+                counts[idx]--; extra--;
+            }
+        }
+    }
+    EXAM_DOMAINS.forEach((domain, i) => {
+        questions.push(...randomShuffle(pools[domain]).slice(0, counts[i]).map(q => tagQuestion(q, domain)));
+    });
+    return randomShuffle(questions);
+}
+
 function setupPracticeExams() {
     document.querySelectorAll('.start-exam-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            const examNum = btn.dataset.exam;
-            if (confirm('This practice exam has 50 questions and a 56-minute time limit. The exam uses forward-only navigation like the real exam. Ready to begin?')) {
-                startPracticeExam(examNum);
+            const key = btn.dataset.exam;
+            const config = EXAM_CONFIGS[key];
+            if (!config) return;
+            const total = config.counts.reduce((a, b) => a + b, 0);
+            if (confirm(`${config.title}: ${total} questions, ${config.minutes} minutes, forward-only like the real exam. Your progress is saved if you close the page. Ready to begin?`)) {
+                startPracticeExam(key);
             }
         });
     });
+    offerExamResume();
 }
 
-function startPracticeExam(examNum) {
-    const examKey = 'exam' + examNum;
+function startPracticeExam(key) {
+    const config = EXAM_CONFIGS[key];
+    const questions = buildExamQuestions(key);
     currentExam = {
-        number: examNum,
-        questions: [...practiceExams[examKey]],
-        startTime: new Date(),
-        answers: new Array(50).fill(null)
+        key,
+        title: config.title,
+        minutes: config.minutes,
+        questions,
+        answers: new Array(questions.length).fill(null),
+        flagged: [],
+        index: 0
     };
-    currentQuestionIndex = 0;
-    examTimeRemaining = 56 * 60; // 56 minutes in seconds
+    examTimeRemaining = config.minutes * 60;
+    beginExam();
+}
 
+function beginExam() {
+    document.querySelector('.exam-selector').style.display = 'none';
+    const infoBar = document.querySelector('.exam-info-bar');
+    if (infoBar) infoBar.style.display = 'none';
+    const toggle = document.querySelector('.exam-mode-toggle');
+    if (toggle) toggle.style.display = 'none';
+    document.getElementById('exam-resume-banner')?.remove();
     startExamTimer();
     renderExamQuestion();
 }
 
-function startExamTimer() {
-    const timerDisplay = document.createElement('div');
-    timerDisplay.id = 'exam-timer';
-    timerDisplay.className = 'exam-timer';
-    document.body.appendChild(timerDisplay);
+function saveExamState() {
+    if (!currentExam) return;
+    try {
+        localStorage.setItem(EXAM_STATE_KEY, JSON.stringify({ ...currentExam, timeRemaining: examTimeRemaining }));
+    } catch (e) { /* storage full: exam still works, just can't resume */ }
+}
 
+function clearExamState() {
+    localStorage.removeItem(EXAM_STATE_KEY);
+}
+
+function offerExamResume() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(EXAM_STATE_KEY)); } catch (e) { saved = null; }
+    if (!saved || !saved.questions) return;
+    const container = document.getElementById('exam-container');
+    const banner = document.createElement('div');
+    banner.id = 'exam-resume-banner';
+    banner.className = 'info-box';
+    const mins = Math.ceil(saved.timeRemaining / 60);
+    banner.innerHTML = `
+        <h3>You have an unfinished exam</h3>
+        <p>${escapeHtml(saved.title)}: question ${saved.index + 1} of ${saved.questions.length}, about ${mins} minutes left. The timer was paused while you were away.</p>
+        <button class="exam-nav-btn" id="resume-exam-btn">Resume exam</button>
+        <button class="exam-nav-btn secondary" id="discard-exam-btn">Discard it</button>
+    `;
+    container.parentNode.insertBefore(banner, container);
+    document.getElementById('resume-exam-btn').addEventListener('click', () => {
+        currentExam = saved;
+        examTimeRemaining = saved.timeRemaining;
+        delete currentExam.timeRemaining;
+        beginExam();
+    });
+    document.getElementById('discard-exam-btn').addEventListener('click', () => {
+        clearExamState();
+        banner.remove();
+    });
+}
+
+function formatTime(totalSeconds) {
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    return (h > 0 ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(s).padStart(2, '0')}`;
+}
+
+function updateTimerDisplay() {
+    const el = document.getElementById('exam-timer');
+    if (!el) return;
+    el.textContent = `⏱ ${formatTime(Math.max(0, examTimeRemaining))}`;
+    el.classList.toggle('warning', examTimeRemaining <= 600);
+}
+
+function startExamTimer() {
+    clearInterval(examTimer);
     examTimer = setInterval(() => {
         examTimeRemaining--;
-        const minutes = Math.floor(examTimeRemaining / 60);
-        const seconds = examTimeRemaining % 60;
-        timerDisplay.textContent = `Time: ${minutes}:${seconds.toString().padStart(2, '0')}`;
-
-        if (examTimeRemaining <= 300) {
-            timerDisplay.classList.add('warning');
-        }
-
+        updateTimerDisplay();
+        if (examTimeRemaining % 15 === 0) saveExamState();
         if (examTimeRemaining <= 0) {
             clearInterval(examTimer);
             submitPracticeExam();
@@ -385,65 +529,86 @@ function startExamTimer() {
 
 function renderExamQuestion() {
     const container = document.getElementById('exam-container');
-    const q = currentExam.questions[currentQuestionIndex];
+    const i = currentExam.index;
+    const q = currentExam.questions[i];
+    const total = currentExam.questions.length;
+    const isFlagged = currentExam.flagged.includes(i);
+    const pct = Math.round((i / total) * 100);
 
     container.innerHTML = `
         <div class="exam-header">
-            <h2>Practice Exam ${currentExam.number}</h2>
-            <div class="exam-progress">Question ${currentQuestionIndex + 1} of ${currentExam.questions.length}</div>
-            <div class="exam-domain-tag">${q.domainName}</div>
+            <h2>${escapeHtml(currentExam.title)}</h2>
+            <div class="exam-progress">Question ${i + 1} of ${total}</div>
+            <div class="exam-timer" id="exam-timer"></div>
         </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
         <div class="exam-question">
-            <h3>${q.question}</h3>
+            <h3>${escapeHtml(q.question).replace(/\n/g, '<br>')}</h3>
             <div class="exam-options">
                 ${q.options.map((opt, idx) => `
                     <label class="exam-option">
                         <input type="radio" name="exam-answer" value="${idx}">
                         <span class="option-letter">${String.fromCharCode(65 + idx)}</span>
-                        <span class="option-text">${opt}</span>
+                        <span class="option-text">${escapeHtml(opt)}</span>
                     </label>
                 `).join('')}
             </div>
         </div>
         <div class="exam-navigation">
-            <div class="exam-warning">⚠️ Forward-only: You cannot return to this question</div>
-            ${currentQuestionIndex < currentExam.questions.length - 1
+            <button class="flag-btn ${isFlagged ? 'flagged' : ''}">${isFlagged ? 'Flagged for review' : 'Flag for later review'}</button>
+            <div class="exam-warning">Forward-only: you can't return to this question</div>
+            ${i < total - 1
                 ? '<button class="exam-nav-btn next-exam-btn">Next Question</button>'
                 : '<button class="exam-nav-btn submit-exam-btn">Submit Exam</button>'}
         </div>
     `;
+    updateTimerDisplay();
+    window.scrollTo(0, 0);
 
-    // Hide the exam selector
-    document.querySelector('.exam-selector').style.display = 'none';
-    document.querySelector('.exam-info').style.display = 'none';
+    container.querySelector('.flag-btn').addEventListener('click', e => {
+        const pos = currentExam.flagged.indexOf(i);
+        if (pos >= 0) currentExam.flagged.splice(pos, 1); else currentExam.flagged.push(i);
+        const flagged = currentExam.flagged.includes(i);
+        e.target.classList.toggle('flagged', flagged);
+        e.target.textContent = flagged ? 'Flagged for review' : 'Flag for later review';
+        saveExamState();
+    });
 
-    const nextBtn = container.querySelector('.next-exam-btn');
-    const submitBtn = container.querySelector('.submit-exam-btn');
+    const recordAnswer = () => {
+        const selected = container.querySelector('input[name="exam-answer"]:checked');
+        currentExam.answers[i] = selected ? parseInt(selected.value) : null;
+    };
 
-    if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-            const selected = container.querySelector('input[name="exam-answer"]:checked');
-            currentExam.answers[currentQuestionIndex] = selected ? parseInt(selected.value) : null;
-            currentQuestionIndex++;
-            renderExamQuestion();
-        });
-    }
+    container.querySelector('.next-exam-btn')?.addEventListener('click', () => {
+        recordAnswer();
+        currentExam.index++;
+        saveExamState();
+        renderExamQuestion();
+    });
 
-    if (submitBtn) {
-        submitBtn.addEventListener('click', () => {
-            const selected = container.querySelector('input[name="exam-answer"]:checked');
-            currentExam.answers[currentQuestionIndex] = selected ? parseInt(selected.value) : null;
-            submitPracticeExam();
-        });
-    }
+    container.querySelector('.submit-exam-btn')?.addEventListener('click', () => {
+        recordAnswer();
+        submitPracticeExam();
+    });
 }
 
 function submitPracticeExam() {
     clearInterval(examTimer);
-    const timerEl = document.getElementById('exam-timer');
-    if (timerEl) timerEl.remove();
+    clearExamState();
 
     const results = calculateExamResults();
+
+    // Feed missed and flagged questions into the Review Center
+    currentExam.questions.forEach((q, idx) => {
+        const answer = currentExam.answers[idx];
+        if (answer !== null && answer !== q.correct) {
+            addWrongAnswer(q.question, answer === null ? 'No answer' : q.options[answer], q.options[q.correct], q.explanation, q.domain);
+        }
+        if (currentExam.flagged.includes(idx)) {
+            addFlaggedQuestion(q.question, q.options, q.correct, q.explanation, q.domain);
+        }
+    });
+
     renderExamResults(results);
     saveExamResult(results);
     updateDashboard();
@@ -451,74 +616,88 @@ function submitPracticeExam() {
 
 function calculateExamResults() {
     let correct = 0;
-    let domainScores = {};
+    const domainScores = {};
 
     currentExam.questions.forEach((q, idx) => {
         const isCorrect = currentExam.answers[idx] === q.correct;
         if (isCorrect) correct++;
-
-        // Track by domain
-        if (!domainScores[q.domain]) {
-            domainScores[q.domain] = { correct: 0, total: 0 };
-        }
+        if (!domainScores[q.domain]) domainScores[q.domain] = { correct: 0, total: 0 };
         domainScores[q.domain].total++;
         if (isCorrect) domainScores[q.domain].correct++;
     });
 
+    const total = currentExam.questions.length;
     return {
-        examNumber: currentExam.number,
-        total: currentExam.questions.length,
-        correct: correct,
-        percentage: Math.round((correct / currentExam.questions.length) * 100),
-        domainScores: domainScores,
-        timeUsed: 56 * 60 - examTimeRemaining,
+        examNumber: currentExam.key,
+        title: currentExam.title,
+        total,
+        correct,
+        percentage: Math.round((correct / total) * 100),
+        domainScores,
+        timeUsed: currentExam.minutes * 60 - Math.max(0, examTimeRemaining),
         timestamp: new Date().toISOString()
     };
 }
 
 function renderExamResults(results) {
     const container = document.getElementById('exam-container');
+    const passed = results.percentage >= EXAM_PASS_TARGET;
 
-    let domainBreakdown = Object.entries(results.domainScores).map(([domain, scores]) => {
+    const domainBreakdown = EXAM_DOMAINS.filter(d => results.domainScores[d]).map(domain => {
+        const scores = results.domainScores[domain];
         const pct = Math.round((scores.correct / scores.total) * 100);
         return `
             <div class="domain-score">
-                <span class="domain-name">${quizData[domain]?.name || domain}</span>
-                <span class="domain-pct ${pct >= 70 ? 'pass' : 'fail'}">${scores.correct}/${scores.total} (${pct}%)</span>
+                <span class="domain-name">${escapeHtml(quizData[domain]?.name || domain)}</span>
+                <span class="domain-pct ${pct >= EXAM_PASS_TARGET ? 'pass' : 'fail'}">${scores.correct}/${scores.total} (${pct}%)</span>
             </div>
         `;
     }).join('');
 
-    const timeUsedMins = Math.floor(results.timeUsed / 60);
-    const timeUsedSecs = results.timeUsed % 60;
+    const missed = currentExam.questions.map((q, idx) => ({ q, idx, answer: currentExam.answers[idx] }))
+        .filter(item => item.answer !== item.q.correct);
+
+    const missedHtml = missed.map(({ q, idx, answer }) => `
+        <details class="missed-question">
+            <summary>Q${idx + 1}. ${escapeHtml(q.question.split('\n').pop())}</summary>
+            ${q.question.includes('\n') ? `<p>${escapeHtml(q.question).replace(/\n/g, '<br>')}</p>` : ''}
+            <p><strong>Your answer:</strong> ${answer === null ? 'No answer' : escapeHtml(q.options[answer])}</p>
+            <p><strong>Correct answer:</strong> ${escapeHtml(q.options[q.correct])}</p>
+            <p>${escapeHtml(q.explanation)}</p>
+        </details>
+    `).join('');
 
     container.innerHTML = `
         <div class="exam-results">
-            <h2>Practice Exam ${results.examNumber} Results</h2>
+            <h2>${escapeHtml(results.title)}: Results</h2>
             <div class="results-summary">
-                <div class="score-circle ${results.percentage >= 70 ? 'pass' : 'fail'}">
+                <div class="score-circle ${passed ? 'pass' : 'fail'}">
                     <span class="score-number">${results.percentage}%</span>
                     <span class="score-label">${results.correct}/${results.total}</span>
                 </div>
-                <div class="time-used">Time Used: ${timeUsedMins}:${timeUsedSecs.toString().padStart(2, '0')}</div>
+                <div class="time-used">Time used: ${formatTime(results.timeUsed)}</div>
                 <div class="score-message">
-                    ${results.percentage >= 80 ? 'Excellent performance! You are well-prepared.' :
-                      results.percentage >= 70 ? 'Passing score! Continue reinforcing weak areas.' :
-                      results.percentage >= 60 ? 'Close to passing. Focus on domains below 70%.' :
-                      'More preparation needed. Review the textbook thoroughly.'}
+                    ${results.percentage >= 80 ? 'Excellent. You are well prepared.' :
+                      passed ? 'At or above the 70% study target. Keep shoring up your weakest domains.' :
+                      results.percentage >= 60 ? 'Close. Focus on the domains below 70% and review every missed question below.' :
+                      'More preparation needed. Re-read the textbook chapters for your lowest domains.'}
                 </div>
+                <p class="exam-note">ISC2 doesn't publish a passing score, so 70% is used here as a study target.</p>
             </div>
             <div class="domain-breakdown">
                 <h3>Performance by Domain</h3>
                 ${domainBreakdown}
             </div>
+            ${missed.length ? `
+            <div class="domain-breakdown">
+                <h3>Questions You Missed (${missed.length})</h3>
+                <p>Questions you answered incorrectly were also added to the Review Center.</p>
+                ${missedHtml}
+            </div>` : ''}
             <button class="exam-nav-btn" onclick="location.reload()">Back to Exam Selection</button>
         </div>
     `;
-
-    // Show selectors again
-    document.querySelector('.exam-selector').style.display = 'grid';
-    document.querySelector('.exam-info').style.display = 'block';
+    window.scrollTo(0, 0);
 }
 
 // ============ TRACKER ============
@@ -1700,98 +1879,6 @@ function getWeakDomains() {
     // Sort by weakest first
     weakDomains.sort((a, b) => a.avg - b.avg);
     return weakDomains.map(d => d.domain);
-}
-
-function generateAdaptiveExam() {
-    const weakDomains = getWeakDomains();
-    const allQuestions = [];
-
-    // If no weak domains, use standard distribution
-    if (weakDomains.length === 0) {
-        return generatePracticeExam();
-    }
-
-    // Weight questions towards weak domains
-    const domainWeights = {
-        domain1: 5,
-        domain2: 8,
-        domain3: 10,
-        domain4: 9,
-        domain5: 10,
-        domain6: 8
-    };
-
-    // Increase weight for weak domains
-    weakDomains.forEach(domain => {
-        domainWeights[domain] = (domainWeights[domain] || 5) * 2;
-    });
-
-    // Gather questions with weights
-    Object.entries(quizQuestions).forEach(([domain, questions]) => {
-        const weight = domainWeights[domain] || 5;
-        for (let i = 0; i < weight; i++) {
-            questions.forEach(q => {
-                allQuestions.push({ ...q, domain });
-            });
-        }
-    });
-
-    // Shuffle and pick 50
-    for (let i = allQuestions.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
-    }
-
-    return allQuestions.slice(0, 50);
-}
-
-// ============ QUESTION FLAGGING ============
-
-let currentExamFlagged = new Set();
-
-function toggleFlagQuestion(questionIndex) {
-    if (currentExamFlagged.has(questionIndex)) {
-        currentExamFlagged.delete(questionIndex);
-    } else {
-        currentExamFlagged.add(questionIndex);
-    }
-    updateFlagButton(questionIndex);
-}
-
-function updateFlagButton(questionIndex) {
-    const btn = document.querySelector(`.flag-btn[data-index="${questionIndex}"]`);
-    if (btn) {
-        btn.classList.toggle('flagged', currentExamFlagged.has(questionIndex));
-        btn.textContent = currentExamFlagged.has(questionIndex) ? 'Flagged' : 'Flag';
-    }
-}
-
-// Add keyboard shortcut for flagging
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'f' || e.key === 'F') {
-        const examSection = document.getElementById('practice-exam');
-        if (examSection?.classList.contains('active')) {
-            const currentQuestion = document.querySelector('.exam-question.active');
-            if (currentQuestion) {
-                const index = parseInt(currentQuestion.dataset.index);
-                if (!isNaN(index)) {
-                    toggleFlagQuestion(index);
-                }
-            }
-        }
-    }
-});
-
-// ============ RANDOM EXAM GENERATION ============
-
-function generateRandomExam() {
-    const isAdaptive = document.getElementById('adaptive-mode-toggle')?.checked;
-
-    if (isAdaptive) {
-        return generateAdaptiveExam();
-    }
-
-    return generatePracticeExam();
 }
 
 // ============ KNOWLEDGE CHECKS ============

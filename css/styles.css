@@ -1246,17 +1246,13 @@ body {
 }
 
 .exam-timer {
-    position: fixed;
-    top: 80px;
-    right: 20px;
     background: var(--primary);
     color: white;
-    padding: 1rem 1.5rem;
-    border-radius: 8px;
-    font-size: 1.2rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    font-size: 1rem;
     font-weight: 600;
-    z-index: 100;
-    box-shadow: var(--shadow);
+    font-variant-numeric: tabular-nums;
 }
 
 .exam-timer.warning {
@@ -1332,8 +1328,45 @@ body {
     font-size: 1rem;
 }
 
+.exam-nav-btn.secondary {
+    background: var(--border);
+    color: var(--text);
+    margin-left: 0.5rem;
+}
+
+.exam-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.exam-note {
+    font-size: 0.85rem;
+    color: var(--text-light);
+}
+
+.missed-question {
+    text-align: left;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0;
+}
+
+.missed-question summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.missed-question p {
+    margin: 0.5rem 0;
+}
+
 .exam-results {
-    max-width: 600px;
+    max-width: 760px;
     margin: 0 auto;
     text-align: center;
 }
@@ -2932,4 +2965,8 @@ body.dark-mode .kc-result.correct-result .kc-result-text {
 
 body.dark-mode .kc-result.incorrect-result .kc-result-text {
     color: #fc8181;
+}
+
+.exam-container:empty {
+    display: none;
 }
