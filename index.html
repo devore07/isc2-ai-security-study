@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e3a5f">
+    <meta name="description" content="Comprehensive study guide for ISC2 AI Security Certification exam">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>ISC2 AI Security Certification Study Guide</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">ISC2 AI Security Study Hub</div>
+        <div class="nav-links">
+            <a href="#dashboard" class="nav-link active" data-section="dashboard">Dashboard</a>
+            <a href="#textbook" class="nav-link" data-section="textbook">Textbook</a>
+            <a href="#flashcards" class="nav-link" data-section="flashcards">Flashcards</a>
+            <a href="#quizzes" class="nav-link" data-section="quizzes">Quizzes</a>
+            <a href="#practice-exam" class="nav-link" data-section="practice-exam">Practice Exam</a>
+            <a href="#review" class="nav-link" data-section="review">Review</a>
+            <a href="#glossary" class="nav-link" data-section="glossary">Glossary</a>
+            <a href="#analytics" class="nav-link" data-section="analytics">Analytics</a>
+            <a href="#tracker" class="nav-link" data-section="tracker">Tracker</a>
+        </div>
+        <div class="nav-controls">
+            <button id="dark-mode-toggle" class="icon-btn" title="Toggle Dark Mode">
+                <span class="icon-sun">☀️</span>
+                <span class="icon-moon" style="display:none">🌙</span>
+            </button>
+            <button id="search-toggle" class="icon-btn" title="Search (Ctrl+K)">🔍</button>
+        </div>
+    </nav>
+
+    <!-- Search Modal -->
+    <div id="search-modal" class="modal" style="display:none">
+        <div class="modal-content search-modal-content">
+            <input type="text" id="search-input" placeholder="Search textbook, glossary, flashcards..." autofocus>
+            <div id="search-results"></div>
+            <div class="search-hint">Press ESC to close • Enter to select • ↑↓ to navigate</div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Help -->
+    <div id="shortcuts-modal" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3>Keyboard Shortcuts</h3>
+            <div class="shortcuts-grid">
+                <div><kbd>Ctrl</kbd> + <kbd>K</kbd></div><div>Open Search</div>
+                <div><kbd>D</kbd></div><div>Toggle Dark Mode</div>
+                <div><kbd>1-4</kbd></div><div>Select Answer (in quiz)</div>
+                <div><kbd>Enter</kbd></div><div>Next Question / Submit</div>
+                <div><kbd>Space</kbd></div><div>Flip Flashcard</div>
+                <div><kbd>←</kbd> <kbd>→</kbd></div><div>Previous/Next Flashcard</div>
+                <div><kbd>?</kbd></div><div>Show This Help</div>
+                <div><kbd>ESC</kbd></div><div>Close Modal</div>
+            </div>
+            <button class="close-modal-btn" onclick="closeShortcutsModal()">Close</button>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <!-- Hero Countdown -->
+            <div class="dashboard-hero">
+                <div class="hero-content">
+                    <h1>ISC2 AI Security Study Hub</h1>
+                    <p class="hero-subtitle">Your comprehensive preparation for the AI Security Certification</p>
+                </div>
+                <div class="countdown-card">
+                    <div class="countdown-label">Time Until Exam</div>
+                    <div class="countdown-display" id="countdown">
+                        <div class="countdown-item">
+                            <span class="countdown-value" id="days">--</span>
+                            <span class="countdown-unit">Days</span>
+                        </div>
+                        <div class="countdown-separator">:</div>
+                        <div class="countdown-item">
+                            <span class="countdown-value" id="hours">--</span>
+                            <span class="countdown-unit">Hours</span>
+                        </div>
+                        <div class="countdown-separator">:</div>
+                        <div class="countdown-item">
+                            <span class="countdown-value" id="minutes">--</span>
+                            <span class="countdown-unit">Min</span>
+                        </div>
+                        <div class="countdown-separator">:</div>
+                        <div class="countdown-item">
+                            <span class="countdown-value" id="seconds">--</span>
+                            <span class="countdown-unit">Sec</span>
+                        </div>
+                    </div>
+                    <div class="exam-date">January 8, 2027</div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Row -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-icon">&#128218;</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="total-questions-answered">0</span>
+                        <span class="stat-label">Questions Answered</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">&#127919;</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="avg-score">0%</span>
+                        <span class="stat-label">Average Score</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">&#128293;</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="study-streak">0</span>
+                        <span class="stat-label">Day Streak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Daily Goals -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-icon">&#9745;</span>
+                        <h3>Daily Goals</h3>
+                    </div>
+                    <div class="daily-goals">
+                        <div class="goal-item">
+                            <label><input type="checkbox" id="goal-textbook" class="goal-checkbox"> Read 1 chapter</label>
+                        </div>
+                        <div class="goal-item">
+                            <label><input type="checkbox" id="goal-quiz" class="goal-checkbox"> Complete 1 quiz</label>
+                        </div>
+                        <div class="goal-item">
+                            <label><input type="checkbox" id="goal-flashcards" class="goal-checkbox"> Review 20 flashcards</label>
+                        </div>
+                        <div class="goal-item">
+                            <label><input type="checkbox" id="goal-time" class="goal-checkbox"> Study 30 minutes</label>
+                        </div>
+                    </div>
+                    <div class="goals-progress">
+                        <div class="goals-progress-bar"><div class="goals-progress-fill" id="goals-progress-fill"></div></div>
+                        <span id="goals-completed">0/4 goals completed</span>
+                    </div>
+                </div>
+
+                <!-- Study Progress -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-icon">&#128200;</span>
+                        <h3>Study Progress</h3>
+                    </div>
+                    <div class="progress-overview">
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>Textbook</span>
+                                <span class="progress-percent" id="textbook-percent">0%</span>
+                            </div>
+                            <div class="progress-bar"><div class="progress-fill" id="textbook-progress"></div></div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>Quizzes</span>
+                                <span class="progress-percent" id="quiz-percent">0%</span>
+                            </div>
+                            <div class="progress-bar"><div class="progress-fill" id="quiz-progress"></div></div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>Practice Exams</span>
+                                <span class="progress-percent" id="exam-percent">0%</span>
+                            </div>
+                            <div class="progress-bar"><div class="progress-fill" id="exam-progress"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exam Overview -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-icon">&#128196;</span>
+                        <h3>Exam Format</h3>
+                    </div>
+                    <div class="exam-details">
+                        <div class="exam-detail-item">
+                            <span class="detail-value">160</span>
+                            <span class="detail-label">Questions</span>
+                        </div>
+                        <div class="exam-detail-item">
+                            <span class="detail-value">180</span>
+                            <span class="detail-label">Minutes</span>
+                        </div>
+                        <div class="exam-detail-item">
+                            <span class="detail-value">1.1</span>
+                            <span class="detail-label">Min/Question</span>
+                        </div>
+                    </div>
+                    <div class="exam-notes">
+                        <p><strong>Navigation:</strong> Linear (forward-only)</p>
+                        <p><strong>Scoring:</strong> Pass/Fail</p>
+                    </div>
+                </div>
+
+                <!-- Domain Weights -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-icon">&#9881;</span>
+                        <h3>Domain Weights</h3>
+                    </div>
+                    <div class="domain-weights-new">
+                        <div class="domain-weight-item">
+                            <span class="dw-label">D1</span>
+                            <div class="dw-bar"><div class="dw-fill" style="width: 10%"></div></div>
+                            <span class="dw-percent">10%</span>
+                        </div>
+                        <div class="domain-weight-item">
+                            <span class="dw-label">D2</span>
+                            <div class="dw-bar"><div class="dw-fill" style="width: 17%"></div></div>
+                            <span class="dw-percent">17%</span>
+                        </div>
+                        <div class="domain-weight-item">
+                            <span class="dw-label">D3</span>
+                            <div class="dw-bar"><div class="dw-fill" style="width: 19%"></div></div>
+                            <span class="dw-percent">19%</span>
+                        </div>
+                        <div class="domain-weight-item">
+                            <span class="dw-label">D4</span>
+                            <div class="dw-bar"><div class="dw-fill" style="width: 18%"></div></div>
+                            <span class="dw-percent">18%</span>
+                        </div>
+                        <div class="domain-weight-item">
+                            <span class="dw-label">D5</span>
+                            <div class="dw-bar"><div class="dw-fill" style="width: 19%"></div></div>
+                            <span class="dw-percent">19%</span>
+                        </div>
+                        <div class="domain-weight-item">
+                            <span class="dw-label">D6</span>
+                            <div class="dw-bar"><div class="dw-fill" style="width: 17%"></div></div>
+                            <span class="dw-percent">17%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Frameworks -->
+            <div class="frameworks-section">
+                <h3>Key Frameworks to Master</h3>
+                <div class="framework-grid">
+                    <div class="framework-card">
+                        <div class="framework-icon">&#128220;</div>
+                        <h4>NIST AI RMF</h4>
+                        <p>Govern, Map, Measure, Manage</p>
+                    </div>
+                    <div class="framework-card">
+                        <div class="framework-icon">&#128274;</div>
+                        <h4>OWASP LLM Top 10</h4>
+                        <p>LLM-specific security risks</p>
+                    </div>
+                    <div class="framework-card">
+                        <div class="framework-icon">&#9888;</div>
+                        <h4>MITRE ATLAS</h4>
+                        <p>Adversarial AI tactics</p>
+                    </div>
+                    <div class="framework-card">
+                        <div class="framework-icon">&#127466;&#127482;</div>
+                        <h4>EU AI Act</h4>
+                        <p>Risk-based AI regulation</p>
+                    </div>
+                    <div class="framework-card">
+                        <div class="framework-icon">&#128203;</div>
+                        <h4>ISO/IEC 42001</h4>
+                        <p>AI Management System</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Textbook Section -->
+        <section id="textbook" class="section">
+            <div class="textbook-nav">
+                <h2>Study Guide Contents</h2>
+                <ul class="chapter-list">
+                    <li><a href="#" data-chapter="intro" class="chapter-link active">Introduction</a></li>
+                    <li><a href="#" data-chapter="domain1" class="chapter-link">Domain 1: AI Concepts & Security Fundamentals (10%)</a></li>
+                    <li><a href="#" data-chapter="domain2" class="chapter-link">Domain 2: AI Governance, Ethics, Risk & Compliance (17%)</a></li>
+                    <li><a href="#" data-chapter="domain3" class="chapter-link">Domain 3: AI Data Management, Privacy & Model Security (19%)</a></li>
+                    <li><a href="#" data-chapter="domain4" class="chapter-link">Domain 4: Secure AI Architecture, Engineering & IAM (18%)</a></li>
+                    <li><a href="#" data-chapter="domain5" class="chapter-link">Domain 5: Secure AI Operations & Incident Response (19%)</a></li>
+                    <li><a href="#" data-chapter="domain6" class="chapter-link">Domain 6: AI Threats, Testing & Lifecycle Management (17%)</a></li>
+                    <li><a href="#" data-chapter="frameworks" class="chapter-link">Key Frameworks Reference</a></li>
+                </ul>
+            </div>
+
+            <div class="textbook-content" id="textbook-content">
+                <!-- Introduction -->
+                <div id="chapter-intro" class="chapter active">
+                    <h1>ISC2 AI Security Certification Study Guide</h1>
+                    <h2>Introduction</h2>
+
+                    <div class="info-box">
+                        <h3>About This Certification</h3>
+                        <p>The ISC2 AI Security Certification validates the knowledge and skills required to secure artificial intelligence systems across their lifecycle. This certification demonstrates competency in managing AI-specific risks while supporting innovation, trust, and accountability.</p>
+                    </div>
+
+                    <h3>Exam Structure</h3>
+                    <table class="info-table">
+                        <tr><td><strong>Questions</strong></td><td>160 multiple-choice</td></tr>
+                        <tr><td><strong>Duration</strong></td><td>180 minutes (3 hours)</td></tr>
+                        <tr><td><strong>Navigation</strong></td><td>Linear, forward-only (no going back)</td></tr>
+                        <tr><td><strong>Scoring</strong></td><td>Pass/Fail</td></tr>
+                        <tr><td><strong>Pacing</strong></td><td>~1.1 minutes per question</td></tr>
+                    </table>
+
+                    <h3>Domain Breakdown</h3>
+                    <table class="domain-table">
+                        <thead>
+                            <tr><th>Domain</th><th>Weight</th><th>Approx. Questions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1. AI Concepts & Security Fundamentals</td><td>10%</td><td>16</td></tr>
+                            <tr><td>2. AI Governance, Ethics, Risk & Compliance</td><td>17%</td><td>27</td></tr>
+                            <tr><td>3. AI Data Management, Privacy & Model Security</td><td>19%</td><td>30</td></tr>
+                            <tr><td>4. Secure AI Architecture, Engineering & IAM</td><td>18%</td><td>29</td></tr>
+                            <tr><td>5. Secure AI Operations & Incident Response</td><td>19%</td><td>31</td></tr>
+                            <tr><td>6. AI Threats, Testing & Lifecycle Management</td><td>17%</td><td>27</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Prerequisites</h3>
+                    <ul>
+                        <li>4 years cumulative paid experience in cybersecurity or AI-related fields</li>
+                        <li>2 years in cybersecurity</li>
+                        <li>1 year across two or more domains</li>
+                        <li><em>OR</em> an active CISSP, ISSAP, ISSEP, ISSMP, CCSP, or CSSLP satisfies the entire requirement</li>
+                    </ul>
+
+                    <h3>How to Use This Study Guide</h3>
+                    <ol>
+                        <li><strong>Read through each domain</strong> - Start with Domain 1 and work through sequentially</li>
+                        <li><strong>Take domain quizzes</strong> - Test your knowledge after each domain</li>
+                        <li><strong>Review weak areas</strong> - Use the textbook to clarify wrong answers</li>
+                        <li><strong>Take practice exams</strong> - Simulate exam conditions</li>
+                        <li><strong>Track your progress</strong> - Use the study tracker to stay on schedule</li>
+                    </ol>
+
+                    <div class="tip-box">
+                        <h4>Exam Strategy Tips</h4>
+                        <ul>
+                            <li>You cannot go back to previous questions - read carefully before answering</li>
+                            <li>Pace yourself: ~1 minute per question with buffer time</li>
+                            <li>Focus heavily on Domains 3 and 5 (highest weighted)</li>
+                            <li>Understand frameworks conceptually, don't just memorize</li>
+                        </ul>
+                    </div>
+
+                    <button class="mark-complete-btn" data-chapter="intro">Mark as Complete</button>
+                </div>
+
+                <!-- Domain 1 -->
+                <div id="chapter-domain1" class="chapter">
+                    <h1>Domain 1: AI Concepts & Security Fundamentals</h1>
+                    <p class="domain-weight">Weight: 10% (~16 questions)</p>
+
+                    <h2>1.1 Foundational AI Concepts</h2>
+
+                    <h3>What is Artificial Intelligence?</h3>
+                    <p>Artificial Intelligence (AI) refers to computer systems designed to perform tasks that typically require human intelligence. These include learning from experience, understanding language, recognizing patterns, making decisions, and solving problems.</p>
+
+                    <h3>Types of AI Systems</h3>
+                    <div class="concept-grid">
+                        <div class="concept-card">
+                            <h4>Machine Learning (ML)</h4>
+                            <p>Systems that learn from data to make predictions or decisions without explicit programming. Types include:</p>
+                            <ul>
+                                <li><strong>Supervised Learning:</strong> Learning from labeled data</li>
+                                <li><strong>Unsupervised Learning:</strong> Finding patterns in unlabeled data</li>
+                                <li><strong>Reinforcement Learning:</strong> Learning through trial and error with rewards</li>
+                            </ul>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Deep Learning</h4>
+                            <p>A subset of ML using neural networks with multiple layers. Enables complex pattern recognition in images, text, and speech.</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Large Language Models (LLMs)</h4>
+                            <p>AI models trained on vast text data to understand and generate human-like text. Examples: GPT, Claude, LLaMA.</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Generative AI</h4>
+                            <p>AI that creates new content (text, images, code, audio) based on training data patterns.</p>
+                        </div>
+                    </div>
+
+                    <h3>Key AI Architecture Components</h3>
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>Model</strong></td>
+                            <td>The trained algorithm that makes predictions or generates outputs</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Training Data</strong></td>
+                            <td>Data used to teach the model patterns and relationships</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Inference</strong></td>
+                            <td>The process of using a trained model to make predictions on new data</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fine-tuning</strong></td>
+                            <td>Adapting a pre-trained model to a specific task or domain</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Embeddings</strong></td>
+                            <td>Numerical representations of data (text, images) that capture meaning</td>
+                        </tr>
+                    </table>
+
+                    <h2>1.2 Retrieval-Augmented Generation (RAG)</h2>
+                    <p>RAG is an architecture pattern that enhances LLM responses by retrieving relevant information from external knowledge bases before generating responses.</p>
+
+                    <h3>RAG Architecture Components</h3>
+                    <ol>
+                        <li><strong>Document Store:</strong> Repository of knowledge documents</li>
+                        <li><strong>Embedding Model:</strong> Converts documents and queries to vectors</li>
+                        <li><strong>Vector Database:</strong> Stores and indexes document embeddings</li>
+                        <li><strong>Retriever:</strong> Finds relevant documents based on query similarity</li>
+                        <li><strong>Generator (LLM):</strong> Produces response using retrieved context</li>
+                    </ol>
+
+                    <div class="warning-box">
+                        <h4>RAG Security Considerations</h4>
+                        <ul>
+                            <li><strong>Data Poisoning:</strong> Malicious content injected into knowledge base</li>
+                            <li><strong>Indirect Prompt Injection:</strong> Hidden instructions in retrieved documents</li>
+                            <li><strong>Information Disclosure:</strong> Sensitive data leaked through retrieval</li>
+                            <li><strong>Access Control:</strong> Ensuring users only access authorized documents</li>
+                        </ul>
+                    </div>
+
+                    <h2>1.3 AI vs. Classic Software Security</h2>
+
+                    <h3>Key Differences</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr><th>Aspect</th><th>Traditional Software</th><th>AI Systems</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Behavior</td>
+                                <td>Deterministic, predictable</td>
+                                <td>Probabilistic, may vary</td>
+                            </tr>
+                            <tr>
+                                <td>Failure Modes</td>
+                                <td>Clear error messages</td>
+                                <td>Subtle degradation, hallucinations</td>
+                            </tr>
+                            <tr>
+                                <td>Testing</td>
+                                <td>Unit/integration tests</td>
+                                <td>Statistical validation, adversarial testing</td>
+                            </tr>
+                            <tr>
+                                <td>Attack Surface</td>
+                                <td>Code, network, infrastructure</td>
+                                <td>Plus: training data, model weights, prompts</td>
+                            </tr>
+                            <tr>
+                                <td>Updates</td>
+                                <td>Code patches</td>
+                                <td>Model retraining, fine-tuning</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h2>1.4 Zero Trust and Trust Boundaries</h2>
+
+                    <h3>Zero Trust Principles for AI</h3>
+                    <ul>
+                        <li><strong>Never trust, always verify:</strong> Validate every request to AI systems</li>
+                        <li><strong>Least privilege:</strong> AI agents should have minimal required permissions</li>
+                        <li><strong>Assume breach:</strong> Design systems expecting compromise</li>
+                        <li><strong>Per-request authentication:</strong> Verify identity for each AI operation</li>
+                    </ul>
+
+                    <h3>Model Architecture Trust Zones</h3>
+                    <div class="concept-card">
+                        <h4>Trust Zone Boundaries</h4>
+                        <ul>
+                            <li><strong>External Zone:</strong> User inputs, external data sources (untrusted)</li>
+                            <li><strong>Application Zone:</strong> Application logic, prompt templates</li>
+                            <li><strong>Model Zone:</strong> Model inference, internal processing</li>
+                            <li><strong>Data Zone:</strong> Training data, embeddings, model weights</li>
+                        </ul>
+                        <p>Each boundary crossing requires validation and sanitization.</p>
+                    </div>
+
+                    <h2>1.5 AI System Failure Modes</h2>
+
+                    <h3>Common AI Failure Types</h3>
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>Hallucination</strong></td>
+                            <td>AI generates false but plausible-sounding information</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Drift</strong></td>
+                            <td>Model performance degrades as real-world data changes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bias</strong></td>
+                            <td>Systematic unfairness in model outputs</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Overfitting</strong></td>
+                            <td>Model memorizes training data, fails on new data</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Adversarial Failure</strong></td>
+                            <td>Carefully crafted inputs cause incorrect outputs</td>
+                        </tr>
+                    </table>
+
+                    <h2>Test Your Knowledge</h2>
+                    <p>Answer these questions to check your understanding of Domain 1 concepts.</p>
+
+                    <div class="knowledge-check" data-id="kc-d1-1"></div>
+                    <div class="knowledge-check" data-id="kc-d1-2"></div>
+                    <div class="knowledge-check" data-id="kc-d1-3"></div>
+
+                    <div class="key-points">
+                        <h3>Domain 1 Key Takeaways</h3>
+                        <ul>
+                            <li>Understand the differences between ML, deep learning, LLMs, and generative AI</li>
+                            <li>Know RAG architecture and its security implications</li>
+                            <li>AI systems have probabilistic, non-deterministic behavior unlike traditional software</li>
+                            <li>Zero trust principles apply to AI with per-request service boundaries</li>
+                            <li>AI has unique failure modes: hallucination, drift, bias, adversarial failures</li>
+                        </ul>
+                    </div>
+
+                    <button class="mark-complete-btn" data-chapter="domain1">Mark as Complete</button>
+                </div>
+
+                <!-- Domain 2 -->
+                <div id="chapter-domain2" class="chapter">
+                    <h1>Domain 2: AI Governance, Ethics, Risk & Compliance</h1>
+                    <p class="domain-weight">Weight: 17% (~27 questions)</p>
+
+                    <h2>2.1 NIST AI Risk Management Framework (AI RMF)</h2>
+                    <p>The NIST AI RMF is a voluntary framework published in January 2023 that helps organizations manage AI-related risks throughout the system lifecycle.</p>
+
+                    <h3>The Four Core Functions</h3>
+                    <div class="framework-detail">
+                        <div class="function-card govern">
+                            <h4>GOVERN (Cross-cutting)</h4>
+                            <p>Establishes culture, structures, policies, and accountability for AI risk management organization-wide.</p>
+                            <ul>
+                                <li>Organizational AI policies and procedures</li>
+                                <li>Roles and responsibilities assignment</li>
+                                <li>Risk tolerance and appetite definition</li>
+                                <li>Third-party and supply chain governance</li>
+                            </ul>
+                        </div>
+
+                        <div class="function-card map">
+                            <h4>MAP</h4>
+                            <p>Identifies context, categorizes AI systems, and surfaces potential risks.</p>
+                            <ul>
+                                <li>Define AI system context and use cases</li>
+                                <li>Identify stakeholders and impacts</li>
+                                <li>Catalog AI systems and capabilities</li>
+                                <li>Identify potential risks and harms</li>
+                            </ul>
+                        </div>
+
+                        <div class="function-card measure">
+                            <h4>MEASURE</h4>
+                            <p>Assesses, analyzes, and tracks identified risks using quantitative and qualitative methods.</p>
+                            <ul>
+                                <li>Develop metrics and measurement approaches</li>
+                                <li>Assess trustworthiness characteristics</li>
+                                <li>Track risks and performance over time</li>
+                                <li>Document findings and evidence</li>
+                            </ul>
+                        </div>
+
+                        <div class="function-card manage">
+                            <h4>MANAGE</h4>
+                            <p>Prioritizes and treats risks based on assessment, implements controls and monitoring.</p>
+                            <ul>
+                                <li>Prioritize risks for treatment</li>
+                                <li>Implement risk mitigation controls</li>
+                                <li>Monitor effectiveness of controls</li>
+                                <li>Document decisions and rationale</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <h4>How Functions Work Together</h4>
+                        <p><strong>GOVERN</strong> is cross-cutting and infuses all other functions. Put GOVERN in place first, then start each AI system with MAP. MAP, MEASURE, and MANAGE form a repeating cycle that continues throughout the AI system's lifecycle.</p>
+                    </div>
+
+                    <h2>2.2 ISO/IEC 42001:2023</h2>
+                    <p>ISO/IEC 42001 is the first international standard for AI Management Systems (AIMS). Published December 2023, it provides requirements for establishing, implementing, maintaining, and continually improving an AI management system.</p>
+
+                    <h3>Structure (Clauses 4-10)</h3>
+                    <table class="info-table">
+                        <tr><td><strong>Clause 4: Context</strong></td><td>Define organizational context, interested parties, AIMS scope</td></tr>
+                        <tr><td><strong>Clause 5: Leadership</strong></td><td>Top management commitment, AI policy, roles/responsibilities</td></tr>
+                        <tr><td><strong>Clause 6: Planning</strong></td><td>AI risk assessment and treatment, objectives planning</td></tr>
+                        <tr><td><strong>Clause 7: Support</strong></td><td>Resources, competence, awareness, communication, documentation</td></tr>
+                        <tr><td><strong>Clause 8: Operation</strong></td><td>Operational planning and control, AI system lifecycle</td></tr>
+                        <tr><td><strong>Clause 9: Evaluation</strong></td><td>Monitoring, measurement, analysis, evaluation, internal audit</td></tr>
+                        <tr><td><strong>Clause 10: Improvement</strong></td><td>Nonconformity, corrective action, continual improvement</td></tr>
+                    </table>
+
+                    <h3>Annex A Controls</h3>
+                    <p>ISO/IEC 42001 Annex A contains <strong>38 controls</strong> organized into 9 control objectives (A.2 through A.10), covering:</p>
+                    <ul>
+                        <li>AI policies and internal organization</li>
+                        <li>Resources for AI systems</li>
+                        <li>AI system lifecycle controls</li>
+                        <li>Data quality and provenance</li>
+                        <li>Model development and verification</li>
+                        <li>Deployment and operation monitoring</li>
+                        <li>Responsible use communication</li>
+                    </ul>
+
+                    <h2>2.3 EU AI Act</h2>
+                    <p>The EU AI Act is the first comprehensive AI regulation globally. It entered into force August 1, 2024, with obligations phasing in through 2028. It uses a <strong>risk-based approach</strong>.</p>
+
+                    <h3>Four Risk Categories</h3>
+                    <div class="risk-tiers">
+                        <div class="risk-tier unacceptable">
+                            <h4>Unacceptable Risk (Prohibited)</h4>
+                            <p>Banned from February 2, 2025:</p>
+                            <ul>
+                                <li>Social scoring by governments</li>
+                                <li>Subliminal manipulation exploiting vulnerabilities</li>
+                                <li>Real-time biometric ID in public spaces (with exceptions)</li>
+                                <li>Emotion recognition at work/school</li>
+                            </ul>
+                        </div>
+
+                        <div class="risk-tier high">
+                            <h4>High Risk</h4>
+                            <p>Permitted with strict requirements:</p>
+                            <ul>
+                                <li>Recruitment and HR decisions</li>
+                                <li>Credit scoring</li>
+                                <li>Critical infrastructure</li>
+                                <li>Education and training</li>
+                                <li>Law enforcement</li>
+                                <li>Medical devices</li>
+                            </ul>
+                            <p><strong>Requirements:</strong> Risk management system, data quality, documentation, transparency, human oversight, accuracy, robustness, cybersecurity</p>
+                        </div>
+
+                        <div class="risk-tier limited">
+                            <h4>Limited Risk</h4>
+                            <p>Transparency obligations:</p>
+                            <ul>
+                                <li>Chatbots (users must know they're interacting with AI)</li>
+                                <li>Deepfakes (must be labeled as AI-generated)</li>
+                                <li>Emotion recognition systems</li>
+                                <li>Biometric categorization</li>
+                            </ul>
+                        </div>
+
+                        <div class="risk-tier minimal">
+                            <h4>Minimal Risk</h4>
+                            <p>No specific obligations. Examples:</p>
+                            <ul>
+                                <li>Spam filters</li>
+                                <li>E-commerce recommendations</li>
+                                <li>Video game NPCs</li>
+                                <li>Inventory optimization</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h3>General-Purpose AI (GPAI)</h3>
+                    <p>GPAI models have additional requirements. Models with <strong>systemic risk</strong> (threshold: 10^25 FLOPs) must:</p>
+                    <ul>
+                        <li>Perform model evaluation</li>
+                        <li>Conduct adversarial testing</li>
+                        <li>Report incidents</li>
+                        <li>Ensure cybersecurity</li>
+                    </ul>
+
+                    <h3>Key Deadlines</h3>
+                    <table class="info-table">
+                        <tr><td><strong>Feb 2, 2025</strong></td><td>Prohibited AI practices, AI literacy requirements</td></tr>
+                        <tr><td><strong>Aug 2, 2026</strong></td><td>General high-risk AI rules</td></tr>
+                        <tr><td><strong>Dec 2, 2027</strong></td><td>Stand-alone high-risk systems</td></tr>
+                        <tr><td><strong>Aug 2, 2028</strong></td><td>Embedded high-risk systems</td></tr>
+                    </table>
+
+                    <h2>2.4 AI Ethics Principles</h2>
+
+                    <h3>Core Ethical Principles</h3>
+                    <div class="concept-grid">
+                        <div class="concept-card">
+                            <h4>Transparency</h4>
+                            <p>AI systems and their decisions should be explainable and understandable to stakeholders.</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Fairness</h4>
+                            <p>AI should not discriminate or create unfair bias against individuals or groups.</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Accountability</h4>
+                            <p>Clear ownership of AI decisions with mechanisms for redress.</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Privacy</h4>
+                            <p>Respect for data protection and individual privacy rights.</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Safety</h4>
+                            <p>AI systems should be safe and secure throughout their lifecycle.</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Human Oversight</h4>
+                            <p>Humans should maintain meaningful control over AI systems.</p>
+                        </div>
+                    </div>
+
+                    <h2>2.5 Release Approval Gates</h2>
+                    <p>Governance gates should be enforced as <strong>blocking gates inside the release workflow</strong>, not as post-hoc reviews.</p>
+
+                    <div class="info-box">
+                        <h4>Key Decision Boundary</h4>
+                        <p><strong>Enforce governance gates pre-deployment.</strong> It's always better to enforce a governance gate as a blocking gate inside the release workflow rather than allowing deployment and suspending post-hoc.</p>
+                    </div>
+
+                    <h3>Typical Release Gate Checks</h3>
+                    <ul>
+                        <li>Risk assessment completion</li>
+                        <li>Security testing results</li>
+                        <li>Bias/fairness evaluation</li>
+                        <li>Documentation completeness</li>
+                        <li>Approval from accountable stakeholders</li>
+                        <li>Conformity assessment (for high-risk systems)</li>
+                    </ul>
+
+                    <h2>Test Your Knowledge</h2>
+                    <p>Answer these questions to check your understanding of Domain 2 concepts.</p>
+
+                    <div class="knowledge-check" data-id="kc-d2-1"></div>
+                    <div class="knowledge-check" data-id="kc-d2-2"></div>
+                    <div class="knowledge-check" data-id="kc-d2-3"></div>
+
+                    <div class="key-points">
+                        <h3>Domain 2 Key Takeaways</h3>
+                        <ul>
+                            <li>NIST AI RMF has 4 functions: GOVERN (cross-cutting), MAP, MEASURE, MANAGE</li>
+                            <li>ISO/IEC 42001 is the first certifiable AI management system standard (38 Annex A controls)</li>
+                            <li>EU AI Act uses risk-based approach: Unacceptable, High, Limited, Minimal risk tiers</li>
+                            <li>Enforce governance gates pre-deployment, not post-hoc</li>
+                            <li>Key ethics: transparency, fairness, accountability, privacy, safety, human oversight</li>
+                        </ul>
+                    </div>
+
+                    <button class="mark-complete-btn" data-chapter="domain2">Mark as Complete</button>
+                </div>
+
+                <!-- Domain 3 -->
+                <div id="chapter-domain3" class="chapter">
+                    <h1>Domain 3: AI Data Management, Privacy & Model Security</h1>
+                    <p class="domain-weight">Weight: 19% (~30 questions) - Highest weighted domain</p>
+
+                    <h2>3.1 Data Quality and Governance</h2>
+
+                    <h3>Data Quality Dimensions</h3>
+                    <table class="info-table">
+                        <tr><td><strong>Accuracy</strong></td><td>Data correctly represents reality</td></tr>
+                        <tr><td><strong>Completeness</strong></td><td>All required data is present</td></tr>
+                        <tr><td><strong>Consistency</strong></td><td>Data is uniform across sources</td></tr>
+                        <tr><td><strong>Timeliness</strong></td><td>Data is current and up-to-date</td></tr>
+                        <tr><td><strong>Validity</strong></td><td>Data conforms to defined rules/formats</td></tr>
+                        <tr><td><strong>Uniqueness</strong></td><td>No unintended duplicate records</td></tr>
+                    </table>
+
+                    <h3>Data Provenance and Chain of Custody</h3>
+                    <p>Provenance tracks the origin and history of data. Chain of custody ensures data integrity throughout its lifecycle.</p>
+
+                    <div class="info-box">
+                        <h4>Key Decision Boundary: Artifact Verification</h4>
+                        <p><strong>Bind approvals to exact execution bytes.</strong> Validate signed digests against the exact artifact bytes visible at the point of use. (Reference: NIST SP 800-218A)</p>
+                    </div>
+
+                    <ul>
+                        <li>Use cryptographic hashes to verify data integrity</li>
+                        <li>Sign artifacts at creation</li>
+                        <li>Verify signatures before use</li>
+                        <li>Maintain audit trails of data transformations</li>
+                    </ul>
+
+                    <h2>3.2 Data Privacy and Protection</h2>
+
+                    <h3>Differential Privacy (NIST SP 800-226)</h3>
+                    <p>Differential privacy is a privacy-enhancing technology that quantifies privacy risk by measuring how much an individual's data affects algorithm outputs.</p>
+
+                    <h4>How It Works</h4>
+                    <ul>
+                        <li>Random noise is added to analysis results</li>
+                        <li>Compares output with and without an individual's data</li>
+                        <li>Provides mathematical privacy guarantees</li>
+                        <li>Best method for robust privacy protection after model training</li>
+                    </ul>
+
+                    <div class="warning-box">
+                        <h4>Privacy-Utility Tradeoff</h4>
+                        <p>There is a fundamental tension between privacy and accuracy. More privacy noise = less accurate results. Synthetic data generated without differential privacy may be susceptible to privacy attacks.</p>
+                    </div>
+
+                    <h3>Local Differential Privacy</h3>
+                    <p>Noise is added at the data collection point (on-device) rather than during analysis. Each individual's data is privatized before leaving their device.</p>
+
+                    <h3>Data Residency Requirements</h3>
+                    <ul>
+                        <li>Data must be stored in specific geographic locations</li>
+                        <li>Cross-border data transfer restrictions</li>
+                        <li>Compliance with regional regulations (GDPR, etc.)</li>
+                        <li>Consider model training location vs. inference location</li>
+                    </ul>
+
+                    <h2>3.3 Data Attacks on AI Systems</h2>
+
+                    <h3>Data Poisoning</h3>
+                    <p>Adversaries inject malicious data into training sets to manipulate model behavior.</p>
+
+                    <h4>Types of Data Poisoning</h4>
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>Availability Attacks</strong></td>
+                            <td>Degrade overall model performance</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Targeted Attacks</strong></td>
+                            <td>Cause specific misclassifications</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Backdoor Attacks</strong></td>
+                            <td>Insert hidden triggers that activate specific behavior</td>
+                        </tr>
+                    </table>
+
+                    <h4>Backdoor Attack Example</h4>
+                    <p>Attacker inserts a "trigger" pattern (e.g., small patch in images) during training. Model performs normally on regular inputs but produces attacker-desired output when trigger is present.</p>
+
+                    <h3>Membership Inference Attacks</h3>
+                    <p>Attacks that determine whether a specific data record was used in training a model.</p>
+
+                    <h4>Why They Work</h4>
+                    <ul>
+                        <li>Models often overfit to training data</li>
+                        <li>Training data produces different outputs than unseen data</li>
+                        <li>Rare or unique records are easier to detect</li>
+                        <li>Success rates increase with model complexity</li>
+                    </ul>
+
+                    <div class="info-box">
+                        <h4>Privacy Implication</h4>
+                        <p>Membership inference is a fundamental privacy concern. If an attacker can determine someone's data was used to train a medical diagnosis model, that reveals sensitive health information.</p>
+                    </div>
+
+                    <h3>Model Inversion Attacks</h3>
+                    <p>Reconstruct training data from model outputs. Can recover sensitive features like faces from facial recognition models.</p>
+
+                    <h2>3.4 Model Security</h2>
+
+                    <h3>Model Weights Protection</h3>
+                    <ul>
+                        <li>Weights contain learned patterns - often proprietary</li>
+                        <li>Encrypt weights at rest and in transit</li>
+                        <li>Access controls on model files</li>
+                        <li>Consider model watermarking for ownership verification</li>
+                    </ul>
+
+                    <h3>Signed Digest Bindings</h3>
+                    <div class="info-box">
+                        <h4>Critical Control</h4>
+                        <p>Validate signed digests against the exact artifact bytes at the point of use. This detects supply chain tampering and ensures the model hasn't been modified.</p>
+                    </div>
+
+                    <h3>Point-of-Use Verification</h3>
+                    <ul>
+                        <li>Verify model integrity immediately before inference</li>
+                        <li>Compare hashes against known-good values</li>
+                        <li>Detect tampering that occurred after deployment</li>
+                        <li>Reject models that fail verification</li>
+                    </ul>
+
+                    <h2>3.5 Data Unlearning</h2>
+                    <p>The ability to remove the influence of specific training data from a model, often required for privacy compliance (right to be forgotten).</p>
+
+                    <h3>Approaches</h3>
+                    <ul>
+                        <li><strong>Full Retraining:</strong> Remove data and retrain from scratch (expensive but complete)</li>
+                        <li><strong>Approximate Unlearning:</strong> Modify model to approximate full retraining</li>
+                        <li><strong>SISA Training:</strong> Train on data shards, retrain only affected shards</li>
+                    </ul>
+
+                    <h2>Test Your Knowledge</h2>
+                    <p>Answer these questions to check your understanding of Domain 3 concepts.</p>
+
+                    <div class="knowledge-check" data-id="kc-d3-1"></div>
+                    <div class="knowledge-check" data-id="kc-d3-2"></div>
+                    <div class="knowledge-check" data-id="kc-d3-3"></div>
+
+                    <div class="key-points">
+                        <h3>Domain 3 Key Takeaways</h3>
+                        <ul>
+                            <li>Validate signed digests against exact artifact bytes at point of use</li>
+                            <li>Differential privacy adds noise to protect individual privacy (NIST SP 800-226)</li>
+                            <li>Data poisoning can create backdoors or degrade model performance</li>
+                            <li>Membership inference determines if specific data was used in training</li>
+                            <li>Maintain data provenance and chain of custody with cryptographic verification</li>
+                            <li>Data unlearning capabilities support privacy rights compliance</li>
+                        </ul>
+                    </div>
+
+                    <button class="mark-complete-btn" data-chapter="domain3">Mark as Complete</button>
+                </div>
+
+                <!-- Domain 4 -->
+                <div id="chapter-domain4" class="chapter">
+                    <h1>Domain 4: Secure AI Architecture, Engineering & IAM</h1>
+                    <p class="domain-weight">Weight: 18% (~29 questions)</p>
+
+                    <h2>4.1 AI System Architecture Security</h2>
+
+                    <h3>Secure Pipeline Design</h3>
+                    <p>AI pipelines (data ingestion → preprocessing → training → deployment → inference) must be secured at each stage.</p>
+
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>Data Ingestion</strong></td>
+                            <td>Validate sources, check integrity, scan for malicious content</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Preprocessing</strong></td>
+                            <td>Secure transformations, audit trail, immutable storage</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Training</strong></td>
+                            <td>Isolated environment, access controls, checkpoint verification</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deployment</strong></td>
+                            <td>Signed artifacts, staged rollout, verification gates</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Inference</strong></td>
+                            <td>Input validation, rate limiting, output filtering</td>
+                        </tr>
+                    </table>
+
+                    <h3>Shared Accelerator Sanitization</h3>
+                    <p>GPU/TPU memory may retain data between workloads. Proper sanitization prevents:</p>
+                    <ul>
+                        <li>Data leakage between tenants</li>
+                        <li>Model weight exposure</li>
+                        <li>Training data remnants</li>
+                    </ul>
+
+                    <div class="warning-box">
+                        <h4>Multi-tenant Risk</h4>
+                        <p>In cloud environments, ensure accelerator memory is cleared between workloads. Request dedicated instances for sensitive workloads.</p>
+                    </div>
+
+                    <h2>4.2 Identity and Access Management for AI</h2>
+
+                    <h3>Agent Identity and Authorization</h3>
+                    <p>AI agents (autonomous systems that act on behalf of users) require special IAM considerations.</p>
+
+                    <div class="info-box">
+                        <h4>Key Decision Boundary: Delegated Token Scopes</h4>
+                        <p><strong>Constrain delegated agent tokens.</strong> Mint credentials carrying only the strict scope intersection held by both the calling user AND the acting service. (Reference: OWASP Agentic ASI03, RFC 8693)</p>
+                    </div>
+
+                    <h3>OAuth Scope Intersection (RFC 8693)</h3>
+                    <p>When an AI agent acts on behalf of a user:</p>
+                    <ol>
+                        <li>User authenticates with their permissions (scopes)</li>
+                        <li>Agent has its own service-level permissions</li>
+                        <li>Delegated token should only have permissions that BOTH possess</li>
+                        <li>This prevents privilege escalation through agents</li>
+                    </ol>
+
+                    <h4>Example</h4>
+                    <pre class="code-block">
+User Scopes:      [read:docs, write:docs, read:calendar]
+Agent Scopes:     [read:docs, read:email, execute:actions]
+Delegated Token:  [read:docs]  ← Only the intersection
+                    </pre>
+
+                    <h3>OWASP Agentic Security Initiative (ASI)</h3>
+                    <p>OWASP guidance for securing AI agents:</p>
+
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>ASI01</strong></td>
+                            <td>Excessive Agency - Agents with too many capabilities/permissions</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ASI02</strong></td>
+                            <td>Vulnerable Tool Integration - Insecure connections to external tools</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ASI03</strong></td>
+                            <td>Improper Identity Management - Scope intersection violations</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ASI04</strong></td>
+                            <td>Trust Boundary Violations - Agents crossing security boundaries</td>
+                        </tr>
+                    </table>
+
+                    <h2>4.3 Secure AI Engineering Practices</h2>
+
+                    <h3>Model Registry Security</h3>
+                    <ul>
+                        <li>Central repository for model versions</li>
+                        <li>Access controls and audit logging</li>
+                        <li>Signed artifacts with verification</li>
+                        <li>Metadata including training provenance</li>
+                        <li>Approval workflows for production promotion</li>
+                    </ul>
+
+                    <h3>Infrastructure Security</h3>
+                    <div class="concept-grid">
+                        <div class="concept-card">
+                            <h4>Compute Isolation</h4>
+                            <ul>
+                                <li>Separate training from inference</li>
+                                <li>Network segmentation</li>
+                                <li>Container security</li>
+                            </ul>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Data Isolation</h4>
+                            <ul>
+                                <li>Encrypted storage</li>
+                                <li>Access logging</li>
+                                <li>Data classification</li>
+                            </ul>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Network Security</h4>
+                            <ul>
+                                <li>API gateway protection</li>
+                                <li>Rate limiting</li>
+                                <li>DDoS mitigation</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h2>4.4 Secure Development Lifecycle for AI</h2>
+
+                    <h3>Security by Design Principles</h3>
+                    <ol>
+                        <li><strong>Threat Modeling:</strong> Identify threats early in design</li>
+                        <li><strong>Least Privilege:</strong> Minimal permissions for all components</li>
+                        <li><strong>Defense in Depth:</strong> Multiple security layers</li>
+                        <li><strong>Fail Secure:</strong> Default to safe state on failures</li>
+                        <li><strong>Separation of Duties:</strong> No single point of compromise</li>
+                    </ol>
+
+                    <h3>Code Security</h3>
+                    <ul>
+                        <li>Static analysis for ML code</li>
+                        <li>Dependency scanning</li>
+                        <li>Secrets management (no hardcoded credentials)</li>
+                        <li>Secure coding standards for data handling</li>
+                    </ul>
+
+                    <h2>4.5 API Security for AI</h2>
+
+                    <h3>Input Validation</h3>
+                    <ul>
+                        <li>Schema validation for requests</li>
+                        <li>Size limits on inputs</li>
+                        <li>Content type verification</li>
+                        <li>Sanitization of text inputs</li>
+                    </ul>
+
+                    <h3>Output Controls</h3>
+                    <ul>
+                        <li>Response filtering for sensitive content</li>
+                        <li>Output size limits</li>
+                        <li>Logging for audit purposes</li>
+                        <li>Error message sanitization</li>
+                    </ul>
+
+                    <h2>Test Your Knowledge</h2>
+                    <p>Answer these questions to check your understanding of Domain 4 concepts.</p>
+
+                    <div class="knowledge-check" data-id="kc-d4-1"></div>
+                    <div class="knowledge-check" data-id="kc-d4-2"></div>
+                    <div class="knowledge-check" data-id="kc-d4-3"></div>
+
+                    <div class="key-points">
+                        <h3>Domain 4 Key Takeaways</h3>
+                        <ul>
+                            <li>Mint delegated tokens with only the scope intersection of user AND service</li>
+                            <li>Sanitize shared accelerators (GPU memory) between workloads</li>
+                            <li>Secure all stages of the AI pipeline from ingestion to inference</li>
+                            <li>Use model registries with signing, versioning, and access controls</li>
+                            <li>Apply OWASP Agentic Security guidance for AI agent systems</li>
+                            <li>OAuth scope intersection prevents privilege escalation (RFC 8693)</li>
+                        </ul>
+                    </div>
+
+                    <button class="mark-complete-btn" data-chapter="domain4">Mark as Complete</button>
+                </div>
+
+                <!-- Domain 5 -->
+                <div id="chapter-domain5" class="chapter">
+                    <h1>Domain 5: Secure AI Operations & Incident Response</h1>
+                    <p class="domain-weight">Weight: 19% (~31 questions) - Highest weighted domain</p>
+
+                    <h2>5.1 AI Monitoring and Observability</h2>
+
+                    <h3>Privileged Full-Capture Audit Streams</h3>
+                    <p>Comprehensive logging of all AI system activities for security monitoring and forensics.</p>
+
+                    <h4>What to Log</h4>
+                    <table class="info-table">
+                        <tr><td><strong>Inputs</strong></td><td>All prompts, queries, data inputs</td></tr>
+                        <tr><td><strong>Outputs</strong></td><td>All model responses and actions</td></tr>
+                        <tr><td><strong>Metadata</strong></td><td>Timestamps, user IDs, session info</td></tr>
+                        <tr><td><strong>System State</strong></td><td>Model version, configuration, resources</td></tr>
+                        <tr><td><strong>Access Events</strong></td><td>Authentication, authorization decisions</td></tr>
+                    </table>
+
+                    <div class="warning-box">
+                        <h4>Privacy Consideration</h4>
+                        <p>Balance comprehensive logging with privacy requirements. Consider data minimization, retention limits, and access controls on logs.</p>
+                    </div>
+
+                    <h3>Rolling Failure-Rate Triggers</h3>
+                    <p>Automated detection of anomalies based on failure rate thresholds over sliding time windows.</p>
+
+                    <h4>Implementation</h4>
+                    <ul>
+                        <li>Define baseline failure rates</li>
+                        <li>Set threshold (e.g., 2x baseline triggers alert)</li>
+                        <li>Use rolling windows (e.g., 5-minute, 1-hour)</li>
+                        <li>Automatic alerting when thresholds exceeded</li>
+                        <li>Can trigger automatic rollback or circuit breaker</li>
+                    </ul>
+
+                    <h3>Model Performance Monitoring</h3>
+                    <ul>
+                        <li><strong>Accuracy Drift:</strong> Model predictions becoming less accurate over time</li>
+                        <li><strong>Data Drift:</strong> Input data distribution changing</li>
+                        <li><strong>Concept Drift:</strong> Relationship between inputs and outputs changing</li>
+                        <li><strong>Latency:</strong> Response time degradation</li>
+                    </ul>
+
+                    <h2>5.2 MCP Gateway Isolation</h2>
+                    <p>Model Context Protocol (MCP) gateways mediate between AI models and external tools/services.</p>
+
+                    <h3>Isolation Requirements</h3>
+                    <ul>
+                        <li>Separate network segment for MCP gateway</li>
+                        <li>Strict input/output validation</li>
+                        <li>Rate limiting on tool calls</li>
+                        <li>Audit logging of all interactions</li>
+                        <li>Circuit breakers for failing tools</li>
+                    </ul>
+
+                    <div class="info-box">
+                        <h4>Defense in Depth</h4>
+                        <p>MCP gateway isolation prevents compromised models from directly accessing sensitive systems. All tool interactions must pass through controlled gateway.</p>
+                    </div>
+
+                    <h2>5.3 Incident Response for AI Systems</h2>
+
+                    <h3>AI-Specific Incident Types</h3>
+                    <div class="concept-grid">
+                        <div class="concept-card">
+                            <h4>Prompt Injection</h4>
+                            <p>Malicious inputs that override model instructions</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Data Exfiltration</h4>
+                            <p>Model reveals training data or sensitive info</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Model Manipulation</h4>
+                            <p>Adversarial attacks causing wrong outputs</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Service Degradation</h4>
+                            <p>Performance issues, availability problems</p>
+                        </div>
+                    </div>
+
+                    <h3>Incident Triage Taxonomy</h3>
+                    <p>Classification framework for AI security incidents:</p>
+
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>Severity 1 (Critical)</strong></td>
+                            <td>Active data breach, model compromised, production down</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Severity 2 (High)</strong></td>
+                            <td>Partial service impact, confirmed attack attempt</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Severity 3 (Medium)</strong></td>
+                            <td>Suspicious activity, potential vulnerability</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Severity 4 (Low)</strong></td>
+                            <td>Minor anomaly, informational alert</td>
+                        </tr>
+                    </table>
+
+                    <h3>Indirect Prompt Injection Classification</h3>
+                    <p>When AI retrieves external content containing hidden instructions:</p>
+                    <ul>
+                        <li><strong>Source:</strong> Where did the malicious content come from?</li>
+                        <li><strong>Vector:</strong> How was it retrieved (RAG, web browsing, email)?</li>
+                        <li><strong>Impact:</strong> What actions did the model take?</li>
+                        <li><strong>Data Exposure:</strong> What information was disclosed?</li>
+                    </ul>
+
+                    <h2>5.4 Rollback and Recovery</h2>
+
+                    <h3>Rollback Baselines</h3>
+                    <p>Maintain known-good states to quickly recover from incidents.</p>
+
+                    <h4>What to Baseline</h4>
+                    <ul>
+                        <li>Model versions with signed hashes</li>
+                        <li>Configuration snapshots</li>
+                        <li>Prompt templates</li>
+                        <li>RAG knowledge base versions</li>
+                        <li>Infrastructure as code</li>
+                    </ul>
+
+                    <h4>Rollback Procedures</h4>
+                    <ol>
+                        <li>Detect incident (automated or manual)</li>
+                        <li>Assess severity and impact</li>
+                        <li>Decide on rollback vs. hotfix</li>
+                        <li>Execute rollback to known-good baseline</li>
+                        <li>Verify system functionality</li>
+                        <li>Conduct post-incident review</li>
+                    </ol>
+
+                    <h2>5.5 Context-Based Vulnerability Prioritization</h2>
+                    <p>Not all vulnerabilities are equal. Prioritize based on context:</p>
+
+                    <h3>Prioritization Factors</h3>
+                    <table class="info-table">
+                        <tr><td><strong>Exploitability</strong></td><td>How easy is it to exploit?</td></tr>
+                        <tr><td><strong>Impact</strong></td><td>What's the damage if exploited?</td></tr>
+                        <tr><td><strong>Exposure</strong></td><td>Is it internet-facing or internal?</td></tr>
+                        <tr><td><strong>Data Sensitivity</strong></td><td>What data could be compromised?</td></tr>
+                        <tr><td><strong>Business Criticality</strong></td><td>How important is the affected system?</td></tr>
+                    </table>
+
+                    <h2>Test Your Knowledge</h2>
+                    <p>Answer these questions to check your understanding of Domain 5 concepts.</p>
+
+                    <div class="knowledge-check" data-id="kc-d5-1"></div>
+                    <div class="knowledge-check" data-id="kc-d5-2"></div>
+                    <div class="knowledge-check" data-id="kc-d5-3"></div>
+
+                    <div class="key-points">
+                        <h3>Domain 5 Key Takeaways</h3>
+                        <ul>
+                            <li>Implement privileged full-capture audit streams for comprehensive logging</li>
+                            <li>Use rolling failure-rate triggers for anomaly detection</li>
+                            <li>MCP gateway isolation protects against model-to-tool attacks</li>
+                            <li>Classify incidents using severity taxonomy (prompt injection, data exfiltration, etc.)</li>
+                            <li>Maintain rollback baselines for quick recovery</li>
+                            <li>Prioritize vulnerabilities based on context, not just severity scores</li>
+                        </ul>
+                    </div>
+
+                    <button class="mark-complete-btn" data-chapter="domain5">Mark as Complete</button>
+                </div>
+
+                <!-- Domain 6 -->
+                <div id="chapter-domain6" class="chapter">
+                    <h1>Domain 6: AI Threats, Testing & Lifecycle Management</h1>
+                    <p class="domain-weight">Weight: 17% (~27 questions)</p>
+
+                    <h2>6.1 MITRE ATLAS Framework</h2>
+                    <p>ATLAS (Adversarial Threat Landscape for Artificial-Intelligence Systems) is a knowledge base of adversary tactics and techniques against AI systems, modeled after MITRE ATT&CK.</p>
+
+                    <h3>ATLAS Structure</h3>
+                    <p>ATLAS catalogs <strong>14 adversarial tactics</strong> with over 100 techniques.</p>
+
+                    <h4>Key Tactics</h4>
+                    <table class="info-table">
+                        <tr><td><strong>Reconnaissance</strong></td><td>Gathering information about target AI systems</td></tr>
+                        <tr><td><strong>Resource Development</strong></td><td>Acquiring infrastructure and capabilities</td></tr>
+                        <tr><td><strong>Initial Access</strong></td><td>Gaining access to AI systems or data sources</td></tr>
+                        <tr><td><strong>ML Attack Staging</strong></td><td>Preparing adversarial inputs or poisoned data</td></tr>
+                        <tr><td><strong>Model Evasion</strong></td><td>Crafting inputs to evade detection</td></tr>
+                        <tr><td><strong>Model Manipulation</strong></td><td>Altering model behavior</td></tr>
+                        <tr><td><strong>Exfiltration</strong></td><td>Extracting data or model information</td></tr>
+                        <tr><td><strong>Impact</strong></td><td>Achieving adversary objectives</td></tr>
+                    </table>
+
+                    <h3>Key ATLAS Techniques</h3>
+                    <div class="concept-grid">
+                        <div class="concept-card">
+                            <h4>Data Poisoning</h4>
+                            <p>Injecting malicious data into training sets</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Adversarial Examples</h4>
+                            <p>Inputs designed to cause misclassification</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>Model Extraction</h4>
+                            <p>Stealing model through query access</p>
+                        </div>
+                        <div class="concept-card">
+                            <h4>RAG Poisoning</h4>
+                            <p>Contaminating knowledge bases</p>
+                        </div>
+                    </div>
+
+                    <h3>Spring 2025 ATLAS Updates</h3>
+                    <p>19 new techniques added including:</p>
+                    <ul>
+                        <li><strong>RAG Poisoning:</strong> Corrupting retrieval knowledge bases</li>
+                        <li><strong>False RAG Entry Injection:</strong> Inserting misleading information</li>
+                        <li><strong>LLM Prompt Crafting:</strong> Sophisticated prompt manipulation</li>
+                        <li><strong>AI Supply Chain Compromise:</strong> Attacking AI dependencies</li>
+                        <li><strong>AI Targeted Cloaking:</strong> Serving different content to AI vs. humans</li>
+                        <li><strong>Crafted AI Assistant Links:</strong> Links pre-filled with attacker prompts</li>
+                    </ul>
+
+                    <h2>6.2 OWASP Top 10 for LLM Applications</h2>
+                    <p>Security risks specific to Large Language Model applications.</p>
+
+                    <h3>The Top 10 (2025 Edition)</h3>
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>LLM01: Prompt Injection</strong></td>
+                            <td>Inputs that override model instructions (direct or indirect)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM02: Insecure Output Handling</strong></td>
+                            <td>Trusting model output without validation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM03: Training Data Poisoning</strong></td>
+                            <td>Malicious data in training sets</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM04: Model Denial of Service</strong></td>
+                            <td>Resource exhaustion attacks</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM05: Supply Chain Vulnerabilities</strong></td>
+                            <td>Compromised models, datasets, or dependencies</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM06: Sensitive Information Disclosure</strong></td>
+                            <td>Leaking PII, secrets, or proprietary data</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM07: Insecure Plugin Design</strong></td>
+                            <td>Vulnerable integrations with tools</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM08: Excessive Agency</strong></td>
+                            <td>Too many permissions or capabilities</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM09: Overreliance</strong></td>
+                            <td>Trusting LLM without verification</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM10: Model Theft</strong></td>
+                            <td>Unauthorized access to model weights</td>
+                        </tr>
+                    </table>
+
+                    <h3>Why Prompt Injection is #1</h3>
+                    <div class="warning-box">
+                        <p>Prompt injection remains #1 because:</p>
+                        <ul>
+                            <li>No clear separation between "code" and "data" in LLMs</li>
+                            <li>Structurally difficult to prevent completely</li>
+                            <li>Can enable many other attacks if successful</li>
+                            <li>Defense requires multiple layers, no single fix</li>
+                        </ul>
+                    </div>
+
+                    <h2>6.3 AI Supply Chain Security</h2>
+
+                    <h3>C2PA and Content Provenance</h3>
+                    <p>Coalition for Content Provenance and Authenticity (C2PA) provides standards for digital content authenticity.</p>
+
+                    <h4>Key Concepts</h4>
+                    <ul>
+                        <li><strong>Content Credentials:</strong> Cryptographic signatures on content</li>
+                        <li><strong>Manifests:</strong> Metadata about content origin and modifications</li>
+                        <li><strong>Detached Signatures:</strong> Signatures stored separately from content</li>
+                    </ul>
+
+                    <h3>Detached Whole-File Signatures</h3>
+                    <p>Cryptographic signatures that verify entire model files:</p>
+                    <ul>
+                        <li>Sign model artifacts during build</li>
+                        <li>Store signatures in separate manifest</li>
+                        <li>Verify signatures before deployment/use</li>
+                        <li>Detect any tampering with model files</li>
+                    </ul>
+
+                    <h3>Supplier Rebuild Verification</h3>
+                    <div class="info-box">
+                        <h4>Exam Scenario Pattern</h4>
+                        <p><strong>When a supplier rebuilds components:</strong> Require rebuilds to match approved executable component digests. This detects silent library substitutions and ensures no unauthorized changes.</p>
+                    </div>
+
+                    <h2>6.4 Adversarial Testing and Red Teaming</h2>
+
+                    <h3>Red Teaming for AI</h3>
+                    <p>Systematic adversarial testing of AI systems to find vulnerabilities.</p>
+
+                    <h4>Red Team Activities</h4>
+                    <ul>
+                        <li>Prompt injection attempts</li>
+                        <li>Jailbreak testing</li>
+                        <li>Output manipulation</li>
+                        <li>Bias and fairness probing</li>
+                        <li>Information extraction attempts</li>
+                        <li>Adversarial input generation</li>
+                    </ul>
+
+                    <h3>Adversarial Testing Methods</h3>
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>Fuzzing</strong></td>
+                            <td>Random or semi-random input generation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Gradient-Based</strong></td>
+                            <td>Using model gradients to craft adversarial examples</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Semantic</strong></td>
+                            <td>Meaningful variations that preserve intent</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Transfer Attacks</strong></td>
+                            <td>Adversarial examples from one model applied to another</td>
+                        </tr>
+                    </table>
+
+                    <h2>6.5 AI Development Lifecycle (AIDLC)</h2>
+
+                    <h3>AIDLC Change Gates</h3>
+                    <p>Control points in the AI lifecycle requiring approval before proceeding.</p>
+
+                    <h4>Key Gate Points</h4>
+                    <ol>
+                        <li><strong>Design Gate:</strong> Architecture and risk assessment approval</li>
+                        <li><strong>Data Gate:</strong> Dataset approval, privacy review</li>
+                        <li><strong>Training Gate:</strong> Training completion, initial validation</li>
+                        <li><strong>Testing Gate:</strong> Security testing, adversarial testing results</li>
+                        <li><strong>Deployment Gate:</strong> Final approval, rollback plan verified</li>
+                        <li><strong>Operations Gate:</strong> Monitoring confirmed, incident response ready</li>
+                    </ol>
+
+                    <h3>Continuous Lifecycle Management</h3>
+                    <ul>
+                        <li>Regular model revalidation</li>
+                        <li>Drift monitoring and retraining triggers</li>
+                        <li>Scheduled security assessments</li>
+                        <li>Documentation updates</li>
+                        <li>Decommissioning procedures</li>
+                    </ul>
+
+                    <h2>Test Your Knowledge</h2>
+                    <p>Answer these questions to check your understanding of Domain 6 concepts.</p>
+
+                    <div class="knowledge-check" data-id="kc-d6-1"></div>
+                    <div class="knowledge-check" data-id="kc-d6-2"></div>
+                    <div class="knowledge-check" data-id="kc-d6-3"></div>
+
+                    <div class="key-points">
+                        <h3>Domain 6 Key Takeaways</h3>
+                        <ul>
+                            <li>MITRE ATLAS catalogs 14 tactics and 100+ techniques against AI systems</li>
+                            <li>OWASP LLM Top 10: Prompt injection is #1 due to code/data boundary issues</li>
+                            <li>C2PA provides content provenance with detached signatures</li>
+                            <li>Require supplier rebuilds to match approved component digests</li>
+                            <li>Red teaming tests: prompt injection, jailbreaks, bias, information extraction</li>
+                            <li>AIDLC change gates enforce controls at design, data, training, testing, deployment</li>
+                        </ul>
+                    </div>
+
+                    <button class="mark-complete-btn" data-chapter="domain6">Mark as Complete</button>
+                </div>
+
+                <!-- Frameworks Reference -->
+                <div id="chapter-frameworks" class="chapter">
+                    <h1>Key Frameworks Quick Reference</h1>
+
+                    <h2>NIST AI RMF 1.0</h2>
+                    <table class="reference-table">
+                        <tr><th>Function</th><th>Purpose</th><th>Key Activities</th></tr>
+                        <tr><td>GOVERN</td><td>Cross-cutting accountability</td><td>Policies, roles, risk tolerance, culture</td></tr>
+                        <tr><td>MAP</td><td>Context and risk identification</td><td>Catalog systems, identify stakeholders, surface risks</td></tr>
+                        <tr><td>MEASURE</td><td>Risk assessment</td><td>Metrics, trustworthiness evaluation, tracking</td></tr>
+                        <tr><td>MANAGE</td><td>Risk treatment</td><td>Prioritize, mitigate, monitor, document</td></tr>
+                    </table>
+
+                    <h2>ISO/IEC 42001:2023</h2>
+                    <ul>
+                        <li>First certifiable AI management system standard</li>
+                        <li>38 Annex A controls in 9 control objectives</li>
+                        <li>Clauses 4-10: Context → Leadership → Planning → Support → Operation → Evaluation → Improvement</li>
+                    </ul>
+
+                    <h2>EU AI Act Risk Tiers</h2>
+                    <table class="reference-table">
+                        <tr><th>Tier</th><th>Examples</th><th>Requirements</th></tr>
+                        <tr><td>Unacceptable</td><td>Social scoring, manipulation</td><td>Prohibited</td></tr>
+                        <tr><td>High</td><td>Recruitment, credit, medical</td><td>Risk management, documentation, human oversight</td></tr>
+                        <tr><td>Limited</td><td>Chatbots, deepfakes</td><td>Transparency obligations</td></tr>
+                        <tr><td>Minimal</td><td>Spam filters, recommendations</td><td>No specific requirements</td></tr>
+                    </table>
+
+                    <h2>OWASP LLM Top 10 (2025)</h2>
+                    <table class="reference-table">
+                        <tr><th>#</th><th>Risk</th><th>Mitigation Focus</th></tr>
+                        <tr><td>1</td><td>Prompt Injection</td><td>Input/output separation, least privilege</td></tr>
+                        <tr><td>2</td><td>Insecure Output Handling</td><td>Output validation and encoding</td></tr>
+                        <tr><td>3</td><td>Training Data Poisoning</td><td>Data provenance, validation</td></tr>
+                        <tr><td>4</td><td>Model Denial of Service</td><td>Rate limiting, resource caps</td></tr>
+                        <tr><td>5</td><td>Supply Chain Vulnerabilities</td><td>Signed artifacts, verification</td></tr>
+                        <tr><td>6</td><td>Sensitive Information Disclosure</td><td>Output filtering, access controls</td></tr>
+                        <tr><td>7</td><td>Insecure Plugin Design</td><td>Plugin sandboxing, validation</td></tr>
+                        <tr><td>8</td><td>Excessive Agency</td><td>Least privilege, human approval</td></tr>
+                        <tr><td>9</td><td>Overreliance</td><td>Human oversight, verification</td></tr>
+                        <tr><td>10</td><td>Model Theft</td><td>Access controls, watermarking</td></tr>
+                    </table>
+
+                    <h2>MITRE ATLAS</h2>
+                    <ul>
+                        <li>14 adversarial tactics, 100+ techniques</li>
+                        <li>Modeled after MITRE ATT&CK</li>
+                        <li>Focus: Reconnaissance → Initial Access → ML Attack Staging → Evasion → Impact</li>
+                        <li>Use for threat modeling and red team planning</li>
+                    </ul>
+
+                    <h2>Key Standards Reference</h2>
+                    <table class="reference-table">
+                        <tr><th>Standard</th><th>Focus</th></tr>
+                        <tr><td>NIST SP 800-226</td><td>Differential privacy guidelines</td></tr>
+                        <tr><td>NIST SP 800-218A</td><td>Software supply chain security (artifact verification)</td></tr>
+                        <tr><td>RFC 8693</td><td>OAuth 2.0 Token Exchange (scope delegation)</td></tr>
+                        <tr><td>C2PA</td><td>Content provenance and authenticity</td></tr>
+                    </table>
+
+                    <h2>Three Critical Decision Boundaries</h2>
+                    <div class="key-points">
+                        <ol>
+                            <li><strong>Artifact Verification:</strong> Validate signed digests against exact bytes at point of use</li>
+                            <li><strong>Token Scope Delegation:</strong> Mint tokens with only the scope intersection of user AND service</li>
+                            <li><strong>Governance Gates:</strong> Enforce as blocking gates pre-deployment, not post-hoc</li>
+                        </ol>
+                    </div>
+
+                    <button class="mark-complete-btn" data-chapter="frameworks">Mark as Complete</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quizzes Section -->
+        <section id="quizzes" class="section">
+            <div class="section-header">
+                <h1>Domain Quizzes</h1>
+                <p>Test your knowledge with domain-specific quizzes. Each quiz contains 10-15 questions.</p>
+            </div>
+
+            <div class="quiz-selector">
+                <button class="quiz-btn" data-quiz="domain1">
+                    <span class="quiz-domain-num">D1</span>
+                    <div class="quiz-btn-content">
+                        <span class="quiz-btn-title">AI Concepts & Fundamentals</span>
+                        <span class="quiz-btn-weight">10% of exam</span>
+                    </div>
+                </button>
+                <button class="quiz-btn" data-quiz="domain2">
+                    <span class="quiz-domain-num">D2</span>
+                    <div class="quiz-btn-content">
+                        <span class="quiz-btn-title">Governance, Ethics & Compliance</span>
+                        <span class="quiz-btn-weight">17% of exam</span>
+                    </div>
+                </button>
+                <button class="quiz-btn" data-quiz="domain3">
+                    <span class="quiz-domain-num">D3</span>
+                    <div class="quiz-btn-content">
+                        <span class="quiz-btn-title">Data Management & Privacy</span>
+                        <span class="quiz-btn-weight">19% of exam</span>
+                    </div>
+                </button>
+                <button class="quiz-btn" data-quiz="domain4">
+                    <span class="quiz-domain-num">D4</span>
+                    <div class="quiz-btn-content">
+                        <span class="quiz-btn-title">Architecture & IAM</span>
+                        <span class="quiz-btn-weight">18% of exam</span>
+                    </div>
+                </button>
+                <button class="quiz-btn" data-quiz="domain5">
+                    <span class="quiz-domain-num">D5</span>
+                    <div class="quiz-btn-content">
+                        <span class="quiz-btn-title">Operations & Incident Response</span>
+                        <span class="quiz-btn-weight">19% of exam</span>
+                    </div>
+                </button>
+                <button class="quiz-btn" data-quiz="domain6">
+                    <span class="quiz-domain-num">D6</span>
+                    <div class="quiz-btn-content">
+                        <span class="quiz-btn-title">Threats & Lifecycle</span>
+                        <span class="quiz-btn-weight">17% of exam</span>
+                    </div>
+                </button>
+            </div>
+
+            <button class="quiz-btn-mixed" data-quiz="all">
+                <span class="mixed-icon">&#9881;</span>
+                <span>Mixed Quiz: All Domains</span>
+            </button>
+
+            <div class="quiz-container" id="quiz-container">
+                <div class="quiz-intro">
+                    <h2>Select a Quiz to Begin</h2>
+                    <p>Choose a domain quiz above to test your knowledge. Questions are multiple choice with detailed explanations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Exam Section -->
+        <section id="practice-exam" class="section">
+            <div class="section-header">
+                <h1>Practice Exams</h1>
+                <p>Simulate the real exam experience with timed practice tests. Press <kbd>F</kbd> to flag questions.</p>
+            </div>
+
+            <div class="exam-info-bar">
+                <div class="info-item">
+                    <span class="info-icon">&#128221;</span>
+                    <span><strong>50</strong> questions</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">&#9201;</span>
+                    <span><strong>56</strong> minutes</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">&#8594;</span>
+                    <span>Forward-only navigation</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">&#9878;</span>
+                    <span>Weighted by domain</span>
+                </div>
+            </div>
+
+            <div class="exam-mode-toggle">
+                <label class="toggle-label">
+                    <input type="checkbox" id="adaptive-mode-toggle">
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-text">Adaptive Mode (focus on weak areas)</span>
+                </label>
+            </div>
+
+            <div class="exam-selector">
+                <div class="exam-card" data-exam="1">
+                    <div class="exam-card-icon">1</div>
+                    <div class="exam-card-content">
+                        <h3>Practice Exam 1</h3>
+                        <p>50 questions across all domains</p>
+                    </div>
+                    <button class="start-exam-btn" data-exam="1">Start</button>
+                    <div class="exam-status" id="exam1-status"></div>
+                </div>
+                <div class="exam-card" data-exam="2">
+                    <div class="exam-card-icon">2</div>
+                    <div class="exam-card-content">
+                        <h3>Practice Exam 2</h3>
+                        <p>50 questions across all domains</p>
+                    </div>
+                    <button class="start-exam-btn" data-exam="2">Start</button>
+                    <div class="exam-status" id="exam2-status"></div>
+                </div>
+                <div class="exam-card" data-exam="3">
+                    <div class="exam-card-icon">3</div>
+                    <div class="exam-card-content">
+                        <h3>Practice Exam 3</h3>
+                        <p>50 questions across all domains</p>
+                    </div>
+                    <button class="start-exam-btn" data-exam="3">Start</button>
+                    <div class="exam-status" id="exam3-status"></div>
+                </div>
+                <div class="exam-card random-exam" data-exam="random">
+                    <div class="exam-card-icon">&#8635;</div>
+                    <div class="exam-card-content">
+                        <h3>Random Exam</h3>
+                        <p>Generate a new random exam</p>
+                    </div>
+                    <button class="start-exam-btn" data-exam="random">Generate</button>
+                    <div class="exam-status" id="exam-random-status"></div>
+                </div>
+            </div>
+
+            <div class="exam-container" id="exam-container"></div>
+        </section>
+
+        <!-- Wrong Answer Review Section -->
+        <section id="review" class="section">
+            <div class="section-header">
+                <h1>Review Center</h1>
+                <p>Review your wrong answers and flagged questions to strengthen weak areas.</p>
+            </div>
+
+            <div class="review-tabs">
+                <button class="review-tab active" data-tab="wrong">
+                    <span class="tab-icon">&#10060;</span>
+                    Wrong Answers
+                    <span id="wrong-count" class="tab-count">0</span>
+                </button>
+                <button class="review-tab" data-tab="flagged">
+                    <span class="tab-icon">&#128681;</span>
+                    Flagged Questions
+                    <span id="flagged-count" class="tab-count">0</span>
+                </button>
+            </div>
+
+            <div class="review-filters">
+                <select id="review-domain-filter">
+                    <option value="all">All Domains</option>
+                    <option value="domain1">Domain 1</option>
+                    <option value="domain2">Domain 2</option>
+                    <option value="domain3">Domain 3</option>
+                    <option value="domain4">Domain 4</option>
+                    <option value="domain5">Domain 5</option>
+                    <option value="domain6">Domain 6</option>
+                </select>
+                <button class="clear-review-btn" id="clear-flagged">Clear Flagged</button>
+            </div>
+
+            <div class="review-container" id="review-container">
+                <p class="no-data">No items to review yet. Take some quizzes to see your wrong answers here.</p>
+            </div>
+        </section>
+
+        <!-- Flashcards Section -->
+        <section id="flashcards" class="section">
+            <div class="section-header">
+                <h1>Flashcards</h1>
+                <p>Master key concepts with spaced repetition. Press <kbd>Space</kbd> to flip, <kbd>←</kbd><kbd>→</kbd> to navigate.</p>
+            </div>
+
+            <div class="flashcard-controls">
+                <div class="domain-filter">
+                    <label>Domain:</label>
+                    <select id="flashcard-domain">
+                        <option value="all">All Domains</option>
+                        <option value="domain1">Domain 1: AI Concepts</option>
+                        <option value="domain2">Domain 2: Governance</option>
+                        <option value="domain3">Domain 3: Data & Privacy</option>
+                        <option value="domain4">Domain 4: Architecture</option>
+                        <option value="domain5">Domain 5: Operations</option>
+                        <option value="domain6">Domain 6: Threats</option>
+                    </select>
+                </div>
+                <div class="flashcard-actions">
+                    <button id="shuffle-cards" class="action-btn">&#128256; Shuffle</button>
+                    <button id="reset-cards" class="action-btn secondary">Reset</button>
+                </div>
+            </div>
+
+            <div class="flashcard-container">
+                <div class="flashcard-progress">
+                    <span class="progress-text"><span id="card-current">1</span> / <span id="card-total">0</span></span>
+                    <div class="card-progress-bar"><div class="card-progress-fill" id="card-progress"></div></div>
+                </div>
+
+                <div class="flashcard-wrapper">
+                    <button class="card-nav prev-card" id="prev-card">&#8592;</button>
+                    <div class="flashcard" id="flashcard">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-front">
+                                <p id="card-front">Select a domain to start studying</p>
+                            </div>
+                            <div class="flashcard-back">
+                                <p id="card-back">Answer will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="card-nav next-card" id="next-card">&#8594;</button>
+                </div>
+
+                <div class="flashcard-hint">Click card or press <kbd>Space</kbd> to flip</div>
+
+                <div class="confidence-buttons">
+                    <p>How well did you know this?</p>
+                    <button class="confidence-btn hard" data-confidence="hard">&#128308; Hard</button>
+                    <button class="confidence-btn medium" data-confidence="medium">&#128992; Medium</button>
+                    <button class="confidence-btn easy" data-confidence="easy">&#128994; Easy</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Glossary Section -->
+        <section id="glossary" class="section">
+            <div class="section-header">
+                <h1>Glossary</h1>
+                <p>Quick reference for all key terms and concepts.</p>
+            </div>
+
+            <div class="glossary-search">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" id="glossary-filter" placeholder="Search terms...">
+            </div>
+
+            <div class="glossary-container" id="glossary-container">
+                <!-- Populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="section">
+            <div class="section-header">
+                <h1>Performance Analytics</h1>
+                <p>Track your progress and identify areas for improvement.</p>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="analytics-card wide">
+                    <h3>Domain Performance</h3>
+                    <div class="domain-chart" id="domain-chart">
+                        <div class="chart-bars">
+                            <div class="chart-bar-container">
+                                <div class="chart-bar" data-domain="1" style="--height: 0%"></div>
+                                <span class="chart-label">D1</span>
+                            </div>
+                            <div class="chart-bar-container">
+                                <div class="chart-bar" data-domain="2" style="--height: 0%"></div>
+                                <span class="chart-label">D2</span>
+                            </div>
+                            <div class="chart-bar-container">
+                                <div class="chart-bar" data-domain="3" style="--height: 0%"></div>
+                                <span class="chart-label">D3</span>
+                            </div>
+                            <div class="chart-bar-container">
+                                <div class="chart-bar" data-domain="4" style="--height: 0%"></div>
+                                <span class="chart-label">D4</span>
+                            </div>
+                            <div class="chart-bar-container">
+                                <div class="chart-bar" data-domain="5" style="--height: 0%"></div>
+                                <span class="chart-label">D5</span>
+                            </div>
+                            <div class="chart-bar-container">
+                                <div class="chart-bar" data-domain="6" style="--height: 0%"></div>
+                                <span class="chart-label">D6</span>
+                            </div>
+                        </div>
+                        <div class="chart-baseline"></div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>Study Summary</h3>
+                    <div class="summary-stats">
+                        <div class="summary-item">
+                            <span class="summary-value" id="total-study-time">0</span>
+                            <span class="summary-label">Minutes Studied</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-value" id="total-quizzes">0</span>
+                            <span class="summary-label">Quizzes Taken</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-value" id="total-correct">0</span>
+                            <span class="summary-label">Correct Answers</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>Weak Areas</h3>
+                    <div class="weak-areas" id="weak-areas">
+                        <p class="no-data">Complete some quizzes to see weak areas</p>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>Recent Activity</h3>
+                    <div class="activity-feed" id="activity-feed">
+                        <p class="no-data">No recent activity</p>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>Exam Readiness</h3>
+                    <div class="readiness-meter">
+                        <div class="readiness-bar">
+                            <div class="readiness-fill" id="readiness-fill"></div>
+                        </div>
+                        <div class="readiness-label" id="readiness-label">Not Ready</div>
+                    </div>
+                    <div class="readiness-breakdown" id="readiness-breakdown">
+                        <p>Complete more activities to assess readiness</p>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>Quiz History</h3>
+                    <div class="quiz-history" id="quiz-history">
+                        <p class="no-data">No quiz history yet</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Study Tracker Section -->
+        <section id="tracker" class="section">
+            <div class="section-header">
+                <h1>Study Tracker</h1>
+                <p>Monitor your study progress and stay on track for the exam.</p>
+            </div>
+
+            <div class="tracker-overview">
+                <div class="tracker-card">
+                    <span class="tracker-icon">&#128197;</span>
+                    <div class="tracker-info">
+                        <div class="big-number" id="days-remaining">--</div>
+                        <span class="tracker-label">Days Until Exam</span>
+                    </div>
+                </div>
+                <div class="tracker-card">
+                    <span class="tracker-icon">&#128200;</span>
+                    <div class="tracker-info">
+                        <div class="progress-circle" id="overall-progress">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg" d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path class="circle" stroke-dasharray="0, 100" d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <text x="18" y="20.35" class="percentage">0%</text>
+                            </svg>
+                        </div>
+                        <span class="tracker-label">Study Progress</span>
+                    </div>
+                </div>
+                <div class="tracker-card">
+                    <span class="tracker-icon">&#127939;</span>
+                    <div class="tracker-info">
+                        <div class="pace-text" id="recommended-pace">Loading...</div>
+                        <span class="tracker-label">Recommended Pace</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="study-schedule">
+                <h2>Study Schedule</h2>
+                <p>Based on your exam date of January 8, 2027, here's your recommended study schedule:</p>
+
+                <div class="schedule-timeline">
+                    <div class="timeline-item" data-week="1-2">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>Weeks 1-2: Foundations</h4>
+                            <ul>
+                                <li>Domain 1: AI Concepts & Security Fundamentals</li>
+                                <li>Domain 2: Governance, Ethics & Compliance (Part 1)</li>
+                            </ul>
+                            <div class="timeline-status" id="phase1-status">Not Started</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-week="3-4">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>Weeks 3-4: Governance & Data</h4>
+                            <ul>
+                                <li>Domain 2: Governance (Part 2 - Frameworks)</li>
+                                <li>Domain 3: Data Management & Privacy</li>
+                            </ul>
+                            <div class="timeline-status" id="phase2-status">Not Started</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-week="5-6">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>Weeks 5-6: Architecture & Operations</h4>
+                            <ul>
+                                <li>Domain 4: Secure Architecture & IAM</li>
+                                <li>Domain 5: Operations & Incident Response</li>
+                            </ul>
+                            <div class="timeline-status" id="phase3-status">Not Started</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-week="7">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>Week 7: Threats & Testing</h4>
+                            <ul>
+                                <li>Domain 6: AI Threats & Lifecycle Management</li>
+                                <li>Framework reference review</li>
+                            </ul>
+                            <div class="timeline-status" id="phase4-status">Not Started</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item" data-week="8">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>Week 8: Review & Practice Exams</h4>
+                            <ul>
+                                <li>Take all practice exams</li>
+                                <li>Review weak areas</li>
+                                <li>Final framework memorization</li>
+                            </ul>
+                            <div class="timeline-status" id="phase5-status">Not Started</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="domain-progress-tracker">
+                <h2>Domain Mastery</h2>
+                <div class="domain-progress-grid">
+                    <div class="domain-progress-item">
+                        <h4>Domain 1 (10%)</h4>
+                        <div class="mastery-bar"><div class="mastery-fill" data-domain="1"></div></div>
+                        <span class="mastery-label">0%</span>
+                    </div>
+                    <div class="domain-progress-item">
+                        <h4>Domain 2 (17%)</h4>
+                        <div class="mastery-bar"><div class="mastery-fill" data-domain="2"></div></div>
+                        <span class="mastery-label">0%</span>
+                    </div>
+                    <div class="domain-progress-item">
+                        <h4>Domain 3 (19%)</h4>
+                        <div class="mastery-bar"><div class="mastery-fill" data-domain="3"></div></div>
+                        <span class="mastery-label">0%</span>
+                    </div>
+                    <div class="domain-progress-item">
+                        <h4>Domain 4 (18%)</h4>
+                        <div class="mastery-bar"><div class="mastery-fill" data-domain="4"></div></div>
+                        <span class="mastery-label">0%</span>
+                    </div>
+                    <div class="domain-progress-item">
+                        <h4>Domain 5 (19%)</h4>
+                        <div class="mastery-bar"><div class="mastery-fill" data-domain="5"></div></div>
+                        <span class="mastery-label">0%</span>
+                    </div>
+                    <div class="domain-progress-item">
+                        <h4>Domain 6 (17%)</h4>
+                        <div class="mastery-bar"><div class="mastery-fill" data-domain="6"></div></div>
+                        <span class="mastery-label">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="study-log">
+                <h2>Study Log</h2>
+                <button class="log-study-btn" id="log-study">Log Study Session</button>
+                <div class="log-entries" id="log-entries">
+                    <p class="no-entries">No study sessions logged yet. Start studying and log your progress!</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer style="text-align:center; padding:24px 16px; font-size:0.85rem; opacity:0.7;">
+        Unofficial, independently written study guide. Not affiliated with, endorsed by, or sponsored by ISC2. ISC2 is a registered trademark of ISC2, Inc.
+    </footer>
+
+    <!-- Pomodoro Timer Widget -->
+    <div class="pomodoro-widget" id="pomodoro-widget">
+        <div class="pomodoro-header">
+            <span class="pomodoro-title">Study Timer</span>
+            <button class="pomodoro-toggle" id="pomodoro-toggle">−</button>
+        </div>
+        <div class="pomodoro-body" id="pomodoro-body">
+            <div class="pomodoro-display">
+                <span class="pomodoro-time" id="pomodoro-time">25:00</span>
+                <span class="pomodoro-label" id="pomodoro-label">Focus Time</span>
+            </div>
+            <div class="pomodoro-controls">
+                <button class="pomo-btn" id="pomo-start">Start</button>
+                <button class="pomo-btn" id="pomo-pause" style="display:none">Pause</button>
+                <button class="pomo-btn secondary" id="pomo-reset">Reset</button>
+            </div>
+            <div class="pomodoro-settings">
+                <button class="pomo-preset active" data-minutes="25">25m</button>
+                <button class="pomo-preset" data-minutes="50">50m</button>
+                <button class="pomo-preset" data-minutes="5">5m Break</button>
+            </div>
+            <div class="pomodoro-stats">
+                <span>Sessions today: <strong id="pomo-sessions">0</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
