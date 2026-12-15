@@ -2410,13 +2410,6 @@ body.dark-mode .quiz-btn-weight {
     .shortcuts-grid {
         font-size: 0.9rem;
     }
-
-    .pomodoro-widget {
-        bottom: 10px;
-        right: 10px;
-        width: calc(100% - 20px);
-        max-width: 280px;
-    }
 }
 
 /* ============ DAILY GOALS ============ */
@@ -2648,125 +2641,6 @@ body.dark-mode .quiz-btn-weight {
     border: none;
     border-radius: 6px;
     cursor: pointer;
-}
-
-/* ============ POMODORO TIMER ============ */
-
-.pomodoro-widget {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    width: 280px;
-    background: var(--card-bg);
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-    z-index: 1000;
-    overflow: hidden;
-}
-
-.pomodoro-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.75rem 1rem;
-    background: var(--primary);
-    color: white;
-}
-
-.pomodoro-title {
-    font-weight: 600;
-}
-
-.pomodoro-toggle {
-    background: none;
-    border: none;
-    color: white;
-    font-size: 1.5rem;
-    cursor: pointer;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.pomodoro-body {
-    padding: 1.5rem;
-}
-
-.pomodoro-display {
-    text-align: center;
-    margin-bottom: 1.5rem;
-}
-
-.pomodoro-time {
-    font-size: 3rem;
-    font-weight: 700;
-    color: var(--primary);
-    display: block;
-}
-
-.pomodoro-label {
-    font-size: 0.9rem;
-    color: var(--text-light);
-}
-
-.pomodoro-controls {
-    display: flex;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-}
-
-.pomo-btn {
-    padding: 0.5rem 1.5rem;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.95rem;
-    background: var(--primary);
-    color: white;
-    transition: all 0.2s;
-}
-
-.pomo-btn.secondary {
-    background: var(--border);
-    color: var(--text);
-}
-
-.pomo-btn:hover {
-    transform: scale(1.05);
-}
-
-.pomodoro-settings {
-    display: flex;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-}
-
-.pomo-preset {
-    padding: 0.4rem 0.8rem;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    transition: all 0.2s;
-}
-
-.pomo-preset.active {
-    background: var(--secondary);
-    color: white;
-    border-color: var(--secondary);
-}
-
-.pomodoro-stats {
-    text-align: center;
-    font-size: 0.9rem;
-    color: var(--text-light);
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--border);
 }
 
 /* ============ EXAM ENHANCEMENTS ============ */

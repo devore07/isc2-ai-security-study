@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isc2-ai-security-v2';
+const CACHE_NAME = 'isc2-ai-security-v3';
 const urlsToCache = [
   './',
   './index.html',
