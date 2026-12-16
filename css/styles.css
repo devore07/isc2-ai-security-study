@@ -3737,3 +3737,9 @@ button, select { font-family: var(--font-sans); }
     .chart-bar { width: 60%; }
     .chart-label { font-size: 0.68rem; }
 }
+.card-nav { color: var(--text); background: var(--card-bg); }
+.card-nav:hover { color: var(--on-primary); background: var(--primary); }
+.confidence-when { opacity: 1; }
+.exam-card-icon { opacity: 1; }
+.review-tab .tab-count { color: var(--text); }
+.exam-card-icon, .random-exam .exam-card-icon { background: none; color: var(--accent); }

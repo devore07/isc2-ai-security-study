@@ -800,10 +800,20 @@ function updateTimerDisplay() {
 
 function startExamTimer() {
     clearInterval(examTimer);
+    // Count real time, because browsers slow timers down in background tabs.
+    // A gap over 5 minutes means the device was asleep, which pauses the exam.
+    let lastTick = Date.now();
+    let sinceSave = 0;
     examTimer = setInterval(() => {
-        examTimeRemaining--;
+        const now = Date.now();
+        if (now < lastTick || now - lastTick > 5 * 60 * 1000) lastTick = now - 1000;
+        const seconds = Math.floor((now - lastTick) / 1000);
+        if (seconds === 0) return;
+        lastTick += seconds * 1000;
+        examTimeRemaining -= seconds;
+        sinceSave += seconds;
         updateTimerDisplay();
-        if (examTimeRemaining % 15 === 0) saveExamState();
+        if (sinceSave >= 15) { saveExamState(); sinceSave = 0; }
         if (examTimeRemaining <= 0) {
             clearInterval(examTimer);
             submitPracticeExam();
@@ -860,18 +870,20 @@ function renderExamQuestion() {
 
     const recordAnswer = () => {
         const selected = container.querySelector('input[name="exam-answer"]:checked');
+        if (!selected && !confirm("You haven't picked an answer, and you can't come back to this question. Leave it blank?")) return false;
         currentExam.answers[i] = selected ? parseInt(selected.value) : null;
+        return true;
     };
 
     container.querySelector('.next-exam-btn')?.addEventListener('click', () => {
-        recordAnswer();
+        if (!recordAnswer()) return;
         currentExam.index++;
         saveExamState();
         renderExamQuestion();
     });
 
     container.querySelector('.submit-exam-btn')?.addEventListener('click', () => {
-        recordAnswer();
+        if (!recordAnswer()) return;
         submitPracticeExam();
     });
 }
@@ -1266,9 +1278,9 @@ function renderStudyLog() {
         return `
             <div class="log-entry">
                 <div class="log-date">${date}</div>
-                <div class="log-domain">${e.domain}</div>
+                <div class="log-domain">${escapeHtml(CHAPTER_NAMES[e.domain] || (e.domain === 'mixed' ? 'Mixed review' : e.domain))}</div>
                 <div class="log-duration">${e.duration} min</div>
-                ${e.notes ? `<div class="log-notes">${e.notes}</div>` : ''}
+                ${e.notes ? `<div class="log-notes">${escapeHtml(e.notes)}</div>` : ''}
             </div>
         `;
     }).join('');
@@ -1276,23 +1288,30 @@ function renderStudyLog() {
 
 // ============ PROGRESS MANAGEMENT ============
 
+const PROGRESS_KEY = 'isc2-ai-security-progress';
+
 function getProgress() {
-    const stored = localStorage.getItem('isc2-ai-security-progress');
-    if (stored) {
-        return JSON.parse(stored);
+    const empty = { completedChapters: [], quizResults: [], examResults: [], studyLog: [], lastVisit: new Date().toISOString() };
+    const stored = localStorage.getItem(PROGRESS_KEY);
+    if (!stored) return empty;
+    let saved = null;
+    try { saved = JSON.parse(stored); } catch (e) { /* handled below */ }
+    if (!saved || typeof saved !== 'object') {
+        // Unreadable data: keep a copy for recovery and start clean so the site still works
+        localStorage.setItem(PROGRESS_KEY + '-damaged', stored);
+        localStorage.removeItem(PROGRESS_KEY);
+        return empty;
     }
-    return {
-        completedChapters: [],
-        quizResults: [],
-        examResults: [],
-        studyLog: [],
-        lastVisit: new Date().toISOString()
-    };
+    const progress = { ...empty, ...saved };
+    ['completedChapters', 'quizResults', 'examResults', 'studyLog'].forEach(key => {
+        if (!Array.isArray(progress[key])) progress[key] = [];
+    });
+    return progress;
 }
 
 function saveProgress(progress) {
     progress.lastVisit = new Date().toISOString();
-    localStorage.setItem('isc2-ai-security-progress', JSON.stringify(progress));
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
 }
 
 function loadProgress() {
@@ -1980,6 +1999,11 @@ function performSearch(query) {
 
 function setupKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
+        // Escape closes dialogs, even while typing in one
+        if (e.key === 'Escape') {
+            document.querySelectorAll('body > .modal:not([id]), #exam-date-modal').forEach(modal => modal.remove());
+        }
+
         // Skip if typing in input
         if (e.target.matches?.('input, textarea, select')) return;
 
