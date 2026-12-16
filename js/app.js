@@ -910,6 +910,7 @@ function saveExamResult(result) {
 
 function updateDashboard() {
     const progress = getProgress();
+    refreshDailyGoals();
 
     // Textbook progress
     const totalChapters = 8; // intro + 6 domains + frameworks
@@ -1766,92 +1767,233 @@ function removeFlaggedQuestion(index) {
 }
 
 // ============ DAILY GOALS ============
+// Each day the site recommends goals from your progress and the exam date.
+// You can edit, remove or add goals; goals you add yourself come back every day.
+// Recommended goals tick themselves off when the site can see you did them.
+
+const GOALS_KEY = 'daily-goals-v2';
+const CUSTOM_GOALS_KEY = 'daily-goals-custom';
+const EXAM_DATE = new Date('2027-01-08T00:00:00');
+const CHAPTER_ORDER = ['intro', 'frameworks', 'domain1', 'domain2', 'domain3', 'domain4', 'domain5', 'domain6'];
+const CHAPTER_NAMES = {
+    intro: 'Introduction', frameworks: 'Key Frameworks Reference',
+    domain1: 'Domain 1', domain2: 'Domain 2', domain3: 'Domain 3',
+    domain4: 'Domain 4', domain5: 'Domain 5', domain6: 'Domain 6'
+};
+let goalsEditMode = false;
+
+function isToday(timestamp) {
+    return timestamp && new Date(timestamp).toDateString() === new Date().toDateString();
+}
+
+function daysUntilExam() {
+    return Math.ceil((EXAM_DATE - new Date()) / (1000 * 60 * 60 * 24));
+}
+
+// Build today's recommended goals from progress
+function recommendGoals() {
+    const progress = getProgress();
+    const days = daysUntilExam();
+    const goals = [];
+
+    const nextChapter = CHAPTER_ORDER.find(c => !progress.completedChapters.includes(c));
+    if (nextChapter && days > 2) {
+        goals.push({ id: 'rec-chapter', text: `Read ${CHAPTER_NAMES[nextChapter]} and mark it complete`, auto: { type: 'chapter', chapter: nextChapter } });
+    }
+
+    // Quiz: weakest domain if known, otherwise the first domain not yet quizzed
+    const weak = getWeakDomains();
+    const quizzed = new Set(progress.quizResults.map(r => r.quizType));
+    const quizDomain = weak[0] || EXAM_DOMAINS.find(d => !quizzed.has(d)) || EXAM_DOMAINS[new Date().getDate() % 6];
+    const quizLabel = weak[0] ? `${CHAPTER_NAMES[quizDomain]} quiz (your weakest domain)` : `${CHAPTER_NAMES[quizDomain]} quiz`;
+    goals.push({ id: 'rec-quiz', text: `Take the ${quizLabel}`, auto: { type: 'quiz', domain: quizDomain } });
+
+    // Full exams: one baseline early, the second in the final stretch
+    const taken = new Set(progress.examResults.filter(r => r.total === 160).map(r => String(r.examNumber)));
+    const allChaptersRead = !nextChapter;
+    if (!taken.has('1') && (allChaptersRead || days <= 14)) {
+        goals.push({ id: 'rec-exam', text: 'Sit Full Practice Exam 1 (3 hours, one sitting)', auto: { type: 'exam', exam: '1' } });
+    } else if (taken.has('1') && !taken.has('2') && days <= 8) {
+        goals.push({ id: 'rec-exam', text: 'Sit Full Practice Exam 2 (3 hours, one sitting)', auto: { type: 'exam', exam: '2' } });
+    }
+
+    const missed = (progress.wrongAnswers || []).length;
+    if (missed > 0) {
+        goals.push({ id: 'rec-review', text: `Go through ${Math.min(10, missed)} missed questions in the Review Center`, auto: null });
+    }
+
+    goals.push({ id: 'rec-flashcards', text: 'Review 20 flashcards', auto: null });
+
+    const minutes = days <= 3 ? 45 : days <= 14 ? 90 : 60;
+    goals.push({ id: 'rec-time', text: days <= 3 ? `Light review only: ${minutes} minutes, then rest` : `Study ${minutes} minutes (log it in the Tracker)`, auto: { type: 'minutes', minutes } });
+
+    return goals.map(g => ({ ...g, done: false, source: 'recommended' }));
+}
+
+function loadCustomGoalTexts() {
+    try { return JSON.parse(localStorage.getItem(CUSTOM_GOALS_KEY)) || []; } catch (e) { return []; }
+}
+
+function saveCustomGoalTexts(texts) {
+    localStorage.setItem(CUSTOM_GOALS_KEY, JSON.stringify(texts));
+}
+
+function loadTodayGoals() {
+    const today = new Date().toDateString();
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(GOALS_KEY)); } catch (e) { saved = null; }
+    if (saved && saved.date === today && Array.isArray(saved.goals)) return saved.goals;
+
+    // New day: fresh recommendations plus the goals you added yourself
+    const goals = [
+        ...recommendGoals(),
+        ...loadCustomGoalTexts().map((text, i) => ({ id: `custom-${Date.now()}-${i}`, text, done: false, auto: null, source: 'custom' }))
+    ];
+    saveTodayGoals(goals);
+    return goals;
+}
+
+function saveTodayGoals(goals) {
+    localStorage.setItem(GOALS_KEY, JSON.stringify({ date: new Date().toDateString(), goals }));
+}
+
+// Tick off recommended goals the site can verify
+function applyAutoGoals(goals) {
+    const progress = getProgress();
+    const todayMinutes = progress.studyLog.filter(s => isToday(s.timestamp)).reduce((sum, s) => sum + (s.duration || 0), 0);
+    goals.forEach(g => {
+        if (g.done || !g.auto) return;
+        const a = g.auto;
+        if (a.type === 'chapter' && progress.completedChapters.includes(a.chapter)) g.done = true;
+        if (a.type === 'quiz' && progress.quizResults.some(r => r.quizType === a.domain && isToday(r.timestamp))) g.done = true;
+        if (a.type === 'exam' && progress.examResults.some(r => String(r.examNumber) === a.exam && r.total === 160 && isToday(r.timestamp))) g.done = true;
+        if (a.type === 'minutes' && todayMinutes >= a.minutes) g.done = true;
+    });
+    return goals;
+}
 
 function setupDailyGoals() {
-    const checkboxes = document.querySelectorAll('.goal-checkbox');
-    checkboxes.forEach(cb => {
-        cb.addEventListener('change', () => {
-            saveDailyGoals();
-            updateGoalsProgress();
+    refreshDailyGoals();
+}
+
+function refreshDailyGoals() {
+    const goals = applyAutoGoals(loadTodayGoals());
+    saveTodayGoals(goals);
+    renderDailyGoals(goals);
+}
+
+function renderDailyGoals(goals) {
+    const list = document.getElementById('daily-goals-list');
+    if (!list) return;
+
+    if (goalsEditMode) {
+        list.innerHTML = goals.map(g => `
+            <div class="goal-item editing" data-id="${g.id}">
+                <input type="text" class="goal-text-input" value="${escapeHtml(g.text)}" aria-label="Goal text">
+                <button class="goal-remove-btn" data-id="${g.id}" title="Remove goal" aria-label="Remove goal">&times;</button>
+            </div>
+        `).join('') + `
+            <form class="goal-add-form" id="goal-add-form">
+                <input type="text" id="goal-add-input" placeholder="Add your own goal (repeats daily)" aria-label="New goal">
+                <button type="submit" class="goal-small-btn">Add</button>
+            </form>
+            <div class="goal-edit-actions">
+                <button class="goal-small-btn secondary" id="goals-reset-btn">Reset to recommended</button>
+                <button class="goal-small-btn" id="goals-done-btn">Done</button>
+            </div>`;
+        bindGoalEditing(goals);
+    } else {
+        list.innerHTML = goals.length ? goals.map(g => `
+            <div class="goal-item">
+                <label>
+                    <input type="checkbox" class="goal-checkbox" data-id="${g.id}" ${g.done ? 'checked' : ''}>
+                    <span class="${g.done ? 'goal-done' : ''}">${escapeHtml(g.text)}</span>
+                </label>
+                <span class="goal-status">${g.source === 'custom' ? 'yours' : g.auto ? 'auto' : ''}</span>
+            </div>
+        `).join('') : '<p class="goal-status">No goals for today. Click Edit to add some.</p>';
+        list.querySelectorAll('.goal-checkbox').forEach(cb => {
+            cb.addEventListener('change', () => {
+                const goal = goals.find(g => g.id === cb.dataset.id);
+                if (goal) goal.done = cb.checked;
+                saveTodayGoals(goals);
+                renderDailyGoals(goals);
+            });
+        });
+    }
+
+    const completed = goals.filter(g => g.done).length;
+    const fill = document.getElementById('goals-progress-fill');
+    const text = document.getElementById('goals-completed');
+    if (fill) fill.style.width = (goals.length ? completed / goals.length * 100 : 0) + '%';
+    if (text) text.textContent = `${completed}/${goals.length} goals completed · ${Math.max(0, daysUntilExam())} days to exam`;
+
+    const editBtn = document.getElementById('goals-edit-btn');
+    if (editBtn) editBtn.style.display = goalsEditMode ? 'none' : '';
+}
+
+function bindGoalEditing(goals) {
+    const list = document.getElementById('daily-goals-list');
+
+    // Save any text edits before acting on a button
+    const collectEdits = () => {
+        list.querySelectorAll('.goal-item.editing').forEach(row => {
+            const goal = goals.find(g => g.id === row.dataset.id);
+            const text = row.querySelector('.goal-text-input').value.trim();
+            if (!goal || !text || text === goal.text) return;
+            if (goal.source === 'custom') {
+                const texts = loadCustomGoalTexts();
+                const i = texts.indexOf(goal.text);
+                if (i >= 0) { texts[i] = text; saveCustomGoalTexts(texts); }
+            } else {
+                goal.auto = null; // your wording now; it won't auto-tick
+            }
+            goal.text = text;
+        });
+        saveTodayGoals(goals);
+    };
+
+    list.querySelectorAll('.goal-remove-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            collectEdits();
+            const goal = goals.find(g => g.id === btn.dataset.id);
+            if (goal?.source === 'custom') saveCustomGoalTexts(loadCustomGoalTexts().filter(t => t !== goal.text));
+            const remaining = goals.filter(g => g.id !== btn.dataset.id);
+            saveTodayGoals(remaining);
+            renderDailyGoals(remaining);
         });
     });
 
-    loadDailyGoals();
-    checkAutoGoals();
-}
-
-function loadDailyGoals() {
-    const today = new Date().toDateString();
-    const saved = localStorage.getItem('daily-goals');
-
-    if (saved) {
-        const data = JSON.parse(saved);
-        if (data.date === today) {
-            document.getElementById('goal-textbook').checked = data.textbook || false;
-            document.getElementById('goal-quiz').checked = data.quiz || false;
-            document.getElementById('goal-flashcards').checked = data.flashcards || false;
-            document.getElementById('goal-time').checked = data.time || false;
-        }
-    }
-
-    updateGoalsProgress();
-}
-
-function saveDailyGoals() {
-    const today = new Date().toDateString();
-    const data = {
-        date: today,
-        textbook: document.getElementById('goal-textbook')?.checked || false,
-        quiz: document.getElementById('goal-quiz')?.checked || false,
-        flashcards: document.getElementById('goal-flashcards')?.checked || false,
-        time: document.getElementById('goal-time')?.checked || false
-    };
-    localStorage.setItem('daily-goals', JSON.stringify(data));
-}
-
-function updateGoalsProgress() {
-    const checkboxes = document.querySelectorAll('.goal-checkbox');
-    let completed = 0;
-    checkboxes.forEach(cb => {
-        if (cb.checked) completed++;
+    document.getElementById('goal-add-form').addEventListener('submit', e => {
+        e.preventDefault();
+        collectEdits();
+        const input = document.getElementById('goal-add-input');
+        const text = input.value.trim();
+        if (!text) return;
+        goals.push({ id: `custom-${Date.now()}`, text, done: false, auto: null, source: 'custom' });
+        saveCustomGoalTexts([...loadCustomGoalTexts(), text]);
+        saveTodayGoals(goals);
+        renderDailyGoals(goals);
+        document.getElementById('goal-add-input')?.focus();
     });
 
-    const fill = document.getElementById('goals-progress-fill');
-    const text = document.getElementById('goals-completed');
+    document.getElementById('goals-reset-btn').addEventListener('click', () => {
+        saveCustomGoalTexts([]);
+        localStorage.removeItem(GOALS_KEY);
+        goalsEditMode = false;
+        refreshDailyGoals();
+    });
 
-    if (fill) fill.style.width = (completed / 4 * 100) + '%';
-    if (text) text.textContent = `${completed}/4 goals completed`;
+    document.getElementById('goals-done-btn').addEventListener('click', () => {
+        collectEdits();
+        goalsEditMode = false;
+        refreshDailyGoals();
+    });
 }
 
-function checkAutoGoals() {
-    const progress = getProgress();
-    const today = new Date().toDateString();
-
-    // Check if chapter completed today
-    const todayChapters = progress.completedChapters.filter(c => {
-        // Assuming completion tracking includes timestamp
-        return true; // Simplified - would check timestamp
-    });
-
-    // Check if quiz completed today
-    const todayQuizzes = progress.quizResults.filter(q => {
-        return new Date(q.timestamp).toDateString() === today;
-    });
-    if (todayQuizzes.length > 0) {
-        document.getElementById('goal-quiz').checked = true;
-    }
-
-    // Check study time today
-    const todayStudy = progress.studyLog.filter(s => {
-        return new Date(s.timestamp).toDateString() === today;
-    });
-    const totalMinutes = todayStudy.reduce((sum, s) => sum + (s.duration || 0), 0);
-    if (totalMinutes >= 30) {
-        document.getElementById('goal-time').checked = true;
-    }
-
-    saveDailyGoals();
-    updateGoalsProgress();
+function toggleGoalsEditMode() {
+    goalsEditMode = true;
+    renderDailyGoals(loadTodayGoals());
 }
 
 // ============ ADAPTIVE LEARNING ============

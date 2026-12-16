@@ -2970,3 +2970,40 @@ body.dark-mode .kc-result.incorrect-result .kc-result-text {
 .exam-container:empty {
     display: none;
 }
+
+/* Editable daily goals */
+.goals-edit-btn { margin-left: auto; }
+.goals-hint { margin: 0 0 0.5rem; }
+.goal-done { text-decoration: line-through; color: var(--text-light); }
+.goal-item.editing { gap: 0.5rem; }
+.goal-text-input, #goal-add-input {
+    flex: 1;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+}
+.goal-remove-btn {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    font-size: 1.3rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 0.3rem;
+}
+.goal-remove-btn:hover { color: var(--danger); }
+.goal-add-form { display: flex; gap: 0.5rem; padding-top: 0.25rem; }
+.goal-edit-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.goal-small-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+.goal-small-btn.secondary { background: var(--border); color: var(--text); }

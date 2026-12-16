@@ -128,21 +128,10 @@
                     <div class="card-header">
                         <span class="card-icon">&#9745;</span>
                         <h3>Daily Goals</h3>
+                        <button class="goal-small-btn secondary goals-edit-btn" id="goals-edit-btn" onclick="toggleGoalsEditMode()">Edit</button>
                     </div>
-                    <div class="daily-goals">
-                        <div class="goal-item">
-                            <label><input type="checkbox" id="goal-textbook" class="goal-checkbox"> Read 1 chapter</label>
-                        </div>
-                        <div class="goal-item">
-                            <label><input type="checkbox" id="goal-quiz" class="goal-checkbox"> Complete 1 quiz</label>
-                        </div>
-                        <div class="goal-item">
-                            <label><input type="checkbox" id="goal-flashcards" class="goal-checkbox"> Review 20 flashcards</label>
-                        </div>
-                        <div class="goal-item">
-                            <label><input type="checkbox" id="goal-time" class="goal-checkbox"> Study 30 minutes</label>
-                        </div>
-                    </div>
+                    <p class="goal-status goals-hint">Recommended from your progress. Goals marked "auto" tick themselves off.</p>
+                    <div class="daily-goals" id="daily-goals-list"></div>
                     <div class="goals-progress">
                         <div class="goals-progress-bar"><div class="goals-progress-fill" id="goals-progress-fill"></div></div>
                         <span id="goals-completed">0/4 goals completed</span>
