@@ -3743,3 +3743,5 @@ button, select { font-family: var(--font-sans); }
 .exam-card-icon { opacity: 1; }
 .review-tab .tab-count { color: var(--text); }
 .exam-card-icon, .random-exam .exam-card-icon { background: none; color: var(--accent); }
+.hero-note { color: var(--text-light); font-size: 0.85rem; line-height: 1.55; max-width: 62ch; margin-top: 0.9rem; }
+footer a { color: inherit; }
