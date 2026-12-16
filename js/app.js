@@ -22,28 +22,56 @@ function initializeApp() {
     setupKnowledgeChecks();
     loadProgress();
     updateDashboard();
+    if (sectionFromHash()) showSection(sectionFromHash(), { push: false });
 }
 
 // ============ NAVIGATION ============
 
+const SECTION_IDS = ['dashboard', 'textbook', 'flashcards', 'quizzes', 'practice-exam', 'review', 'glossary', 'analytics', 'tracker'];
+
 function setupNavigation() {
-    const navLinks = document.querySelectorAll('.nav-link');
-    navLinks.forEach(link => {
+    document.querySelectorAll('.nav-link').forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
-            const sectionId = link.dataset.section;
-            showSection(sectionId);
-            navLinks.forEach(l => l.classList.remove('active'));
-            link.classList.add('active');
+            showSection(link.dataset.section);
         });
     });
+
+    // Phone menu
+    const menuBtn = document.getElementById('menu-toggle');
+    menuBtn?.addEventListener('click', () => setMenuOpen(menuBtn.getAttribute('aria-expanded') !== 'true'));
+
+    // Back/forward buttons, and opening a link such as #quizzes directly
+    window.addEventListener('popstate', () => showSection(sectionFromHash() || 'dashboard', { push: false }));
 }
 
-function showSection(sectionId) {
+function setMenuOpen(open) {
+    const menuBtn = document.getElementById('menu-toggle');
+    menuBtn?.setAttribute('aria-expanded', String(open));
+    document.querySelector('.navbar')?.classList.toggle('menu-open', open);
+}
+
+function sectionFromHash() {
+    const id = location.hash.slice(1);
+    return SECTION_IDS.includes(id) ? id : null;
+}
+
+function showSection(sectionId, { push = true } = {}) {
     document.querySelectorAll('.section').forEach(section => {
-        section.classList.remove('active');
+        section.classList.toggle('active', section.id === sectionId);
     });
-    document.getElementById(sectionId).classList.add('active');
+    document.querySelectorAll('.nav-link').forEach(link => {
+        const active = link.dataset.section === sectionId;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+    });
+    setMenuOpen(false);
+    if (push && sectionFromHash() !== sectionId) history.pushState(null, '', '#' + sectionId);
+    window.scrollTo(0, 0);
+
+    if (sectionId === 'analytics') updateAnalytics();
+    if (sectionId === 'review') renderReviewItems();
 }
 
 // ============ EXAM DATE ============
@@ -201,39 +229,83 @@ function setupCountdown() {
 // ============ TEXTBOOK ============
 
 function setupTextbook() {
-    const chapterLinks = document.querySelectorAll('.chapter-link');
-    chapterLinks.forEach(link => {
+    document.querySelectorAll('.chapter-link').forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
-            const chapterId = link.dataset.chapter;
-            showChapter(chapterId);
-            chapterLinks.forEach(l => l.classList.remove('active'));
-            link.classList.add('active');
+            showChapter(link.dataset.chapter);
         });
     });
 
     // Setup mark complete buttons
     document.querySelectorAll('.mark-complete-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const chapter = btn.dataset.chapter;
-            markChapterComplete(chapter);
+        btn.addEventListener('click', () => markChapterComplete(btn.dataset.chapter));
+    });
+
+    buildChapterContents();
+}
+
+// Give every heading an id, list main topics in the sidebar, and add a
+// "Jump to a topic" list at the top of each chapter
+function buildChapterContents() {
+    document.querySelectorAll('.chapter').forEach(chapter => {
+        const chapterId = chapter.id.replace('chapter-', '');
+        const groups = [];
+        [...chapter.children].filter(el => el.matches('h2, h3')).forEach((heading, i) => {
+            heading.id = `${chapterId}-topic-${i}`;
+            heading.tabIndex = -1;
+            if (heading.tagName === 'H2' || !groups.length) groups.push({ heading, children: [] });
+            else groups[groups.length - 1].children.push(heading);
         });
+        if (groups.length < 2 && !groups[0]?.children.length) return;
+
+        const linkTo = heading => `<button type="button" class="topic-link" data-topic="${heading.id}">${escapeHtml(heading.textContent.trim())}</button>`;
+
+        const toc = document.createElement('details');
+        toc.className = 'chapter-toc';
+        toc.innerHTML = `<summary>Jump to a topic</summary><ul>${groups.map(g => `
+            <li>${linkTo(g.heading)}${g.children.length ? `<ul>${g.children.map(h => `<li>${linkTo(h)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>`;
+        const title = chapter.querySelector(':scope > h1');
+        if (title) title.after(toc); else chapter.prepend(toc);
+
+        const chapterLink = document.querySelector(`.chapter-link[data-chapter="${chapterId}"]`);
+        if (chapterLink && groups.length > 1) {
+            const sub = document.createElement('ul');
+            sub.className = 'chapter-sublist';
+            sub.innerHTML = groups.map(g => `<li>${linkTo(g.heading)}</li>`).join('');
+            chapterLink.after(sub);
+        }
+    });
+
+    document.getElementById('textbook').addEventListener('click', e => {
+        const link = e.target.closest('.topic-link');
+        if (link) goToTopic(link.dataset.topic);
     });
 }
 
-function showChapter(chapterId) {
-    document.querySelectorAll('.chapter').forEach(chapter => {
-        chapter.classList.remove('active');
-    });
-    document.getElementById('chapter-' + chapterId).classList.add('active');
+function goToTopic(headingId) {
+    const heading = document.getElementById(headingId);
+    if (!heading) return;
+    const chapterId = heading.closest('.chapter').id.replace('chapter-', '');
+    if (!document.getElementById('textbook').classList.contains('active')) showSection('textbook');
+    showChapter(chapterId, { scroll: false });
+    heading.scrollIntoView({ block: 'start' });
+    heading.focus({ preventScroll: true });
+}
 
-    // Scroll to top of textbook content
-    const textbookContent = document.getElementById('textbook-content');
-    if (textbookContent) {
-        textbookContent.scrollTop = 0;
+function showChapter(chapterId, { scroll = true } = {}) {
+    document.querySelectorAll('.chapter').forEach(chapter => {
+        chapter.classList.toggle('active', chapter.id === 'chapter-' + chapterId);
+    });
+    document.querySelectorAll('.chapter-link').forEach(link => {
+        link.classList.toggle('active', link.dataset.chapter === chapterId);
+    });
+    if (!scroll) return;
+    // On phones the contents list sits above the chapter, so go to the chapter itself
+    if (window.matchMedia('(max-width: 768px)').matches) {
+        document.getElementById('textbook-content').scrollIntoView({ block: 'start' });
+    } else {
+        window.scrollTo(0, 0);
     }
-    // Also scroll the page to the top of the textbook section
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function markChapterComplete(chapter) {
@@ -241,6 +313,7 @@ function markChapterComplete(chapter) {
     if (!progress.completedChapters.includes(chapter)) {
         progress.completedChapters.push(chapter);
         saveProgress(progress);
+        recordActivity();
     }
 
     // Update button
@@ -250,200 +323,294 @@ function markChapterComplete(chapter) {
     btn.disabled = true;
 
     // Update chapter link
-    const link = document.querySelector(`.chapter-link[data-chapter="${chapter}"]`);
-    if (link) {
-        link.classList.add('completed');
-    }
+    document.querySelector(`.chapter-link[data-chapter="${chapter}"]`)?.classList.add('completed');
 
     updateDashboard();
 }
 
 // ============ QUIZZES ============
+// One question runner serves two modes:
+//   quiz   - domain or mixed quiz; saved as you go, scored at the end
+//   review - retry questions from the Review Center until you get them right
+// Answers are graded immediately and the explanation is shown straight away.
 
-let currentQuiz = null;
-let currentQuestionIndex = 0;
-let quizAnswers = [];
+const QUIZ_STATE_KEY = 'isc2-quiz-in-progress';
+const QUIZ_LENGTH_KEY = 'isc2-quiz-length';
+
+function getQuizLength() {
+    const n = parseInt(localStorage.getItem(QUIZ_LENGTH_KEY));
+    return [10, 20, 40].includes(n) ? n : 20;
+}
 
 function setupQuizzes() {
-    document.querySelectorAll('.quiz-btn').forEach(btn => {
+    document.querySelectorAll('.quiz-btn, .quiz-btn-mixed').forEach(btn => {
         btn.addEventListener('click', () => {
+            const saved = loadQuizState();
+            if (saved && !confirm(`You have an unfinished quiz (${saved.name}). Start a new one and drop it?`)) return;
             startQuiz(btn.dataset.quiz);
         });
     });
+
+    const lengthButtons = document.querySelectorAll('.quiz-length-btn');
+    const showLength = () => lengthButtons.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.length) === getQuizLength())));
+    lengthButtons.forEach(btn => btn.addEventListener('click', () => {
+        localStorage.setItem(QUIZ_LENGTH_KEY, btn.dataset.length);
+        showLength();
+    }));
+    showLength();
+    renderQuizHome();
 }
 
-function startQuiz(quizType) {
+// Questions you haven't met yet come first, so short quizzes still cover the whole bank
+function pickQuizQuestions(domain, count, seen) {
+    const all = randomShuffle(quizData[domain].questions);
+    return [...all.filter(q => !seen.has(q.question)), ...all.filter(q => seen.has(q.question))]
+        .slice(0, count)
+        .map(q => tagQuestion(q, domain));
+}
+
+function startQuiz(quizType, length = getQuizLength()) {
+    const seen = new Set(getProgress().quizResults.flatMap(r => (r.details || []).map(d => d.question)));
     let questions;
-    let quizName;
-
     if (quizType === 'all') {
-        // Mix questions from all domains
-        questions = [];
-        Object.keys(quizData).forEach(domain => {
-            const domainQs = [...quizData[domain].questions];
-            // Take 2-3 from each domain
-            const shuffled = domainQs.sort(() => Math.random() - 0.5);
-            questions.push(...shuffled.slice(0, 3));
-        });
-        questions = questions.sort(() => Math.random() - 0.5).slice(0, 15);
-        quizName = "Mixed Domain Quiz";
+        const order = randomShuffle(EXAM_DOMAINS);
+        questions = order.flatMap((d, i) => pickQuizQuestions(d, Math.floor(length / 6) + (i < length % 6 ? 1 : 0), seen));
     } else {
-        questions = [...quizData[quizType].questions].sort(() => Math.random() - 0.5);
-        quizName = quizData[quizType].name;
+        questions = pickQuizQuestions(quizType, length, seen);
     }
-
-    currentQuiz = {
+    const session = {
+        mode: 'quiz',
         type: quizType,
-        name: quizName,
-        questions: questions,
-        startTime: new Date()
+        name: quizType === 'all' ? 'Mixed Domain Quiz' : quizData[quizType].name,
+        containerId: 'quiz-container',
+        questions: randomShuffle(questions),
+        answers: new Array(questions.length).fill(null),
+        index: 0
     };
-    currentQuestionIndex = 0;
-    quizAnswers = new Array(questions.length).fill(null);
-
-    renderQuizQuestion();
+    saveQuizState(session);
+    renderQuizQuestion(session);
+    document.getElementById('quiz-container').scrollIntoView({ block: 'start' });
 }
 
-function renderQuizQuestion() {
+function saveQuizState(session) {
+    if (session.mode !== 'quiz') return;
+    try { localStorage.setItem(QUIZ_STATE_KEY, JSON.stringify(session)); }
+    catch (e) { /* storage full: the quiz still works, it just can't be resumed */ }
+}
+
+function loadQuizState() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(QUIZ_STATE_KEY));
+        return saved && Array.isArray(saved.questions) && saved.questions.length ? saved : null;
+    } catch (e) { return null; }
+}
+
+// What the quiz area shows when no quiz is on screen
+function renderQuizHome() {
     const container = document.getElementById('quiz-container');
-    const q = currentQuiz.questions[currentQuestionIndex];
+    const saved = loadQuizState();
+    if (!saved) {
+        container.innerHTML = `
+            <div class="quiz-intro">
+                <h2>Select a Quiz to Begin</h2>
+                <p>Pick a length and a domain above. You'll see the explanation as soon as you answer each question.</p>
+            </div>`;
+        return;
+    }
+    const answered = saved.answers.filter(a => a !== null).length;
+    container.innerHTML = `
+        <div class="quiz-intro">
+            <h2>You have an unfinished quiz</h2>
+            <p>${escapeHtml(saved.name)}: ${answered} of ${saved.questions.length} answered.</p>
+            <div class="quiz-home-actions">
+                <button class="quiz-nav-btn" id="resume-quiz-btn">Resume quiz</button>
+                <button class="action-btn" id="discard-quiz-btn">Discard it</button>
+            </div>
+        </div>`;
+    document.getElementById('resume-quiz-btn').addEventListener('click', () => renderQuizQuestion(saved));
+    document.getElementById('discard-quiz-btn').addEventListener('click', () => {
+        localStorage.removeItem(QUIZ_STATE_KEY);
+        renderQuizHome();
+    });
+}
+
+function formatQuestion(text) {
+    return escapeHtml(text).replace(/\n/g, '<br>');
+}
+
+function renderQuizQuestion(session) {
+    const container = document.getElementById(session.containerId);
+    const i = session.index;
+    const q = session.questions[i];
+    const answer = session.answers[i];
+    const answered = answer !== null;
+    const isLast = i === session.questions.length - 1;
+    const isReview = session.mode === 'review';
+
+    const optionClass = idx => !answered ? '' : idx === q.correct ? 'correct' : idx === answer ? 'incorrect' : 'dimmed';
+    const optionNote = idx => !answered ? '' : idx === q.correct ? '<span class="option-note">Correct answer</span>' : idx === answer ? '<span class="option-note">Your answer</span>' : '';
 
     container.innerHTML = `
         <div class="quiz-header">
-            <h2>${currentQuiz.name}</h2>
-            <div class="quiz-progress">Question ${currentQuestionIndex + 1} of ${currentQuiz.questions.length}</div>
+            <h2>${escapeHtml(session.name)}</h2>
+            <div class="quiz-progress">Question ${i + 1} of ${session.questions.length}</div>
         </div>
         <div class="quiz-question">
-            <h3>${q.question}</h3>
+            <h3 tabindex="-1">${formatQuestion(q.question)}</h3>
             <div class="quiz-options">
                 ${q.options.map((opt, idx) => `
-                    <label class="quiz-option ${quizAnswers[currentQuestionIndex] === idx ? 'selected' : ''}">
-                        <input type="radio" name="answer" value="${idx}" ${quizAnswers[currentQuestionIndex] === idx ? 'checked' : ''}>
+                    <button type="button" class="quiz-option ${optionClass(idx)}" data-index="${idx}" ${answered ? 'disabled' : ''}>
                         <span class="option-letter">${String.fromCharCode(65 + idx)}</span>
-                        <span class="option-text">${opt}</span>
-                    </label>
+                        <span class="option-text">${escapeHtml(opt)}</span>
+                        ${optionNote(idx)}
+                    </button>
                 `).join('')}
+            </div>
+            <div class="answer-feedback ${answered ? (answer === q.correct ? 'correct' : 'incorrect') : ''}" aria-live="polite">
+                ${answered ? `
+                    <strong>${answer === q.correct ? 'Correct' : 'Not quite'}</strong>
+                    <p>${escapeHtml(q.explanation || '')}</p>
+                    ${isReview ? `<p class="feedback-note">${answer === q.correct
+                        ? (session.source === 'wrong' ? 'Cleared from your wrong answers.' : 'Still flagged. Remove the flag from the list when you no longer need it.')
+                        : 'It stays in your wrong answers, so you can try it again.'}</p>` : ''}` : ''}
             </div>
         </div>
         <div class="quiz-navigation">
-            ${currentQuestionIndex > 0 ? '<button class="quiz-nav-btn prev-btn">Previous</button>' : ''}
-            ${currentQuestionIndex < currentQuiz.questions.length - 1
-                ? '<button class="quiz-nav-btn next-btn">Next</button>'
-                : '<button class="quiz-nav-btn submit-btn">Submit Quiz</button>'}
+            <button type="button" class="action-btn leave-quiz-btn">${isReview ? 'Back to list' : 'Save and exit'}</button>
+            <span class="quiz-nav-spacer"></span>
+            ${i > 0 ? '<button type="button" class="quiz-nav-btn prev-btn">Previous</button>' : ''}
+            ${isLast
+                ? '<button type="button" class="quiz-nav-btn submit-btn">See results</button>'
+                : `<button type="button" class="quiz-nav-btn next-btn">${answered ? 'Next' : 'Skip'}</button>`}
         </div>
     `;
 
-    // Event listeners
-    container.querySelectorAll('input[name="answer"]').forEach(input => {
-        input.addEventListener('change', () => {
-            quizAnswers[currentQuestionIndex] = parseInt(input.value);
-            container.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('selected'));
-            input.closest('.quiz-option').classList.add('selected');
+    container.querySelectorAll('.quiz-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (session.answers[i] !== null) return;
+            const choice = Number(btn.dataset.index);
+            session.answers[i] = choice;
+            recordReviewOutcome([{ q, answer: choice }]);
+            recordActivity();
+            saveQuizState(session);
+            renderQuizQuestion(session);
+            // Keep keyboard users in place: the next step is now the main button
+            container.querySelector('.next-btn, .submit-btn').focus({ preventScroll: true });
         });
     });
 
-    const prevBtn = container.querySelector('.prev-btn');
-    const nextBtn = container.querySelector('.next-btn');
-    const submitBtn = container.querySelector('.submit-btn');
-
-    if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-            currentQuestionIndex--;
-            renderQuizQuestion();
-        });
-    }
-
-    if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-            currentQuestionIndex++;
-            renderQuizQuestion();
-        });
-    }
-
-    if (submitBtn) {
-        submitBtn.addEventListener('click', submitQuiz);
-    }
+    const go = step => {
+        session.index += step;
+        saveQuizState(session);
+        renderQuizQuestion(session);
+        const heading = container.querySelector('.quiz-question h3');
+        heading.focus({ preventScroll: true });
+        if (container.getBoundingClientRect().top < 0) container.scrollIntoView({ block: 'start' });
+    };
+    container.querySelector('.prev-btn')?.addEventListener('click', () => go(-1));
+    container.querySelector('.next-btn')?.addEventListener('click', () => go(1));
+    container.querySelector('.submit-btn')?.addEventListener('click', () => {
+        const skipped = session.answers.filter(a => a === null).length;
+        if (skipped && !confirm(`${skipped} question${skipped === 1 ? ' is' : 's are'} unanswered${isReview ? '' : ' and will count as wrong'}. See results anyway?`)) return;
+        finishQuiz(session);
+    });
+    container.querySelector('.leave-quiz-btn').addEventListener('click', () => {
+        if (isReview) closeReviewPractice();
+        else renderQuizHome();
+        updateDashboard();
+    });
 }
 
-function submitQuiz() {
-    const results = calculateQuizResults();
-    renderQuizResults(results);
-    saveQuizResult(results);
+function finishQuiz(session) {
+    const results = calculateQuizResults(session);
+    if (session.mode === 'quiz') {
+        localStorage.removeItem(QUIZ_STATE_KEY);
+        saveQuizResult(results);
+    }
+    renderQuizResults(session, results);
     updateDashboard();
+    document.getElementById(session.containerId).scrollIntoView({ block: 'start' });
 }
 
-function calculateQuizResults() {
-    let correct = 0;
-    const details = [];
-
-    currentQuiz.questions.forEach((q, idx) => {
-        const isCorrect = quizAnswers[idx] === q.correct;
-        if (isCorrect) correct++;
-
-        details.push({
-            question: q.question,
-            userAnswer: quizAnswers[idx],
-            correctAnswer: q.correct,
-            isCorrect: isCorrect,
-            explanation: q.explanation,
-            options: q.options
-        });
-    });
-
+function calculateQuizResults(session) {
+    const details = session.questions.map((q, i) => ({
+        question: q.question,
+        domain: q.domain,
+        answered: session.answers[i] !== null,
+        isCorrect: session.answers[i] === q.correct
+    }));
+    const correct = details.filter(d => d.isCorrect).length;
     return {
-        quizType: currentQuiz.type,
-        quizName: currentQuiz.name,
-        total: currentQuiz.questions.length,
-        correct: correct,
-        percentage: Math.round((correct / currentQuiz.questions.length) * 100),
-        details: details,
+        quizType: session.type,
+        quizName: session.name,
+        total: details.length,
+        correct,
+        percentage: Math.round((correct / details.length) * 100),
+        details,
         timestamp: new Date().toISOString()
     };
 }
 
-function renderQuizResults(results) {
-    const container = document.getElementById('quiz-container');
+function renderQuizResults(session, results) {
+    const container = document.getElementById(session.containerId);
+    const isReview = session.mode === 'review';
+    const missed = session.questions.filter((q, i) => session.answers[i] !== null && session.answers[i] !== q.correct);
 
-    let detailsHtml = results.details.map((d, idx) => `
-        <div class="result-item ${d.isCorrect ? 'correct' : 'incorrect'}">
+    const detailsHtml = session.questions.map((q, i) => {
+        const answer = session.answers[i];
+        const ok = answer === q.correct;
+        return `
+        <div class="result-item ${ok ? 'correct' : 'incorrect'}">
             <div class="result-header">
-                <span class="result-number">Q${idx + 1}</span>
-                <span class="result-status">${d.isCorrect ? '✓ Correct' : '✗ Incorrect'}</span>
+                <span class="result-number">Q${i + 1}</span>
+                <span class="result-status">${ok ? '✓ Correct' : answer === null ? 'Not answered' : '✗ Incorrect'}</span>
             </div>
-            <div class="result-question">${d.question}</div>
+            <div class="result-question">${formatQuestion(q.question)}</div>
             <div class="result-answers">
-                <div class="your-answer">Your answer: ${d.userAnswer !== null ? d.options[d.userAnswer] : 'Not answered'}</div>
-                ${!d.isCorrect ? `<div class="correct-answer">Correct answer: ${d.options[d.correctAnswer]}</div>` : ''}
+                ${answer === null ? '' : `<div class="your-answer">Your answer: ${escapeHtml(q.options[answer])}</div>`}
+                ${ok ? '' : `<div class="correct-answer">Correct answer: ${escapeHtml(q.options[q.correct])}</div>`}
             </div>
-            <div class="result-explanation">
-                <strong>Explanation:</strong> ${d.explanation}
-            </div>
-        </div>
-    `).join('');
+            <div class="result-explanation"><strong>Explanation:</strong> ${escapeHtml(q.explanation || '')}</div>
+        </div>`;
+    }).join('');
+
+    const message = isReview
+        ? (missed.length ? `${missed.length} still to get right. They're in your wrong answers list.` : 'Nothing missed this time.')
+        : results.percentage >= 80 ? 'Strong result.'
+        : results.percentage >= 70 ? 'At or above the 70% study target. Review the ones you missed.'
+        : results.percentage >= 60 ? 'Close. Retry the ones you missed, then re-read those topics.'
+        : 'Re-read this material in the textbook, then try again.';
 
     container.innerHTML = `
         <div class="quiz-results">
-            <h2>Quiz Results: ${results.quizName}</h2>
+            <h2>${isReview ? 'Practice results' : 'Quiz Results'}: ${escapeHtml(results.quizName)}</h2>
             <div class="results-summary">
                 <div class="score-circle ${results.percentage >= 70 ? 'pass' : 'fail'}">
                     <span class="score-number">${results.percentage}%</span>
                     <span class="score-label">${results.correct}/${results.total}</span>
                 </div>
-                <div class="score-message">
-                    ${results.percentage >= 80 ? 'Excellent! You have a strong grasp of this material.' :
-                      results.percentage >= 70 ? 'Good job! Review the incorrect answers below.' :
-                      results.percentage >= 60 ? 'Keep studying. Focus on the areas you missed.' :
-                      'More study needed. Review the textbook for this domain.'}
-                </div>
+                <div class="score-message">${message}</div>
+            </div>
+            <div class="quiz-home-actions">
+                ${missed.length ? `<button type="button" class="quiz-nav-btn retry-missed-btn">Retry the ${missed.length} you missed</button>` : ''}
+                <button type="button" class="action-btn back-btn">${isReview ? 'Back to list' : 'Back to quiz selection'}</button>
             </div>
             <div class="results-details">
                 <h3>Question Review</h3>
                 ${detailsHtml}
             </div>
-            <button class="quiz-nav-btn" onclick="location.reload()">Back to Quiz Selection</button>
         </div>
     `;
+    container.querySelector('.retry-missed-btn')?.addEventListener('click', () => {
+        if (!isReview) showSection('review');
+        startReviewPractice(missed, 'wrong');
+    });
+    container.querySelector('.back-btn').addEventListener('click', () => {
+        if (isReview) closeReviewPractice();
+        else { renderQuizHome(); window.scrollTo(0, 0); }
+    });
 }
+
 // ============ PRACTICE EXAMS ============
 // Full-length exams mirror the real test: 160 questions, 3 hours, forward-only,
 // weighted by the official domain percentages. Full exams 1 and 2 draw from
@@ -716,15 +883,9 @@ function submitPracticeExam() {
     const results = calculateExamResults();
 
     // Feed missed and flagged questions into the Review Center
-    currentExam.questions.forEach((q, idx) => {
-        const answer = currentExam.answers[idx];
-        if (answer !== null && answer !== q.correct) {
-            addWrongAnswer(q.question, answer === null ? 'No answer' : q.options[answer], q.options[q.correct], q.explanation, q.domain);
-        }
-        if (currentExam.flagged.includes(idx)) {
-            addFlaggedQuestion(q.question, q.options, q.correct, q.explanation, q.domain);
-        }
-    });
+    recordReviewOutcome(currentExam.questions.map((q, idx) => ({ q, answer: currentExam.answers[idx] })));
+    currentExam.flagged.forEach(idx => addFlaggedQuestion(currentExam.questions[idx], currentExam.answers[idx]));
+    recordActivity();
 
     renderExamResults(results);
     saveExamResult(results);
@@ -1169,16 +1330,22 @@ function saveQuizResult(result) {
 
 function saveExamResult(result) {
     const progress = getProgress();
-    // Keep best score per exam
-    const existing = progress.examResults.findIndex(r => r.examNumber === result.examNumber);
-    if (existing >= 0) {
-        if (result.percentage > progress.examResults[existing].percentage) {
-            progress.examResults[existing] = result;
-        }
-    } else {
-        progress.examResults.push(result);
+    progress.examHistory = [...getExamHistory(progress), result];
+    // Keep the best score per exam. A result from an older, shorter version of
+    // the same exam doesn't count against the current one.
+    const sameExam = r => String(r.examNumber) === String(result.examNumber);
+    const previous = progress.examResults.find(sameExam);
+    if (!previous || previous.total !== result.total || result.percentage > previous.percentage) {
+        progress.examResults = [...progress.examResults.filter(r => !sameExam(r)), result];
     }
     saveProgress(progress);
+}
+
+// Share of the practice exams you've taken at least once
+function examCompletionPct(progress) {
+    const keys = Object.keys(EXAM_CONFIGS);
+    const taken = new Set(progress.examResults.map(r => String(r.examNumber)));
+    return keys.filter(k => taken.has(k)).length / keys.length * 100;
 }
 
 // ============ DASHBOARD ============
@@ -1210,9 +1377,7 @@ function updateDashboard() {
     if (quizPercent) quizPercent.textContent = quizPct + '%';
 
     // Exam progress
-    const totalExams = 3;
-    const completedExams = progress.examResults.length;
-    const examPct = Math.round((completedExams / totalExams) * 100);
+    const examPct = Math.round(examCompletionPct(progress));
 
     const examFill = document.getElementById('exam-progress');
     const examPercent = document.getElementById('exam-percent');
@@ -1224,15 +1389,11 @@ function updateDashboard() {
     const avgScore = document.getElementById('avg-score');
     const studyStreak = document.getElementById('study-streak');
 
-    if (totalQuestions) {
-        const total = progress.quizResults.reduce((sum, r) => sum + r.total, 0) +
-                     progress.examResults.reduce((sum, r) => sum + r.total, 0);
-        totalQuestions.textContent = total;
-    }
-
-    if (avgScore && progress.quizResults.length > 0) {
-        const avg = Math.round(progress.quizResults.reduce((sum, r) => sum + r.percentage, 0) / progress.quizResults.length);
-        avgScore.textContent = avg + '%';
+    const attempts = [...progress.quizResults, ...getExamHistory(progress)];
+    const answered = attempts.reduce((sum, r) => sum + (r.total || 0), 0);
+    if (totalQuestions) totalQuestions.textContent = answered;
+    if (avgScore && answered) {
+        avgScore.textContent = Math.round(attempts.reduce((sum, r) => sum + (r.correct || 0), 0) / answered * 100) + '%';
     }
 
     if (studyStreak) {
@@ -1244,32 +1405,25 @@ function updateDashboard() {
 
     // Update domain mastery
     updateDomainMastery(progress);
+
+    updateAnalytics();
+    updateReviewCounts();
 }
 
+// Days in a row with any studying. Today only adds to the streak; not having
+// studied yet today doesn't break it.
 function calculateStudyStreak(progress) {
-    if (progress.studyLog.length === 0) return 0;
+    const days = new Set(progress.activityDays || []);
+    [...progress.studyLog, ...progress.quizResults, ...getExamHistory(progress)]
+        .forEach(r => r.timestamp && days.add(toDateInputValue(new Date(r.timestamp))));
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
+    let day = new Date();
+    if (!days.has(toDateInputValue(day))) day = addDays(day, -1);
     let streak = 0;
-    let checkDate = new Date(today);
-
-    const logDates = progress.studyLog.map(l => {
-        const d = new Date(l.timestamp);
-        d.setHours(0, 0, 0, 0);
-        return d.getTime();
-    });
-
-    while (true) {
-        if (logDates.includes(checkDate.getTime())) {
-            streak++;
-            checkDate.setDate(checkDate.getDate() - 1);
-        } else {
-            break;
-        }
+    while (days.has(toDateInputValue(day))) {
+        streak++;
+        day = addDays(day, -1);
     }
-
     return streak;
 }
 
@@ -1280,7 +1434,7 @@ function updateOverallProgress(progress) {
 
     const textbookPct = (progress.completedChapters.length / 8) * 100;
     const quizPct = (new Set(progress.quizResults.map(r => r.quizType)).size / 7) * 100;
-    const examPct = (progress.examResults.length / 3) * 100;
+    const examPct = examCompletionPct(progress);
 
     const overall = Math.round(textbookPct * textbookWeight + quizPct * quizWeight + examPct * examWeight);
 
@@ -1292,137 +1446,154 @@ function updateOverallProgress(progress) {
 }
 
 function updateDomainMastery(progress) {
-    const domainScores = {};
-
-    // Calculate from quiz results
-    progress.quizResults.forEach(result => {
-        if (result.quizType.startsWith('domain')) {
-            const domainNum = result.quizType.replace('domain', '');
-            if (!domainScores[domainNum]) {
-                domainScores[domainNum] = [];
-            }
-            domainScores[domainNum].push(result.percentage);
-        }
-    });
-
-    // Update UI
-    for (let i = 1; i <= 6; i++) {
-        const fill = document.querySelector(`.mastery-fill[data-domain="${i}"]`);
+    const stats = getDomainStats(progress);
+    EXAM_DOMAINS.forEach((domain, i) => {
+        const fill = document.querySelector(`.mastery-fill[data-domain="${i + 1}"]`);
         const label = fill?.closest('.domain-progress-item')?.querySelector('.mastery-label');
-
-        if (fill && domainScores[i]) {
-            const avg = Math.round(domainScores[i].reduce((a, b) => a + b, 0) / domainScores[i].length);
-            fill.style.width = avg + '%';
-            if (label) label.textContent = avg + '%';
-        }
-    }
+        const { pct } = stats[domain];
+        if (fill) fill.style.width = (pct ?? 0) + '%';
+        if (label) label.textContent = pct === null ? 'No answers yet' : pct + '%';
+    });
 }
 
 // ============ FLASHCARDS ============
+// Spaced repetition: each rating decides when a card comes back.
+//   Hard   - again a few cards later, and back to the shortest gap
+//   Medium - repeat at the current gap
+//   Easy   - move up to the next, longer gap
+// "Due today" shows cards that are due plus a limited number of new ones.
+
+const SRS_KEY = 'flashcard-srs';
+const SRS_LOG_KEY = 'flashcard-log';
+const SRS_INTERVALS = [0, 1, 3, 7, 14]; // days, by level
+const NEW_CARDS_PER_DAY = 20;
 
 let currentCards = [];
 let currentCardIndex = 0;
-let cardConfidence = {};
+let cardSchedule = {};
+
+function readJson(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; }
+}
+
+function dayString(offset = 0) {
+    return toDateInputValue(addDays(new Date(), offset));
+}
 
 function setupFlashcards() {
     const domainSelect = document.getElementById('flashcard-domain');
-    const shuffleBtn = document.getElementById('shuffle-cards');
-    const resetBtn = document.getElementById('reset-cards');
+    const modeSelect = document.getElementById('flashcard-mode');
     const flashcard = document.getElementById('flashcard');
-    const prevBtn = document.getElementById('prev-card');
-    const nextBtn = document.getElementById('next-card');
-
     if (!domainSelect) return;
 
-    // Load saved confidence
-    const savedConfidence = localStorage.getItem('flashcard-confidence');
-    if (savedConfidence) {
-        cardConfidence = JSON.parse(savedConfidence);
+    cardSchedule = readJson(SRS_KEY, null);
+    if (!cardSchedule) {
+        // Carry over ratings from before spaced repetition existed
+        cardSchedule = {};
+        const oldLevels = { hard: 0, medium: 1, easy: 2 };
+        Object.entries(readJson('flashcard-confidence', {})).forEach(([id, rating]) => {
+            const level = oldLevels[rating];
+            if (level !== undefined) cardSchedule[id] = { level, due: dayString(SRS_INTERVALS[level]), first: '' };
+        });
+        localStorage.setItem(SRS_KEY, JSON.stringify(cardSchedule));
     }
 
     domainSelect.addEventListener('change', () => loadFlashcards(domainSelect.value));
-    shuffleBtn?.addEventListener('click', shuffleFlashcards);
-    resetBtn?.addEventListener('click', resetFlashcards);
-    flashcard?.addEventListener('click', flipCard);
-    prevBtn?.addEventListener('click', prevCard);
-    nextBtn?.addEventListener('click', nextCard);
-
-    // Confidence buttons
+    modeSelect.addEventListener('change', () => loadFlashcards(domainSelect.value));
+    document.getElementById('shuffle-cards')?.addEventListener('click', shuffleFlashcards);
+    document.getElementById('reset-cards')?.addEventListener('click', resetFlashcards);
+    flashcard.addEventListener('click', flipCard);
+    flashcard.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); flipCard(); }
+    });
+    document.getElementById('prev-card')?.addEventListener('click', prevCard);
+    document.getElementById('next-card')?.addEventListener('click', nextCard);
     document.querySelectorAll('.confidence-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            markConfidence(btn.dataset.confidence);
-            nextCard();
-        });
+        btn.addEventListener('click', () => rateCard(btn.dataset.confidence));
     });
 
-    // Load initial cards
     loadFlashcards('all');
 }
 
-function loadFlashcards(domain) {
-    currentCards = [];
+function isDueMode() {
+    return document.getElementById('flashcard-mode').value === 'due';
+}
 
-    if (domain === 'all') {
-        Object.keys(flashcards).forEach(d => {
-            flashcards[d].forEach((card, idx) => {
-                currentCards.push({ ...card, id: `${d}-${idx}`, domain: d });
-            });
-        });
+function loadFlashcards(domain, cardId = null) {
+    const all = (domain === 'all' ? Object.keys(flashcards) : [domain]).flatMap(d =>
+        (flashcards[d] || []).map((card, idx) => ({ ...card, id: `${d}-${idx}`, domain: d })));
+
+    if (isDueMode()) {
+        const today = dayString();
+        const introduced = Object.values(cardSchedule).filter(s => s.first === today).length;
+        const due = all.filter(c => cardSchedule[c.id] && cardSchedule[c.id].due <= today);
+        const fresh = randomShuffle(all.filter(c => !cardSchedule[c.id])).slice(0, Math.max(0, NEW_CARDS_PER_DAY - introduced));
+        currentCards = [...randomShuffle(due), ...fresh];
     } else {
-        flashcards[domain]?.forEach((card, idx) => {
-            currentCards.push({ ...card, id: `${domain}-${idx}`, domain: domain });
-        });
+        currentCards = all;
     }
-
-    currentCardIndex = 0;
-    document.getElementById('card-total').textContent = currentCards.length;
+    currentCardIndex = Math.max(0, cardId ? currentCards.findIndex(c => c.id === cardId) : 0);
     renderCurrentCard();
 }
 
 function shuffleFlashcards() {
-    for (let i = currentCards.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
-    }
+    currentCards = randomShuffle(currentCards);
     currentCardIndex = 0;
     renderCurrentCard();
 }
 
 function resetFlashcards() {
-    cardConfidence = {};
-    localStorage.removeItem('flashcard-confidence');
-    currentCardIndex = 0;
-    renderCurrentCard();
+    if (!confirm('Forget all your flashcard ratings and start over?')) return;
+    cardSchedule = {};
+    localStorage.setItem(SRS_KEY, '{}');
+    loadFlashcards(document.getElementById('flashcard-domain').value);
+}
+
+// Days until a card returns if rated now; never scheduled past the day before the exam
+function nextInterval(card, rating) {
+    if (rating === 'hard') return { level: 0, days: 0 };
+    const current = Math.max(cardSchedule[card.id]?.level ?? 0, 1);
+    const level = rating === 'easy' ? Math.min(current + 1, SRS_INTERVALS.length - 1) : current;
+    const left = daysUntilExam();
+    const days = left !== null && left > 1 ? Math.min(SRS_INTERVALS[level], left - 1) : SRS_INTERVALS[level];
+    return { level, days };
 }
 
 function renderCurrentCard() {
     const flashcard = document.getElementById('flashcard');
-    const frontText = document.getElementById('card-front');
-    const backText = document.getElementById('card-back');
-    const currentEl = document.getElementById('card-current');
-    const progressFill = document.getElementById('card-progress');
+    const empty = !currentCards.length;
+    const dueMode = isDueMode();
 
-    if (!currentCards.length) {
-        frontText.textContent = 'No cards available';
-        backText.textContent = 'Select a domain';
-        return;
-    }
+    document.getElementById('flashcard-study').hidden = empty;
+    document.getElementById('flashcard-done').hidden = !empty;
+    document.getElementById('card-count').textContent = empty ? '0 cards'
+        : dueMode ? `${currentCards.length} left today` : `${currentCardIndex + 1} / ${currentCards.length}`;
+
+    const doneToday = getCardsReviewedToday();
+    const pct = dueMode ? doneToday / Math.max(1, doneToday + currentCards.length) : empty ? 0 : (currentCardIndex + 1) / currentCards.length;
+    document.getElementById('card-progress').style.width = pct * 100 + '%';
+    if (empty) return;
 
     const card = currentCards[currentCardIndex];
-    frontText.textContent = card.front;
-    backText.textContent = card.back;
-    currentEl.textContent = currentCardIndex + 1;
+    document.getElementById('card-front').textContent = card.front;
+    document.getElementById('card-back').textContent = card.back;
+    setCardFlipped(false);
 
-    const progress = ((currentCardIndex + 1) / currentCards.length) * 100;
-    progressFill.style.width = progress + '%';
+    document.querySelectorAll('.confidence-btn').forEach(btn => {
+        const { days } = nextInterval(card, btn.dataset.confidence);
+        btn.querySelector('.confidence-when').textContent = days === 0 ? 'again soon' : days === 1 ? 'tomorrow' : `in ${days} days`;
+    });
+}
 
-    // Reset flip state
-    flashcard.classList.remove('flipped');
+function setCardFlipped(flipped) {
+    const flashcard = document.getElementById('flashcard');
+    flashcard.classList.toggle('flipped', flipped);
+    flashcard.querySelector('.flashcard-front').setAttribute('aria-hidden', String(flipped));
+    flashcard.querySelector('.flashcard-back').setAttribute('aria-hidden', String(!flipped));
 }
 
 function flipCard() {
-    const flashcard = document.getElementById('flashcard');
-    flashcard.classList.toggle('flipped');
+    if (currentCards.length) setCardFlipped(!document.getElementById('flashcard').classList.contains('flipped'));
 }
 
 function prevCard() {
@@ -1439,11 +1610,32 @@ function nextCard() {
     }
 }
 
-function markConfidence(level) {
+function getCardsReviewedToday() {
+    const log = readJson(SRS_LOG_KEY, null);
+    return log && log.date === dayString() ? log.count : 0;
+}
+
+function rateCard(rating) {
     if (!currentCards.length) return;
     const card = currentCards[currentCardIndex];
-    cardConfidence[card.id] = level;
-    localStorage.setItem('flashcard-confidence', JSON.stringify(cardConfidence));
+    const { level, days } = nextInterval(card, rating);
+    cardSchedule[card.id] = { level, due: dayString(days), first: cardSchedule[card.id]?.first ?? dayString() };
+    localStorage.setItem(SRS_KEY, JSON.stringify(cardSchedule));
+
+    if (rating !== 'hard') {
+        localStorage.setItem(SRS_LOG_KEY, JSON.stringify({ date: dayString(), count: getCardsReviewedToday() + 1 }));
+    }
+    recordActivity();
+
+    if (isDueMode()) {
+        currentCards.splice(currentCardIndex, 1);
+        if (rating === 'hard') currentCards.splice(Math.min(currentCardIndex + 4, currentCards.length), 0, card);
+        if (currentCardIndex >= currentCards.length) currentCardIndex = 0;
+        renderCurrentCard();
+    } else {
+        nextCard();
+    }
+    updateDashboard();
 }
 
 // ============ GLOSSARY ============
@@ -1491,185 +1683,97 @@ function setupAnalytics() {
 
 function updateAnalytics() {
     const progress = getProgress();
-
-    // Domain Performance Chart
-    updateDomainChart(progress);
-
-    // Study Summary
+    const stats = getDomainStats(progress);
+    updateDomainChart(stats);
     updateStudySummary(progress);
-
-    // Weak Areas
-    updateWeakAreas(progress);
-
-    // Activity Feed
+    updateWeakAreas(stats);
     updateActivityFeed(progress);
-
-    // Exam Readiness
-    updateExamReadiness(progress);
-
-    // Quiz History
+    updateExamReadiness(progress, stats);
     updateQuizHistory(progress);
 }
 
-function updateDomainChart(progress) {
-    const domainScores = {};
-
-    progress.quizResults.forEach(result => {
-        if (result.quizType.startsWith('domain')) {
-            const domainNum = result.quizType.replace('domain', '');
-            if (!domainScores[domainNum]) domainScores[domainNum] = [];
-            domainScores[domainNum].push(result.percentage);
-        }
+function updateDomainChart(stats) {
+    EXAM_DOMAINS.forEach((domain, i) => {
+        const bar = document.querySelector(`.chart-bar[data-domain="${i + 1}"]`);
+        if (!bar) return;
+        const { pct, correct, total } = stats[domain];
+        bar.style.setProperty('--pct', (pct ?? 0) / 100);
+        bar.title = pct === null ? `Domain ${i + 1}: no answers yet` : `Domain ${i + 1}: ${pct}% (${correct} of your last ${total} answers)`;
+        const label = bar.parentElement.querySelector('.chart-label');
+        if (label) label.textContent = pct === null ? `D${i + 1}` : `D${i + 1} ${pct}%`;
     });
-
-    for (let i = 1; i <= 6; i++) {
-        const bar = document.querySelector(`.chart-bar[data-domain="${i}"]`);
-        if (bar) {
-            const scores = domainScores[i] || [];
-            const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
-            bar.style.setProperty('--height', avg + '%');
-            bar.setAttribute('title', `Domain ${i}: ${avg}%`);
-        }
-    }
 }
 
 function updateStudySummary(progress) {
-    const totalTime = document.getElementById('total-study-time');
-    const totalQuizzes = document.getElementById('total-quizzes');
-    const totalCorrect = document.getElementById('total-correct');
-
-    if (totalTime) {
-        const minutes = progress.studyLog.reduce((sum, log) => sum + (log.duration || 0), 0);
-        totalTime.textContent = minutes;
-    }
-
-    if (totalQuizzes) {
-        totalQuizzes.textContent = progress.quizResults.length;
-    }
-
-    if (totalCorrect) {
-        const correct = progress.quizResults.reduce((sum, r) => sum + r.correct, 0);
-        totalCorrect.textContent = correct;
-    }
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    set('total-study-time', progress.studyLog.reduce((sum, log) => sum + (log.duration || 0), 0));
+    set('total-quizzes', progress.quizResults.length);
+    set('total-correct', [...progress.quizResults, ...getExamHistory(progress)].reduce((sum, r) => sum + (r.correct || 0), 0));
 }
 
-function updateWeakAreas(progress) {
+function updateWeakAreas(stats) {
     const container = document.getElementById('weak-areas');
     if (!container) return;
-
-    const domainScores = {};
-    progress.quizResults.forEach(result => {
-        if (result.quizType.startsWith('domain')) {
-            const domainNum = result.quizType.replace('domain', '');
-            if (!domainScores[domainNum]) domainScores[domainNum] = [];
-            domainScores[domainNum].push(result.percentage);
-        }
-    });
-
-    const weakDomains = [];
-    for (let i = 1; i <= 6; i++) {
-        const scores = domainScores[i] || [];
-        if (scores.length > 0) {
-            const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-            if (avg < 70) {
-                weakDomains.push({ domain: i, avg });
-            }
-        }
-    }
-
-    if (weakDomains.length === 0) {
-        container.innerHTML = '<p class="no-data">No weak areas identified yet</p>';
-    } else {
-        container.innerHTML = weakDomains.sort((a, b) => a.avg - b.avg).map(d => `
+    const weak = getWeakDomains();
+    const answered = EXAM_DOMAINS.some(d => stats[d].total > 0);
+    container.innerHTML = weak.length
+        ? weak.map(d => `
             <div class="weak-area-item">
-                <span>Domain ${d.domain}</span>
-                <span class="weak-score">${d.avg}%</span>
-            </div>
-        `).join('');
-    }
+                <span>${CHAPTER_NAMES[d]}</span>
+                <span class="weak-score">${stats[d].pct}%</span>
+            </div>`).join('')
+        : `<p class="no-data">${answered ? 'No domain below 70% so far' : 'Complete some quizzes to see weak areas'}</p>`;
 }
 
 function updateActivityFeed(progress) {
     const container = document.getElementById('activity-feed');
     if (!container) return;
 
-    const activities = [];
+    const activities = [
+        ...progress.quizResults.slice(-5).map(r => ({ text: `Completed ${r.quizName}: ${r.percentage}%`, timestamp: r.timestamp })),
+        ...getExamHistory(progress).slice(-5).map(r => ({ text: `Finished ${r.title || 'a practice exam'}: ${r.percentage}%`, timestamp: r.timestamp })),
+        ...progress.studyLog.slice(-5).map(l => ({ text: `Studied ${CHAPTER_NAMES[l.domain] || l.domain} for ${l.duration} min`, timestamp: l.timestamp }))
+    ].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 5);
 
-    progress.quizResults.slice(-5).forEach(r => {
-        activities.push({
-            type: 'quiz',
-            text: `Completed ${r.quizName}: ${r.percentage}%`,
-            timestamp: r.timestamp
-        });
-    });
-
-    progress.studyLog.slice(-5).forEach(log => {
-        activities.push({
-            type: 'study',
-            text: `Studied ${log.domain} for ${log.duration} min`,
-            timestamp: log.timestamp
-        });
-    });
-
-    activities.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-
-    if (activities.length === 0) {
-        container.innerHTML = '<p class="no-data">No recent activity</p>';
-    } else {
-        container.innerHTML = activities.slice(0, 5).map(a => {
-            const date = new Date(a.timestamp).toLocaleDateString();
-            return `<div class="activity-item"><span class="activity-date">${date}</span> ${a.text}</div>`;
-        }).join('');
-    }
+    container.innerHTML = activities.length
+        ? activities.map(a => `<div class="activity-item"><span class="activity-date">${new Date(a.timestamp).toLocaleDateString()}</span> ${escapeHtml(a.text)}</div>`).join('')
+        : '<p class="no-data">No recent activity</p>';
 }
 
-function updateExamReadiness(progress) {
+// Readiness is about scores, not about finishing things. The bar is your recent
+// accuracy weighted like the real exam (a domain you haven't tried counts as 0).
+function getReadiness(progress, stats) {
+    const totalWeight = EXAM_DOMAINS.reduce((sum, d) => sum + DOMAIN_INFO[d].weight, 0);
+    const score = Math.round(EXAM_DOMAINS.reduce((sum, d) => sum + DOMAIN_INFO[d].weight * (stats[d].pct ?? 0), 0) / totalWeight);
+    const strong = EXAM_DOMAINS.filter(d => stats[d].total >= 5 && stats[d].pct >= EXAM_PASS_TARGET).length;
+    const fullExams = getExamHistory(progress).filter(r => r.total === 160)
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    const lastExam = fullExams.length ? fullExams[0].percentage : null;
+
+    let level = 'not-ready', label = 'Not Ready';
+    if (lastExam >= EXAM_PASS_TARGET && strong === 6) { level = 'ready'; label = 'Ready'; }
+    else if (score >= EXAM_PASS_TARGET && strong >= 4) { level = 'almost'; label = 'Almost Ready'; }
+    else if (score >= 40) { level = 'progress'; label = 'In Progress'; }
+    return { score, strong, lastExam, level, label };
+}
+
+function updateExamReadiness(progress, stats) {
     const fill = document.getElementById('readiness-fill');
     const label = document.getElementById('readiness-label');
     const breakdown = document.getElementById('readiness-breakdown');
-
     if (!fill || !label) return;
 
-    // Calculate readiness score
-    const textbookProgress = (progress.completedChapters.length / 8) * 100;
-    const quizzesTaken = new Set(progress.quizResults.map(r => r.quizType)).size;
-    const quizProgress = (quizzesTaken / 7) * 100;
-    const examProgress = (progress.examResults.length / 3) * 100;
-
-    let avgScore = 0;
-    if (progress.quizResults.length > 0) {
-        avgScore = progress.quizResults.reduce((sum, r) => sum + r.percentage, 0) / progress.quizResults.length;
-    }
-
-    const readiness = Math.round(
-        (textbookProgress * 0.2) +
-        (quizProgress * 0.2) +
-        (examProgress * 0.2) +
-        (avgScore * 0.4)
-    );
-
-    fill.style.width = readiness + '%';
-
-    if (readiness >= 80) {
-        label.textContent = 'Ready';
-        label.className = 'readiness-label ready';
-    } else if (readiness >= 60) {
-        label.textContent = 'Almost Ready';
-        label.className = 'readiness-label almost';
-    } else if (readiness >= 40) {
-        label.textContent = 'In Progress';
-        label.className = 'readiness-label progress';
-    } else {
-        label.textContent = 'Not Ready';
-        label.className = 'readiness-label not-ready';
-    }
-
+    const r = getReadiness(progress, stats);
+    fill.style.width = r.score + '%';
+    label.textContent = r.label;
+    label.className = `readiness-label ${r.level}`;
     if (breakdown) {
         breakdown.innerHTML = `
-            <div>Textbook: ${Math.round(textbookProgress)}%</div>
-            <div>Quizzes: ${Math.round(quizProgress)}%</div>
-            <div>Exams: ${Math.round(examProgress)}%</div>
-            <div>Avg Score: ${Math.round(avgScore)}%</div>
+            <div>Recent accuracy, weighted like the exam: ${r.score}%</div>
+            <div>Domains at 70% or better: ${r.strong} of 6</div>
+            <div>Latest full practice exam: ${r.lastExam === null ? 'not taken yet' : r.lastExam + '%'}</div>
+            <div>Chapters read: ${progress.completedChapters.length} of 8</div>
+            <p class="readiness-note">"Ready" means 70% or better on your latest full practice exam and in all six domains. It's a study target, since ISC2 doesn't publish a passing score.</p>
         `;
     }
 }
@@ -1683,18 +1787,12 @@ function updateQuizHistory(progress) {
         return;
     }
 
-    const recent = progress.quizResults.slice(-10).reverse();
-    container.innerHTML = recent.map(r => {
-        const date = new Date(r.timestamp).toLocaleDateString();
-        const passClass = r.percentage >= 70 ? 'pass' : 'fail';
-        return `
-            <div class="history-item">
-                <span class="history-date">${date}</span>
-                <span class="history-quiz">${r.quizName}</span>
-                <span class="history-score ${passClass}">${r.percentage}%</span>
-            </div>
-        `;
-    }).join('');
+    container.innerHTML = progress.quizResults.slice(-10).reverse().map(r => `
+        <div class="history-item">
+            <span class="history-date">${new Date(r.timestamp).toLocaleDateString()}</span>
+            <span class="history-quiz">${escapeHtml(r.quizName)}</span>
+            <span class="history-score ${r.percentage >= 70 ? 'pass' : 'fail'}">${r.percentage}%</span>
+        </div>`).join('');
 }
 
 // ============ DARK MODE ============
@@ -1729,6 +1827,9 @@ function updateDarkModeIcon(isDark) {
 
 // ============ SEARCH ============
 
+let searchIndex = null;
+let searchSelection = 0;
+
 function setupSearch() {
     const modal = document.getElementById('search-modal');
     const toggle = document.getElementById('search-toggle');
@@ -1743,98 +1844,136 @@ function setupSearch() {
         if (e.target === modal) closeSearch();
     });
 
-    input?.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase();
-        if (query.length < 2) {
-            results.innerHTML = '';
-            return;
-        }
-        performSearch(query);
-    });
+    input?.addEventListener('input', () => performSearch(input.value));
 
     input?.addEventListener('keydown', (e) => {
+        const items = [...results.querySelectorAll('.search-result')];
         if (e.key === 'Escape') closeSearch();
-        if (e.key === 'Enter') {
-            const firstResult = results.querySelector('.search-result');
-            if (firstResult) firstResult.click();
+        if (e.key === 'Enter') items[searchSelection]?.click();
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) {
+            e.preventDefault();
+            searchSelection = (searchSelection + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+            items.forEach((el, i) => el.classList.toggle('selected', i === searchSelection));
+            items[searchSelection].scrollIntoView({ block: 'nearest' });
         }
     });
 }
 
 function openSearch() {
-    const modal = document.getElementById('search-modal');
-    const input = document.getElementById('search-input');
-    modal.style.display = 'flex';
-    input?.focus();
+    document.getElementById('search-modal').style.display = 'flex';
+    document.getElementById('search-input')?.focus();
 }
 
 function closeSearch() {
-    const modal = document.getElementById('search-modal');
     const input = document.getElementById('search-input');
     const results = document.getElementById('search-results');
-    modal.style.display = 'none';
+    document.getElementById('search-modal').style.display = 'none';
     if (input) input.value = '';
     if (results) results.innerHTML = '';
 }
 
+// "ISO/IEC 42001", "iso-42001" and "iso 42001" should all match each other
+function normalizeSearch(text) {
+    return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\biso iec\b/g, 'iso').trim();
+}
+
+// Text of an element with spaces between table cells, list items and paragraphs
+function blockText(el) {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('td, th, li, p, div, h3, h4').forEach(block => block.append(' '));
+    return copy.textContent;
+}
+
+function buildSearchIndex() {
+    const entries = [];
+    const add = (type, title, body, context, action) => entries.push({
+        type, title, body, context, action,
+        nTitle: normalizeSearch(title), nBody: normalizeSearch(body)
+    });
+
+    // Textbook: one entry per heading, with the text up to the next heading
+    document.querySelectorAll('.chapter').forEach(chapter => {
+        const chapterName = CHAPTER_NAMES[chapter.id.replace('chapter-', '')];
+        let heading = null, text = [];
+        const flush = () => {
+            if (!heading) return;
+            const id = heading.id;
+            add('Textbook', heading.textContent.trim(), text.join(' ').replace(/\s+/g, ' ').trim(), chapterName, () => goToTopic(id));
+        };
+        [...chapter.children].forEach(el => {
+            if (el.matches('h2, h3')) { flush(); heading = el; text = []; }
+            else if (!el.matches('.knowledge-check, .chapter-toc, button')) text.push(blockText(el));
+        });
+        flush();
+    });
+
+    glossary.forEach(item => add('Glossary', item.term, item.definition, '', () => {
+        showSection('glossary');
+        const filter = document.getElementById('glossary-filter');
+        filter.value = item.term;
+        filter.dispatchEvent(new Event('input'));
+    }));
+
+    Object.entries(flashcards).forEach(([domain, cards]) => cards.forEach((card, idx) =>
+        add('Flashcard', card.front, card.back, CHAPTER_NAMES[domain], () => {
+            showSection('flashcards');
+            document.getElementById('flashcard-domain').value = domain;
+            document.getElementById('flashcard-mode').value = 'all';
+            loadFlashcards(domain, `${domain}-${idx}`);
+        })));
+    return entries;
+}
+
+function scoreEntry(entry, phrase, words) {
+    if (entry.nTitle === phrase) return 100;
+    if (entry.nTitle.includes(phrase)) return 80;
+    if (words.every(w => entry.nTitle.includes(w))) return 60;
+    if (entry.nBody.includes(phrase)) return 40;
+    const both = entry.nTitle + ' ' + entry.nBody;
+    return words.every(w => both.includes(w)) ? 20 : 0;
+}
+
+function searchSnippet(body, query, words) {
+    const lower = body.toLowerCase();
+    let at = lower.indexOf(query.toLowerCase().trim());
+    if (at < 0) at = Math.max(0, ...words.map(w => lower.indexOf(w)).filter(i => i >= 0).slice(0, 1));
+    const start = at > 50 ? body.indexOf(' ', at - 40) + 1 : 0;
+    return (start > 0 ? '…' : '') + body.slice(start, start + 130).trim() + (body.length > start + 130 ? '…' : '');
+}
+
 function performSearch(query) {
     const results = document.getElementById('search-results');
-    const matches = [];
+    const phrase = normalizeSearch(query);
+    if (phrase.length < 2) {
+        results.innerHTML = '';
+        return;
+    }
+    searchIndex = searchIndex || buildSearchIndex();
+    const words = phrase.split(' ');
 
-    // Search glossary
-    glossary.forEach(item => {
-        if (item.term.toLowerCase().includes(query) || item.definition.toLowerCase().includes(query)) {
-            matches.push({
-                type: 'Glossary',
-                title: item.term,
-                preview: item.definition.substring(0, 80) + '...',
-                action: () => {
-                    showSection('glossary');
-                    document.getElementById('glossary-filter').value = item.term;
-                    document.getElementById('glossary-filter').dispatchEvent(new Event('input'));
-                    closeSearch();
-                }
-            });
-        }
-    });
+    const limits = { Textbook: 8, Glossary: 4, Flashcard: 4 };
+    const matches = searchIndex
+        .map(entry => ({ entry, score: scoreEntry(entry, phrase, words) }))
+        .filter(m => m.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .filter(m => limits[m.entry.type]-- > 0)
+        .map(m => m.entry);
 
-    // Search flashcards
-    Object.entries(flashcards).forEach(([domain, cards]) => {
-        cards.forEach(card => {
-            if (card.front.toLowerCase().includes(query) || card.back.toLowerCase().includes(query)) {
-                matches.push({
-                    type: 'Flashcard',
-                    title: card.front,
-                    preview: card.back.substring(0, 80) + '...',
-                    action: () => {
-                        showSection('flashcards');
-                        document.getElementById('flashcard-domain').value = domain;
-                        loadFlashcards(domain);
-                        closeSearch();
-                    }
-                });
-            }
-        });
-    });
-
-    // Render results
     if (matches.length === 0) {
         results.innerHTML = '<div class="no-results">No results found</div>';
-    } else {
-        results.innerHTML = matches.slice(0, 10).map(m => `
-            <div class="search-result" onclick="this.action()">
-                <span class="result-type">${m.type}</span>
-                <div class="result-title">${m.title}</div>
-                <div class="result-preview">${m.preview}</div>
-            </div>
-        `).join('');
-
-        // Attach click handlers
-        const resultEls = results.querySelectorAll('.search-result');
-        resultEls.forEach((el, idx) => {
-            el.addEventListener('click', matches[idx].action);
-        });
+        return;
     }
+    searchSelection = 0;
+    results.innerHTML = matches.map((m, i) => `
+        <button type="button" class="search-result ${i === 0 ? 'selected' : ''}">
+            <span class="result-type">${m.type}${m.context ? ' · ' + escapeHtml(m.context) : ''}</span>
+            <span class="result-title">${escapeHtml(m.title)}</span>
+            <span class="result-preview">${escapeHtml(searchSnippet(m.body, query, words))}</span>
+        </button>
+    `).join('');
+    results.querySelectorAll('.search-result').forEach((el, i) => {
+        el.addEventListener('click', () => { closeSearch(); matches[i].action(); });
+    });
 }
 
 // ============ KEYBOARD SHORTCUTS ============
@@ -1842,7 +1981,7 @@ function performSearch(query) {
 function setupKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
         // Skip if typing in input
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.target.matches?.('input, textarea, select')) return;
 
         // Ctrl+K - Open search
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
@@ -1850,6 +1989,9 @@ function setupKeyboardShortcuts() {
             openSearch();
             return;
         }
+
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const onControl = e.target.matches?.('button, a, summary');
 
         // D - Toggle dark mode
         if (e.key === 'd' || e.key === 'D') {
@@ -1873,7 +2015,7 @@ function setupKeyboardShortcuts() {
         // Flashcard shortcuts
         const flashcardsSection = document.getElementById('flashcards');
         if (flashcardsSection?.classList.contains('active')) {
-            if (e.key === ' ') {
+            if (e.key === ' ' && !onControl) {
                 e.preventDefault();
                 flipCard();
             } else if (e.key === 'ArrowLeft') {
@@ -1883,19 +2025,14 @@ function setupKeyboardShortcuts() {
             }
         }
 
-        // Quiz shortcuts (1-4 for answers)
-        const quizContainer = document.getElementById('quiz-container');
-        if (quizContainer && document.getElementById('quizzes')?.classList.contains('active')) {
+        // Question shortcuts (1-4 to answer, Enter for next) in quizzes and review practice
+        const runner = document.querySelector('#quizzes.active #quiz-container, #review.active #review-practice:not([hidden])');
+        if (runner) {
             if (['1', '2', '3', '4'].includes(e.key)) {
-                const optionIndex = parseInt(e.key) - 1;
-                const options = quizContainer.querySelectorAll('.quiz-option input');
-                if (options[optionIndex]) {
-                    options[optionIndex].click();
-                }
+                runner.querySelectorAll('.quiz-option')[Number(e.key) - 1]?.click();
             }
-            if (e.key === 'Enter') {
-                const nextBtn = quizContainer.querySelector('.next-btn') || quizContainer.querySelector('.submit-btn');
-                nextBtn?.click();
+            if (e.key === 'Enter' && !onControl) {
+                runner.querySelector('.next-btn, .submit-btn')?.click();
             }
         }
     });
@@ -1916,8 +2053,66 @@ function closeShortcutsModal() {
 // ============ REVIEW CENTER ============
 
 let currentReviewTab = 'wrong';
+let questionIndex = null;
+
+// Every question on the site, by its text
+function findQuestion(text) {
+    if (!questionIndex) {
+        questionIndex = new Map();
+        EXAM_DOMAINS.forEach(d => {
+            [...(quizData[d]?.questions || []), ...(examBank[d] || [])].forEach(q => questionIndex.set(q.question, tagQuestion(q, d)));
+        });
+        scenarioQuestions.forEach(sq => {
+            const question = `SCENARIO: ${sq.scenario}\n\n${sq.question}`;
+            questionIndex.set(question, tagQuestion({ ...sq, question }, sq.domains[0]));
+        });
+    }
+    return questionIndex.get(text) || null;
+}
+
+// Saved items come in a few older shapes; turn any of them into one full record
+function normalizeReviewItem(item) {
+    const known = findQuestion(item.question);
+    const options = known?.options || item.options || null;
+    let correct = known ? known.correct : item.correct;
+    if (correct === undefined && typeof item.correctAnswer === 'number') correct = item.correctAnswer;
+    if (correct === undefined && options) {
+        const at = options.indexOf(item.correctAnswer);
+        if (at >= 0) correct = at;
+    }
+    return {
+        question: item.question,
+        options,
+        correct,
+        correctText: options && options[correct] !== undefined ? options[correct] : String(item.correctAnswer ?? ''),
+        explanation: known?.explanation || item.explanation || '',
+        domain: known?.domain || item.domain || null,
+        yourAnswer: item.yourAnswer,
+        timestamp: item.timestamp
+    };
+}
+
+// One-time tidy-up: remove duplicates and bring in wrong answers from quizzes
+// taken before quizzes fed the Review Center
+function migrateReviewData() {
+    const progress = getProgress();
+    if (progress.reviewMigrated) return;
+    const wrong = new Map((progress.wrongAnswers || []).map(w => [w.question, w]));
+    progress.quizResults.forEach(r => (r.details || []).forEach(d => {
+        if (d.isCorrect) {
+            wrong.delete(d.question);
+        } else if (typeof d.userAnswer === 'number' && findQuestion(d.question)) {
+            wrong.set(d.question, { question: d.question, yourAnswer: d.options?.[d.userAnswer], timestamp: r.timestamp });
+        }
+    }));
+    progress.wrongAnswers = [...wrong.values()];
+    progress.reviewMigrated = true;
+    saveProgress(progress);
+}
 
 function setupReviewCenter() {
+    migrateReviewData();
+
     const tabs = document.querySelectorAll('.review-tab');
     tabs.forEach(tab => {
         tab.addEventListener('click', () => {
@@ -1928,11 +2123,15 @@ function setupReviewCenter() {
         });
     });
 
-    const domainFilter = document.getElementById('review-domain-filter');
-    domainFilter?.addEventListener('change', renderReviewItems);
+    document.getElementById('review-domain-filter')?.addEventListener('change', renderReviewItems);
 
-    const clearFlagged = document.getElementById('clear-flagged');
-    clearFlagged?.addEventListener('click', () => {
+    document.getElementById('practice-review')?.addEventListener('click', () => {
+        const questions = filteredReviewItems().filter(item => item.options && item.correct !== undefined);
+        startReviewPractice(randomShuffle(questions), currentReviewTab);
+    });
+
+    document.getElementById('clear-flagged')?.addEventListener('click', () => {
+        if (!confirm('Remove every flag?')) return;
         const progress = getProgress();
         progress.flaggedQuestions = [];
         saveProgress(progress);
@@ -1940,53 +2139,88 @@ function setupReviewCenter() {
         updateReviewCounts();
     });
 
+    document.getElementById('review-container')?.addEventListener('click', e => {
+        const btn = e.target.closest('.remove-flag-btn');
+        if (btn) removeReviewItem(btn.dataset.question);
+    });
+
     renderReviewItems();
     updateReviewCounts();
+}
+
+function filteredReviewItems() {
+    const progress = getProgress();
+    const domain = document.getElementById('review-domain-filter')?.value || 'all';
+    const list = (currentReviewTab === 'wrong' ? progress.wrongAnswers : progress.flaggedQuestions) || [];
+    return list.map(normalizeReviewItem).filter(item => domain === 'all' || item.domain === domain);
 }
 
 function renderReviewItems() {
     const container = document.getElementById('review-container');
     if (!container) return;
 
-    const progress = getProgress();
-    const domainFilter = document.getElementById('review-domain-filter')?.value || 'all';
-
-    let items = [];
-    if (currentReviewTab === 'wrong') {
-        items = progress.wrongAnswers || [];
-    } else {
-        items = progress.flaggedQuestions || [];
+    const items = filteredReviewItems();
+    const practiceBtn = document.getElementById('practice-review');
+    const ready = items.filter(item => item.options && item.correct !== undefined).length;
+    if (practiceBtn) {
+        practiceBtn.disabled = ready === 0;
+        practiceBtn.textContent = ready ? `Practice these ${ready}` : 'Nothing to practice';
     }
-
-    // Filter by domain
-    if (domainFilter !== 'all') {
-        items = items.filter(item => item.domain === domainFilter);
-    }
+    const clearBtn = document.getElementById('clear-flagged');
+    if (clearBtn) clearBtn.style.display = currentReviewTab === 'flagged' ? '' : 'none';
 
     if (items.length === 0) {
-        container.innerHTML = `<p class="no-data">No ${currentReviewTab === 'wrong' ? 'wrong answers' : 'flagged questions'} to review.</p>`;
+        container.innerHTML = `<p class="no-data">${currentReviewTab === 'wrong'
+            ? 'No wrong answers to review. Questions you miss in quizzes and exams collect here until you get them right.'
+            : 'No flagged questions. Use "Flag for later review" during a practice exam to save one here.'}</p>`;
         return;
     }
 
-    container.innerHTML = items.map((item, idx) => `
+    container.innerHTML = items.map(item => `
         <div class="review-item">
             <div class="review-item-header">
-                <span class="review-domain">${item.domain || 'Unknown'}</span>
+                <span class="review-domain">${escapeHtml(CHAPTER_NAMES[item.domain] || 'General')}</span>
                 <span class="review-date">${new Date(item.timestamp).toLocaleDateString()}</span>
             </div>
-            <div class="review-question">${item.question}</div>
-            <div class="review-answers">
-                <div class="review-your-answer ${item.yourAnswer === item.correctAnswer ? 'correct' : 'incorrect'}">
-                    Your answer: ${item.yourAnswer}
+            <div class="review-question">${formatQuestion(item.question)}</div>
+            <details class="review-reveal">
+                <summary>Show answer</summary>
+                <div class="review-answers">
+                    ${item.yourAnswer && item.yourAnswer !== item.correctText ? `<div class="review-your-answer incorrect">Your answer: ${escapeHtml(item.yourAnswer)}</div>` : ''}
+                    <div class="review-correct-answer">Correct answer: ${escapeHtml(item.correctText)}</div>
                 </div>
-                <div class="review-correct-answer">
-                    Correct answer: ${item.correctAnswer}
-                </div>
-            </div>
-            <div class="review-explanation">${item.explanation || ''}</div>
-            ${currentReviewTab === 'flagged' ? `<button class="remove-flag-btn" onclick="removeFlaggedQuestion(${idx})">Remove Flag</button>` : ''}
+                <div class="review-explanation">${escapeHtml(item.explanation)}</div>
+            </details>
+            <button type="button" class="remove-flag-btn" data-question="${escapeHtml(item.question)}">${currentReviewTab === 'flagged' ? 'Remove flag' : 'Remove from list'}</button>
         </div>
     `).join('');
+}
+
+function startReviewPractice(questions, source) {
+    if (!questions.length) return;
+    document.getElementById('review-browse').hidden = true;
+    const practice = document.getElementById('review-practice');
+    practice.hidden = false;
+    renderQuizQuestion({
+        mode: 'review',
+        source,
+        type: 'review',
+        name: source === 'flagged' ? 'Flagged questions' : 'Questions you missed',
+        containerId: 'review-practice',
+        questions,
+        answers: new Array(questions.length).fill(null),
+        index: 0
+    });
+    window.scrollTo(0, 0);
+}
+
+function closeReviewPractice() {
+    const practice = document.getElementById('review-practice');
+    practice.hidden = true;
+    practice.innerHTML = '';
+    document.getElementById('review-browse').hidden = false;
+    renderReviewItems();
+    window.scrollTo(0, 0);
 }
 
 function updateReviewCounts() {
@@ -1998,46 +2232,51 @@ function updateReviewCounts() {
     if (flaggedCount) flaggedCount.textContent = (progress.flaggedQuestions || []).length;
 }
 
-function addWrongAnswer(question, yourAnswer, correctAnswer, explanation, domain) {
+// Missed questions join the wrong-answer list once; getting one right clears it
+function recordReviewOutcome(outcomes) {
     const progress = getProgress();
-    if (!progress.wrongAnswers) progress.wrongAnswers = [];
-
-    progress.wrongAnswers.push({
-        question,
-        yourAnswer,
-        correctAnswer,
-        explanation,
-        domain,
-        timestamp: new Date().toISOString()
+    const wrong = new Map((progress.wrongAnswers || []).map(w => [w.question, w]));
+    outcomes.forEach(({ q, answer }) => {
+        if (answer === null) return;
+        wrong.delete(q.question);
+        if (answer !== q.correct) {
+            wrong.set(q.question, {
+                question: q.question,
+                options: q.options,
+                correct: q.correct,
+                explanation: q.explanation,
+                domain: q.domain,
+                yourAnswer: q.options[answer],
+                timestamp: new Date().toISOString()
+            });
+        }
     });
-
+    progress.wrongAnswers = [...wrong.values()];
     saveProgress(progress);
     updateReviewCounts();
 }
 
-function addFlaggedQuestion(question, options, correctAnswer, explanation, domain) {
+function addFlaggedQuestion(q, answer) {
     const progress = getProgress();
     if (!progress.flaggedQuestions) progress.flaggedQuestions = [];
-
-    // Check if already flagged
-    const exists = progress.flaggedQuestions.find(q => q.question === question);
-    if (!exists) {
-        progress.flaggedQuestions.push({
-            question,
-            options,
-            correctAnswer,
-            explanation,
-            domain,
-            timestamp: new Date().toISOString()
-        });
-        saveProgress(progress);
-        updateReviewCounts();
-    }
+    if (progress.flaggedQuestions.some(f => f.question === q.question)) return;
+    progress.flaggedQuestions.push({
+        question: q.question,
+        options: q.options,
+        correct: q.correct,
+        explanation: q.explanation,
+        domain: q.domain,
+        yourAnswer: answer === null ? undefined : q.options[answer],
+        timestamp: new Date().toISOString()
+    });
+    saveProgress(progress);
+    updateReviewCounts();
 }
 
-function removeFlaggedQuestion(index) {
+function removeReviewItem(question) {
     const progress = getProgress();
-    progress.flaggedQuestions.splice(index, 1);
+    const key = currentReviewTab === 'wrong' ? 'wrongAnswers' : 'flaggedQuestions';
+    progress[key] = (progress[key] || []).filter(item => item.question !== question);
     saveProgress(progress);
     renderReviewItems();
     updateReviewCounts();
@@ -2099,10 +2338,10 @@ function recommendGoals() {
 
     const missed = (progress.wrongAnswers || []).length;
     if (missed > 0) {
-        goals.push({ id: 'rec-review', text: `Go through ${Math.min(10, missed)} missed questions in the Review Center`, auto: null });
+        goals.push({ id: 'rec-review', text: `Practice ${Math.min(10, missed)} missed question${missed === 1 ? '' : 's'} in the Review Center`, auto: null });
     }
 
-    goals.push({ id: 'rec-flashcards', text: 'Review 20 flashcards', auto: null });
+    goals.push({ id: 'rec-flashcards', text: 'Review 20 flashcards', auto: { type: 'flashcards', count: 20 } });
 
     const minutes = days === null ? 60 : days <= 3 ? 45 : days <= 14 ? 90 : 60;
     goals.push({ id: 'rec-time', text: days !== null && days <= 3 ? `Light review only: ${minutes} minutes, then rest` : `Study ${minutes} minutes (log it in the Tracker)`, auto: { type: 'minutes', minutes } });
@@ -2160,6 +2399,7 @@ function applyAutoGoals(goals) {
         if (a.type === 'chapter' && progress.completedChapters.includes(a.chapter)) g.done = true;
         if (a.type === 'quiz' && progress.quizResults.some(r => r.quizType === a.domain && isToday(r.timestamp))) g.done = true;
         if (a.type === 'exam' && progress.examResults.some(r => String(r.examNumber) === a.exam && r.total === 160 && isToday(r.timestamp))) g.done = true;
+        if (a.type === 'flashcards' && getCardsReviewedToday() >= a.count) g.done = true;
         if (a.type === 'minutes' && todayMinutes >= a.minutes) g.done = true;
     });
     return goals;
@@ -2289,31 +2529,70 @@ function toggleGoalsEditMode() {
     renderDailyGoals(loadTodayGoals());
 }
 
-// ============ ADAPTIVE LEARNING ============
+// ============ DOMAIN STATS ============
+// One source for every "how am I doing" number: quizzes and practice exams
+// together, using your most recent answers so old attempts fade out.
 
-function getWeakDomains() {
-    const progress = getProgress();
-    const domainScores = {};
+const RECENT_QUESTIONS = 40;
 
-    progress.quizResults.forEach(result => {
-        if (result.quizType && result.quizType.startsWith('domain')) {
-            const domain = result.quizType;
-            if (!domainScores[domain]) domainScores[domain] = [];
-            domainScores[domain].push(result.percentage);
+function getExamHistory(progress) {
+    return progress.examHistory || progress.examResults;
+}
+
+function getDomainStats(progress = getProgress()) {
+    const attempts = [];
+    progress.quizResults.forEach(r => {
+        if (EXAM_DOMAINS.includes(r.quizType)) {
+            attempts.push({ domain: r.quizType, correct: r.correct, total: r.total, timestamp: r.timestamp });
+            return;
         }
+        const byDomain = {};
+        (r.details || []).forEach(d => {
+            const domain = d.domain || findQuestion(d.question)?.domain;
+            if (!domain) return;
+            byDomain[domain] = byDomain[domain] || { correct: 0, total: 0 };
+            byDomain[domain].total++;
+            if (d.isCorrect) byDomain[domain].correct++;
+        });
+        Object.entries(byDomain).forEach(([domain, s]) => attempts.push({ domain, ...s, timestamp: r.timestamp }));
     });
+    getExamHistory(progress).forEach(r => {
+        Object.entries(r.domainScores || {}).forEach(([domain, s]) => {
+            if (EXAM_DOMAINS.includes(domain) && s.total) attempts.push({ domain, correct: s.correct, total: s.total, timestamp: r.timestamp });
+        });
+    });
+    attempts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-    const weakDomains = [];
-    for (const [domain, scores] of Object.entries(domainScores)) {
-        const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-        if (avg < 70) {
-            weakDomains.push({ domain, avg });
+    const stats = {};
+    EXAM_DOMAINS.forEach(domain => {
+        let correct = 0, total = 0;
+        for (const a of attempts.filter(x => x.domain === domain)) {
+            if (total >= RECENT_QUESTIONS) break;
+            correct += a.correct;
+            total += a.total;
         }
-    }
+        stats[domain] = { correct, total, pct: total ? Math.round(correct / total * 100) : null };
+    });
+    return stats;
+}
 
-    // Sort by weakest first
-    weakDomains.sort((a, b) => a.avg - b.avg);
-    return weakDomains.map(d => d.domain);
+// Domains below the 70% target, weakest first (needs at least 5 answers to judge)
+function getWeakDomains() {
+    const stats = getDomainStats();
+    return EXAM_DOMAINS
+        .filter(d => stats[d].total >= 5 && stats[d].pct < EXAM_PASS_TARGET)
+        .sort((a, b) => stats[a].pct - stats[b].pct);
+}
+
+// Remember each day you did something, for the streak
+function recordActivity() {
+    const progress = getProgress();
+    const today = toDateInputValue(new Date());
+    progress.activityDays = progress.activityDays || [];
+    if (!progress.activityDays.includes(today)) {
+        progress.activityDays.push(today);
+        saveProgress(progress);
+    }
 }
 
 // ============ KNOWLEDGE CHECKS ============
@@ -2357,7 +2636,7 @@ function renderKnowledgeCheck(container, id) {
             <div class="knowledge-check-question">${questionData.question}</div>
             <div class="kc-options">
                 ${questionData.options.map((opt, idx) => `
-                    <div class="kc-option" data-index="${idx}">
+                    <div class="kc-option" data-index="${idx}" role="button" tabindex="0">
                         <span class="kc-option-letter">${letters[idx]}</span>
                         <div class="kc-option-content">
                             <div class="kc-option-text">${opt.text}</div>
@@ -2366,7 +2645,7 @@ function renderKnowledgeCheck(container, id) {
                     </div>
                 `).join('')}
             </div>
-            <div class="kc-result">
+            <div class="kc-result" aria-live="polite">
                 <span class="kc-result-icon"></span>
                 <span class="kc-result-text"></span>
                 <button class="kc-retry-btn">Try Again</button>
@@ -2381,6 +2660,11 @@ function renderKnowledgeCheck(container, id) {
     const options = container.querySelectorAll('.kc-option');
     options.forEach(option => {
         option.addEventListener('click', () => handleKnowledgeCheckAnswer(container, option));
+        option.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            handleKnowledgeCheckAnswer(container, option);
+        });
     });
 
     // Retry button handler
@@ -2405,6 +2689,7 @@ function handleKnowledgeCheckAnswer(container, selectedOption) {
     // Mark all options as disabled and show appropriate styling
     options.forEach((opt, idx) => {
         opt.classList.add('disabled');
+        opt.setAttribute('aria-disabled', 'true');
 
         const explanation = opt.querySelector('.kc-explanation');
         const isThisCorrect = idx === correctIndex;
@@ -2445,6 +2730,7 @@ function resetKnowledgeCheck(container, id) {
     const options = container.querySelectorAll('.kc-option');
     options.forEach(opt => {
         opt.classList.remove('disabled', 'selected', 'correct', 'incorrect');
+        opt.removeAttribute('aria-disabled');
         const explanation = opt.querySelector('.kc-explanation');
         explanation.classList.remove('show', 'correct-explanation', 'incorrect-explanation');
     });
