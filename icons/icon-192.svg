@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
-  <rect width="192" height="192" fill="#1e3a5f" rx="20"/>
-  <text x="96" y="110" font-family="Arial, sans-serif" font-size="80" font-weight="bold" fill="white" text-anchor="middle">AI</text>
-  <text x="96" y="150" font-family="Arial, sans-serif" font-size="24" fill="#48bb78" text-anchor="middle">SECURITY</text>
+  <rect width="192" height="192" fill="#1C1B19"/>
+  <text x="96" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-style="italic" fill="#FAF7F2" text-anchor="middle">AI</text>
+  <rect x="56" y="138" width="80" height="4" fill="#E0684A"/>
 </svg>

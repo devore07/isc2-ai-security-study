@@ -510,7 +510,7 @@ function formatTime(totalSeconds) {
 function updateTimerDisplay() {
     const el = document.getElementById('exam-timer');
     if (!el) return;
-    el.textContent = `⏱ ${formatTime(Math.max(0, examTimeRemaining))}`;
+    el.textContent = `${formatTime(Math.max(0, examTimeRemaining))}`;
     el.classList.toggle('warning', examTimeRemaining <= 600);
 }
 

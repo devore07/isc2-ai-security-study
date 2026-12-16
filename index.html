@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#1e3a5f">
+    <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Comprehensive study guide for ISC2 AI Security Certification exam">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -12,7 +13,7 @@
 </head>
 <body>
     <nav class="navbar">
-        <div class="nav-brand">ISC2 AI Security Study Hub</div>
+        <div class="nav-brand">AI Security <em>Study Hub</em></div>
         <div class="nav-links">
             <a href="#dashboard" class="nav-link active" data-section="dashboard">Dashboard</a>
             <a href="#textbook" class="nav-link" data-section="textbook">Textbook</a>
@@ -25,11 +26,11 @@
             <a href="#tracker" class="nav-link" data-section="tracker">Tracker</a>
         </div>
         <div class="nav-controls">
-            <button id="dark-mode-toggle" class="icon-btn" title="Toggle Dark Mode">
-                <span class="icon-sun">☀️</span>
-                <span class="icon-moon" style="display:none">🌙</span>
+            <button id="dark-mode-toggle" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">
+                <span class="icon-sun"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></span>
+                <span class="icon-moon" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></span>
             </button>
-            <button id="search-toggle" class="icon-btn" title="Search (Ctrl+K)">🔍</button>
+            <button id="search-toggle" class="icon-btn" title="Search (Ctrl+K)" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
         </div>
     </nav>
 
@@ -66,8 +67,9 @@
             <!-- Hero Countdown -->
             <div class="dashboard-hero">
                 <div class="hero-content">
-                    <h1>ISC2 AI Security Study Hub</h1>
-                    <p class="hero-subtitle">Your comprehensive preparation for the AI Security Certification</p>
+                    <p class="hero-eyebrow">ISC2 AI Security &middot; Pilot exam preparation</p>
+                    <h1>Study the outline. <em>Pass the exam.</em></h1>
+                    <p class="hero-subtitle">Six domains, two full-length practice exams and a textbook written against the official outline.</p>
                 </div>
                 <div class="countdown-card">
                     <div class="countdown-label">Time Until Exam</div>
@@ -1983,7 +1985,7 @@
         <section id="quizzes" class="section">
             <div class="section-header">
                 <h1>Domain Quizzes</h1>
-                <p>Test your knowledge with domain-specific quizzes. Each quiz contains 10-15 questions.</p>
+                <p>Test your knowledge with domain-specific quizzes. Each domain quiz has 40 questions; the mixed quiz draws 15 from across all six domains.</p>
             </div>
 
             <div class="quiz-selector">
@@ -2176,7 +2178,7 @@
                     </select>
                 </div>
                 <div class="flashcard-actions">
-                    <button id="shuffle-cards" class="action-btn">&#128256; Shuffle</button>
+                    <button id="shuffle-cards" class="action-btn">Shuffle</button>
                     <button id="reset-cards" class="action-btn secondary">Reset</button>
                 </div>
             </div>
@@ -2206,9 +2208,9 @@
 
                 <div class="confidence-buttons">
                     <p>How well did you know this?</p>
-                    <button class="confidence-btn hard" data-confidence="hard">&#128308; Hard</button>
-                    <button class="confidence-btn medium" data-confidence="medium">&#128992; Medium</button>
-                    <button class="confidence-btn easy" data-confidence="easy">&#128994; Easy</button>
+                    <button class="confidence-btn hard" data-confidence="hard">Hard</button>
+                    <button class="confidence-btn medium" data-confidence="medium">Medium</button>
+                    <button class="confidence-btn easy" data-confidence="easy">Easy</button>
                 </div>
             </div>
         </section>
