@@ -71,31 +71,7 @@
                     <h1>Study the outline. <em>Pass the exam.</em></h1>
                     <p class="hero-subtitle">Six domains, two full-length practice exams and a textbook written against the official outline.</p>
                 </div>
-                <div class="countdown-card">
-                    <div class="countdown-label">Time Until Exam</div>
-                    <div class="countdown-display" id="countdown">
-                        <div class="countdown-item">
-                            <span class="countdown-value" id="days">--</span>
-                            <span class="countdown-unit">Days</span>
-                        </div>
-                        <div class="countdown-separator">:</div>
-                        <div class="countdown-item">
-                            <span class="countdown-value" id="hours">--</span>
-                            <span class="countdown-unit">Hours</span>
-                        </div>
-                        <div class="countdown-separator">:</div>
-                        <div class="countdown-item">
-                            <span class="countdown-value" id="minutes">--</span>
-                            <span class="countdown-unit">Min</span>
-                        </div>
-                        <div class="countdown-separator">:</div>
-                        <div class="countdown-item">
-                            <span class="countdown-value" id="seconds">--</span>
-                            <span class="countdown-unit">Sec</span>
-                        </div>
-                    </div>
-                    <div class="exam-date">January 8, 2027</div>
-                </div>
+                <div class="countdown-card" id="countdown-card" aria-live="polite"></div>
             </div>
 
             <!-- Quick Stats Row -->
@@ -2340,6 +2316,7 @@
                     <div class="tracker-info">
                         <div class="big-number" id="days-remaining">--</div>
                         <span class="tracker-label">Days Until Exam</span>
+                        <button class="link-btn" id="tracker-date-btn" onclick="showExamDateModal()">Set exam date</button>
                     </div>
                 </div>
                 <div class="tracker-card">
@@ -2370,66 +2347,8 @@
 
             <div class="study-schedule">
                 <h2>Study Schedule</h2>
-                <p>Based on your exam date of January 8, 2027, here's your recommended study schedule:</p>
-
-                <div class="schedule-timeline">
-                    <div class="timeline-item" data-week="1-2">
-                        <div class="timeline-marker"></div>
-                        <div class="timeline-content">
-                            <h4>Weeks 1-2: Foundations</h4>
-                            <ul>
-                                <li>Domain 1: AI Concepts & Security Fundamentals</li>
-                                <li>Domain 2: Governance, Ethics & Compliance (Part 1)</li>
-                            </ul>
-                            <div class="timeline-status" id="phase1-status">Not Started</div>
-                        </div>
-                    </div>
-                    <div class="timeline-item" data-week="3-4">
-                        <div class="timeline-marker"></div>
-                        <div class="timeline-content">
-                            <h4>Weeks 3-4: Governance & Data</h4>
-                            <ul>
-                                <li>Domain 2: Governance (Part 2 - Frameworks)</li>
-                                <li>Domain 3: Data Management & Privacy</li>
-                            </ul>
-                            <div class="timeline-status" id="phase2-status">Not Started</div>
-                        </div>
-                    </div>
-                    <div class="timeline-item" data-week="5-6">
-                        <div class="timeline-marker"></div>
-                        <div class="timeline-content">
-                            <h4>Weeks 5-6: Architecture & Operations</h4>
-                            <ul>
-                                <li>Domain 4: Secure Architecture & IAM</li>
-                                <li>Domain 5: Operations & Incident Response</li>
-                            </ul>
-                            <div class="timeline-status" id="phase3-status">Not Started</div>
-                        </div>
-                    </div>
-                    <div class="timeline-item" data-week="7">
-                        <div class="timeline-marker"></div>
-                        <div class="timeline-content">
-                            <h4>Week 7: Threats & Testing</h4>
-                            <ul>
-                                <li>Domain 6: AI Threats & Lifecycle Management</li>
-                                <li>Framework reference review</li>
-                            </ul>
-                            <div class="timeline-status" id="phase4-status">Not Started</div>
-                        </div>
-                    </div>
-                    <div class="timeline-item" data-week="8">
-                        <div class="timeline-marker"></div>
-                        <div class="timeline-content">
-                            <h4>Week 8: Review & Practice Exams</h4>
-                            <ul>
-                                <li>Take all practice exams</li>
-                                <li>Review weak areas</li>
-                                <li>Final framework memorization</li>
-                            </ul>
-                            <div class="timeline-status" id="phase5-status">Not Started</div>
-                        </div>
-                    </div>
-                </div>
+                <p id="schedule-intro"></p>
+                <div class="schedule-timeline" id="schedule-timeline"></div>
             </div>
 
             <div class="domain-progress-tracker">

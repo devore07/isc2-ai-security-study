@@ -46,37 +46,154 @@ function showSection(sectionId) {
     document.getElementById(sectionId).classList.add('active');
 }
 
+// ============ EXAM DATE ============
+// Each visitor sets their own exam date; nothing is hard-coded.
+
+const EXAM_DATE_KEY = 'isc2-exam-date';
+let countdownState = null; // 'unset' | 'counting' | 'passed'
+
+function getExamDate() {
+    const value = localStorage.getItem(EXAM_DATE_KEY);
+    if (!value) return null;
+    const date = new Date(value); // "YYYY-MM-DDTHH:MM" parses as local time
+    return isNaN(date) ? null : date;
+}
+
+function setExamDate(value) {
+    if (value) localStorage.setItem(EXAM_DATE_KEY, value);
+    else localStorage.removeItem(EXAM_DATE_KEY);
+    onExamDateChanged();
+}
+
+function formatExamDate(date, withTime = true) {
+    const day = date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    return withTime ? `${day} at ${date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : day;
+}
+
+function onExamDateChanged() {
+    countdownState = null;
+    updateCountdown();
+    reRecommendTodayGoals();
+    refreshDailyGoals();
+    updateRecommendedPace();
+    renderStudySchedule();
+}
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function toDateInputValue(date) {
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+function showExamDateModal() {
+    document.getElementById('exam-date-modal')?.remove();
+    const current = getExamDate();
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.id = 'exam-date-modal';
+    modal.innerHTML = `
+        <div class="modal-content exam-date-modal-content">
+            <h3>When is your exam?</h3>
+            <p class="exam-date-help">The countdown, daily goals and study schedule are all built from this date. It's saved only in this browser.</p>
+            <form id="exam-date-form">
+                <label>Exam date
+                    <input type="date" name="date" required min="${toDateInputValue(new Date())}" value="${current ? toDateInputValue(current) : ''}">
+                </label>
+                <label>Start time <span class="optional-label">(optional)</span>
+                    <input type="time" name="time" value="${current ? `${pad2(current.getHours())}:${pad2(current.getMinutes())}` : '09:00'}">
+                </label>
+                <div class="modal-buttons">
+                    ${current ? '<button type="button" class="cancel-btn" id="exam-date-clear">Clear date</button>' : ''}
+                    <button type="button" class="cancel-btn" id="exam-date-cancel">Cancel</button>
+                    <button type="submit" class="submit-btn">Save date</button>
+                </div>
+            </form>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    const close = () => modal.remove();
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
+    modal.querySelector('#exam-date-cancel').addEventListener('click', close);
+    modal.querySelector('#exam-date-clear')?.addEventListener('click', () => { close(); setExamDate(null); });
+    modal.querySelector('#exam-date-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const form = new FormData(e.target);
+        const date = form.get('date');
+        if (!date) return;
+        const time = form.get('time') || '09:00';
+        close();
+        setExamDate(`${date}T${time}`);
+    });
+    modal.querySelector('input[name="date"]').focus();
+}
+
 // ============ COUNTDOWN ============
 
-function setupCountdown() {
-    const examDate = new Date('2027-01-08T09:00:00');
+function renderCountdownCard(state, examDate) {
+    const card = document.getElementById('countdown-card');
+    if (!card) return;
+    countdownState = state;
+    if (state === 'unset') {
+        card.innerHTML = `
+            <div class="countdown-label">Your exam date</div>
+            <p class="countdown-prompt">Set your exam date to start the countdown and build a study schedule around it.</p>
+            <button class="start-exam-btn" onclick="showExamDateModal()">Set exam date</button>
+        `;
+    } else if (state === 'passed') {
+        card.innerHTML = `
+            <div class="countdown-label">Your exam date</div>
+            <p class="countdown-prompt">${escapeHtml(formatExamDate(examDate, false))} has passed. Retaking it, or booked another exam?</p>
+            <button class="start-exam-btn" onclick="showExamDateModal()">Set a new date</button>
+        `;
+    } else {
+        card.innerHTML = `
+            <div class="countdown-label">Time until exam</div>
+            <div class="countdown-display" id="countdown">
+                <div class="countdown-item"><span class="countdown-value" id="days">--</span><span class="countdown-unit">Days</span></div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-item"><span class="countdown-value" id="hours">--</span><span class="countdown-unit">Hours</span></div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-item"><span class="countdown-value" id="minutes">--</span><span class="countdown-unit">Min</span></div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-item"><span class="countdown-value" id="seconds">--</span><span class="countdown-unit">Sec</span></div>
+            </div>
+            <div class="exam-date">${escapeHtml(formatExamDate(examDate))}
+                <button class="link-btn" onclick="showExamDateModal()">Change</button>
+            </div>
+        `;
+    }
+}
 
-    function updateCountdown() {
-        const now = new Date();
-        const diff = examDate - now;
-
-        if (diff <= 0) {
-            document.getElementById('countdown').innerHTML = '<h3>Exam Day!</h3>';
-            return;
-        }
-
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-        document.getElementById('days').textContent = days;
-        document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
-        document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
-        document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
-
-        // Update tracker days remaining
-        const daysRemaining = document.getElementById('days-remaining');
-        if (daysRemaining) {
-            daysRemaining.textContent = days;
-        }
+function updateCountdown() {
+    const examDate = getExamDate();
+    const daysRemaining = document.getElementById('days-remaining');
+    const diff = examDate ? examDate - new Date() : null;
+    const state = !examDate ? 'unset' : diff <= 0 ? 'passed' : 'counting';
+    if (state !== countdownState) {
+        renderCountdownCard(state, examDate);
+        const trackerBtn = document.getElementById('tracker-date-btn');
+        if (trackerBtn) trackerBtn.textContent = examDate ? 'Change date' : 'Set exam date';
     }
 
+    if (state !== 'counting') {
+        if (daysRemaining) daysRemaining.textContent = '--';
+        return;
+    }
+    // Tracker card uses calendar days, matching the goals and schedule
+    if (daysRemaining) daysRemaining.textContent = calendarDaysToExam(examDate);
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    document.getElementById('days').textContent = days;
+    document.getElementById('hours').textContent = pad2(hours);
+    document.getElementById('minutes').textContent = pad2(minutes);
+    document.getElementById('seconds').textContent = pad2(seconds);
+}
+
+function setupCountdown() {
     updateCountdown();
     setInterval(updateCountdown, 1000);
 }
@@ -709,52 +826,210 @@ function setupTracker() {
     }
 
     updateRecommendedPace();
-    updateScheduleStatus();
+    renderStudySchedule();
+}
+
+const DAY_MS = 1000 * 60 * 60 * 24;
+
+function startOfDay(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    return d;
+}
+
+function addDays(date, n) {
+    const d = new Date(date);
+    d.setDate(d.getDate() + n);
+    return d;
+}
+
+// Whole calendar days from today to the exam day (0 = exam is today)
+function calendarDaysToExam(examDate) {
+    return Math.round((startOfDay(examDate) - startOfDay(new Date())) / DAY_MS);
+}
+
+function shortDate(date) {
+    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function dateRange(start, end) {
+    return start.getTime() === end.getTime() ? shortDate(start) : `${shortDate(start)} – ${shortDate(end)}`;
 }
 
 function updateRecommendedPace() {
-    const examDate = new Date('2027-01-08');
-    const now = new Date();
-    const daysRemaining = Math.ceil((examDate - now) / (1000 * 60 * 60 * 24));
-    const weeksRemaining = Math.ceil(daysRemaining / 7);
-
     const paceEl = document.getElementById('recommended-pace');
-    if (paceEl) {
-        if (weeksRemaining > 8) {
-            paceEl.innerHTML = `You have ${weeksRemaining} weeks. Focus 1-2 hours daily on textbook reading.`;
-        } else if (weeksRemaining > 4) {
-            paceEl.innerHTML = `${weeksRemaining} weeks remaining. Complete 1 domain per week with daily quizzes.`;
-        } else if (weeksRemaining > 1) {
-            paceEl.innerHTML = `${weeksRemaining} weeks left! Focus on practice exams and weak areas.`;
-        } else {
-            paceEl.innerHTML = `Final week! Light review and rest before exam.`;
-        }
+    if (!paceEl) return;
+    const examDate = getExamDate();
+    if (!examDate) {
+        paceEl.textContent = 'Set your exam date to get a pacing recommendation.';
+        return;
+    }
+    const days = calendarDaysToExam(examDate);
+    const weeks = Math.ceil(days / 7);
+    if (days < 0) {
+        paceEl.textContent = 'Your exam date has passed. Set a new one to plan again.';
+    } else if (days <= 2) {
+        paceEl.textContent = 'Exam is almost here. Light review, then rest.';
+    } else if (weeks > 8) {
+        paceEl.textContent = `${weeks} weeks to go. 1–2 hours a day on the textbook, one domain at a time.`;
+    } else if (weeks > 4) {
+        paceEl.textContent = `${weeks} weeks to go. About one domain a week, with its quiz.`;
+    } else if (days > 7) {
+        paceEl.textContent = `${days} days to go. Finish reading, then switch to full practice exams and weak areas.`;
+    } else {
+        paceEl.textContent = `Final week. Practice exams, missed questions, and rest before the exam.`;
     }
 }
 
-function updateScheduleStatus() {
-    const progress = getProgress();
-    const phases = [
-        { id: 'phase1-status', chapters: ['intro', 'domain1'] },
-        { id: 'phase2-status', chapters: ['domain2'] },
-        { id: 'phase3-status', chapters: ['domain3', 'domain4'] },
-        { id: 'phase4-status', chapters: ['domain5', 'domain6'] },
-        { id: 'phase5-status', chapters: ['frameworks'] }
-    ];
+// Relative reading effort per chapter (domains use their exam weight)
+const CHAPTER_EFFORT = { intro: 4, frameworks: 8, domain1: 10, domain2: 17, domain3: 19, domain4: 18, domain5: 19, domain6: 17 };
+const CHAPTER_LONG_NAMES = {
+    intro: 'Introduction',
+    frameworks: 'Key Frameworks Reference',
+    domain1: 'Domain 1: AI Concepts & Fundamentals (10%)',
+    domain2: 'Domain 2: Governance, Ethics, Risk & Compliance (17%)',
+    domain3: 'Domain 3: Data, Privacy & Model Security (19%)',
+    domain4: 'Domain 4: Architecture, Engineering & IAM (18%)',
+    domain5: 'Domain 5: Operations & Incident Response (19%)',
+    domain6: 'Domain 6: Threats, Testing & Lifecycle (17%)'
+};
 
-    phases.forEach(phase => {
-        const el = document.getElementById(phase.id);
-        if (el) {
-            const completed = phase.chapters.filter(c => progress.completedChapters.includes(c)).length;
-            if (completed === phase.chapters.length) {
-                el.textContent = 'Completed';
-                el.classList.add('completed');
-            } else if (completed > 0) {
-                el.textContent = 'In Progress';
-                el.classList.add('in-progress');
-            }
-        }
+// Spread chapters over `days` days starting at `start`, in proportion to effort
+function spreadChapters(chapters, start, days) {
+    const total = chapters.reduce((sum, c) => sum + CHAPTER_EFFORT[c], 0);
+    let before = 0;
+    return chapters.map(c => {
+        const from = Math.floor(before / total * days);
+        before += CHAPTER_EFFORT[c];
+        const to = Math.max(from, Math.ceil(before / total * days) - 1);
+        return { text: CHAPTER_LONG_NAMES[c], when: dateRange(addDays(start, from), addDays(start, to)) };
     });
+}
+
+// Build the phases from the exam date and current progress
+function buildStudyPlan(examDate) {
+    const progress = getProgress();
+    const today = startOfDay(new Date());
+    const examDay = startOfDay(examDate);
+    const days = calendarDaysToExam(examDate);
+    const unread = CHAPTER_ORDER.filter(c => !progress.completedChapters.includes(c));
+    const fullTaken = new Set(progress.examResults.filter(r => r.total === 160).map(r => String(r.examNumber)));
+    const weak = getWeakDomains().slice(0, 2).map(d => CHAPTER_NAMES[d]);
+    const weakText = weak.length
+        ? `Drill your weakest domains: ${weak.join(' and ')} (re-read, then retake the quiz)`
+        : 'Take every domain quiz to find your weak spots, then re-read those chapters';
+    const missed = (progress.wrongAnswers || []).length;
+    const reviewText = missed ? `Work through your ${missed} missed questions in the Review Center` : 'Review flagged and missed questions in the Review Center';
+    const phases = [];
+
+    if (days <= 0) return phases;
+
+    if (days < 7) {
+        // Short runway: compress everything before the final day
+        const lastWork = addDays(examDay, -2);
+        const items = [];
+        if (days >= 2) {
+            const priority = [...unread].sort((a, b) => CHAPTER_EFFORT[b] - CHAPTER_EFFORT[a]).slice(0, Math.max(1, days - 2));
+            priority.forEach(c => items.push({ text: `Read ${CHAPTER_LONG_NAMES[c]}` }));
+            if (!fullTaken.has('1')) items.push({ text: 'Sit Full Practice Exam 1 in one sitting' });
+            items.push({ text: reviewText });
+            phases.push({
+                key: 'sprint', title: 'Final sprint', start: today, end: lastWork, items,
+                done: unread.length === 0 && fullTaken.has('1')
+            });
+        }
+        phases.push({
+            key: 'final', title: 'Rest', start: addDays(examDay, -1), end: addDays(examDay, -1),
+            items: [{ text: 'Light review of your notes only, then rest and sleep well' }], done: false
+        });
+        return phases;
+    }
+
+    const finalStart = addDays(examDay, -2);
+    const practiceDays = Math.min(14, Math.max(3, Math.round(days * 0.3)));
+    const practiceStart = addDays(finalStart, -practiceDays);
+    const readingDays = Math.round((practiceStart - today) / DAY_MS);
+
+    // 1. Reading
+    phases.push({
+        key: 'reading', title: 'Read the textbook', start: today, end: addDays(practiceStart, -1),
+        intro: unread.length ? 'One chapter at a time, with its knowledge checks. Mark each chapter complete when you finish it.' : null,
+        items: unread.length
+            ? spreadChapters(unread, today, readingDays)
+            : [{ text: 'All chapters read. Use these days for domain quizzes and flashcards.' }],
+        done: unread.length === 0
+    });
+
+    // 2. Practice exams & weak areas
+    const exam2Day = new Date(Math.min(addDays(practiceStart, practiceDays - 1), Math.max(addDays(practiceStart, 1), addDays(examDay, -5))));
+    phases.push({
+        key: 'practice', title: 'Practice exams & weak areas', start: practiceStart, end: addDays(finalStart, -1),
+        items: [
+            { text: 'Sit Full Practice Exam 1 (160 questions, 3 hours, one sitting)', when: shortDate(practiceStart), done: fullTaken.has('1') },
+            { text: weakText },
+            { text: 'Sit Full Practice Exam 2 under exam conditions', when: shortDate(exam2Day), done: fullTaken.has('2') },
+            { text: reviewText }
+        ],
+        done: fullTaken.has('1') && fullTaken.has('2')
+    });
+
+    // 3. Final review
+    phases.push({
+        key: 'final', title: 'Final review & rest', start: finalStart, end: addDays(examDay, -1),
+        items: [
+            { text: 'Skim the Key Frameworks Reference and your flagged questions' },
+            { text: 'The day before: no new material. Rest and sleep well' }
+        ],
+        done: false
+    });
+    return phases;
+}
+
+function phaseStatus(phase) {
+    const today = startOfDay(new Date());
+    if (phase.done) return { label: 'Completed', cls: 'completed' };
+    if (today > phase.end) return { label: 'Behind', cls: 'behind' };
+    if (today >= phase.start) return { label: 'Now', cls: 'in-progress' };
+    return { label: 'Upcoming', cls: 'upcoming' };
+}
+
+function renderStudySchedule() {
+    const timeline = document.getElementById('schedule-timeline');
+    const intro = document.getElementById('schedule-intro');
+    if (!timeline) return;
+    const examDate = getExamDate();
+
+    if (!examDate) {
+        if (intro) intro.textContent = 'Your schedule is built from your exam date and updates as you mark chapters complete.';
+        timeline.innerHTML = `<div class="schedule-empty"><p>Set your exam date to see a day-by-day plan.</p><button class="start-exam-btn" onclick="showExamDateModal()">Set exam date</button></div>`;
+        return;
+    }
+    const days = calendarDaysToExam(examDate);
+    if (days <= 0) {
+        if (intro) intro.textContent = days === 0 ? 'Your exam is today. Good luck!' : `Your exam date (${formatExamDate(examDate, false)}) has passed.`;
+        timeline.innerHTML = days === 0 ? '' : `<div class="schedule-empty"><button class="start-exam-btn" onclick="showExamDateModal()">Set a new date</button></div>`;
+        return;
+    }
+
+    if (intro) {
+        intro.innerHTML = `Based on your exam on <strong>${escapeHtml(formatExamDate(examDate, false))}</strong> (${days} day${days === 1 ? '' : 's'} away) and the chapters you've finished. <button class="link-btn" onclick="showExamDateModal()">Change date</button>`;
+    }
+    timeline.innerHTML = buildStudyPlan(examDate).map(phase => {
+        const status = phaseStatus(phase);
+        const items = phase.items.map(item => `
+            <li class="${item.done ? 'done' : ''}">${item.when ? `<span class="schedule-when">${escapeHtml(item.when)}</span>` : ''}${escapeHtml(item.text)}</li>`).join('');
+        return `
+            <div class="timeline-item" data-phase="${phase.key}">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content">
+                    <div class="schedule-dates">${escapeHtml(dateRange(phase.start, phase.end))}</div>
+                    <h4>${escapeHtml(phase.title)}</h4>
+                    ${phase.intro ? `<p class="schedule-phase-intro">${escapeHtml(phase.intro)}</p>` : ''}
+                    <ul>${items}</ul>
+                    <div class="timeline-status ${status.cls}">${status.label}</div>
+                </div>
+            </div>`;
+    }).join('');
 }
 
 function showStudyLogModal() {
@@ -911,6 +1186,8 @@ function saveExamResult(result) {
 function updateDashboard() {
     const progress = getProgress();
     refreshDailyGoals();
+    updateRecommendedPace();
+    renderStudySchedule();
 
     // Textbook progress
     const totalChapters = 8; // intro + 6 domains + frameworks
@@ -1773,7 +2050,6 @@ function removeFlaggedQuestion(index) {
 
 const GOALS_KEY = 'daily-goals-v2';
 const CUSTOM_GOALS_KEY = 'daily-goals-custom';
-const EXAM_DATE = new Date('2027-01-08T00:00:00');
 const CHAPTER_ORDER = ['intro', 'frameworks', 'domain1', 'domain2', 'domain3', 'domain4', 'domain5', 'domain6'];
 const CHAPTER_NAMES = {
     intro: 'Introduction', frameworks: 'Key Frameworks Reference',
@@ -1786,8 +2062,12 @@ function isToday(timestamp) {
     return timestamp && new Date(timestamp).toDateString() === new Date().toDateString();
 }
 
+// Days until the exam, or null when no (future) date is set
 function daysUntilExam() {
-    return Math.ceil((EXAM_DATE - new Date()) / (1000 * 60 * 60 * 24));
+    const examDate = getExamDate();
+    if (!examDate) return null;
+    const days = calendarDaysToExam(examDate);
+    return days < 0 ? null : days;
 }
 
 // Build today's recommended goals from progress
@@ -1797,7 +2077,7 @@ function recommendGoals() {
     const goals = [];
 
     const nextChapter = CHAPTER_ORDER.find(c => !progress.completedChapters.includes(c));
-    if (nextChapter && days > 2) {
+    if (nextChapter && (days === null || days > 2)) {
         goals.push({ id: 'rec-chapter', text: `Read ${CHAPTER_NAMES[nextChapter]} and mark it complete`, auto: { type: 'chapter', chapter: nextChapter } });
     }
 
@@ -1811,9 +2091,9 @@ function recommendGoals() {
     // Full exams: one baseline early, the second in the final stretch
     const taken = new Set(progress.examResults.filter(r => r.total === 160).map(r => String(r.examNumber)));
     const allChaptersRead = !nextChapter;
-    if (!taken.has('1') && (allChaptersRead || days <= 14)) {
+    if (!taken.has('1') && (allChaptersRead || (days !== null && days <= 14))) {
         goals.push({ id: 'rec-exam', text: 'Sit Full Practice Exam 1 (3 hours, one sitting)', auto: { type: 'exam', exam: '1' } });
-    } else if (taken.has('1') && !taken.has('2') && days <= 8) {
+    } else if (taken.has('1') && !taken.has('2') && days !== null && days <= 8) {
         goals.push({ id: 'rec-exam', text: 'Sit Full Practice Exam 2 (3 hours, one sitting)', auto: { type: 'exam', exam: '2' } });
     }
 
@@ -1824,8 +2104,8 @@ function recommendGoals() {
 
     goals.push({ id: 'rec-flashcards', text: 'Review 20 flashcards', auto: null });
 
-    const minutes = days <= 3 ? 45 : days <= 14 ? 90 : 60;
-    goals.push({ id: 'rec-time', text: days <= 3 ? `Light review only: ${minutes} minutes, then rest` : `Study ${minutes} minutes (log it in the Tracker)`, auto: { type: 'minutes', minutes } });
+    const minutes = days === null ? 60 : days <= 3 ? 45 : days <= 14 ? 90 : 60;
+    goals.push({ id: 'rec-time', text: days !== null && days <= 3 ? `Light review only: ${minutes} minutes, then rest` : `Study ${minutes} minutes (log it in the Tracker)`, auto: { type: 'minutes', minutes } });
 
     return goals.map(g => ({ ...g, done: false, source: 'recommended' }));
 }
@@ -1851,6 +2131,19 @@ function loadTodayGoals() {
     ];
     saveTodayGoals(goals);
     return goals;
+}
+
+// The exam date changed: refresh today's recommendations, keeping your own
+// goals, goals you reworded, and anything already ticked off
+function reRecommendTodayGoals() {
+    const current = loadTodayGoals();
+    const kept = new Map(current.filter(g => g.source !== 'recommended' || !g.auto || g.done).map(g => [g.id, g]));
+    const goals = recommendGoals().map(g => {
+        const old = kept.get(g.id);
+        kept.delete(g.id);
+        return old || g;
+    });
+    saveTodayGoals([...goals, ...kept.values()]);
 }
 
 function saveTodayGoals(goals) {
@@ -1926,7 +2219,7 @@ function renderDailyGoals(goals) {
     const fill = document.getElementById('goals-progress-fill');
     const text = document.getElementById('goals-completed');
     if (fill) fill.style.width = (goals.length ? completed / goals.length * 100 : 0) + '%';
-    if (text) text.textContent = `${completed}/${goals.length} goals completed · ${Math.max(0, daysUntilExam())} days to exam`;
+    if (text) text.textContent = `${completed}/${goals.length} goals completed` + (daysUntilExam() === null ? '' : ` · ${daysUntilExam()} days to exam`);
 
     const editBtn = document.getElementById('goals-edit-btn');
     if (editBtn) editBtn.style.display = goalsEditMode ? 'none' : '';
