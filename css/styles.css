@@ -3800,11 +3800,11 @@ body.dark-mode { --highlight: #4A4020; }
 /* ---------- Textbook diagrams ----------
    Panels are drawn 320 units wide so labels stay readable on a phone.
    Dashed red is always an attack, green is always the safe path, and both are named in words. */
-.diagram { margin: 2rem 0; padding: 1.25rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; font-family: var(--font-sans); }
-.dg-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 1.5rem; justify-items: center; }
-.diagram svg { display: block; width: 100%; max-width: 420px; height: auto; }
-.diagram figcaption { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.88rem; line-height: 1.5; color: var(--text-light); }
-.diagram figcaption strong { color: var(--text); }
+.diagram { margin: 2.25rem -36px; padding: 1.5rem 1.25rem 1.25rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; font-family: var(--font-sans); }
+.dg-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 1.75rem 2rem; justify-items: center; }
+.diagram svg { display: block; width: 100%; max-width: 360px; height: auto; }
+.diagram figcaption { margin-top: 1.25rem; padding-top: 0.9rem; border-top: 1px solid var(--border); font-size: 0.88rem; line-height: 1.5; color: var(--text-light); }
+.diagram figcaption strong { display: block; margin-bottom: 0.15rem; font-size: 0.95rem; color: var(--text); }
 .diagram text { font-family: var(--font-sans); font-size: 12px; fill: var(--text); }
 .diagram .dg-h { font-size: 13px; font-weight: 700; }
 .diagram .dg-t { font-size: 13px; font-weight: 600; }
@@ -3818,12 +3818,14 @@ body.dark-mode { --highlight: #4A4020; }
 .dg-threat { fill: var(--danger-tint); stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 5 3; }
 .dg-safe { fill: var(--success-tint); stroke: var(--secondary); stroke-width: 1.5; }
 .dg-zone { fill: none; stroke: var(--rule-strong); stroke-width: 1.2; stroke-dasharray: 2 4; }
-.dg-line { fill: none; stroke: var(--text-light); stroke-width: 1.4; }
+.dg-line { fill: none; stroke: var(--text-light); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .dg-line-threat { fill: none; stroke: var(--danger); stroke-width: 1.6; stroke-dasharray: 5 3; }
 .dg-line-safe { fill: none; stroke: var(--secondary); stroke-width: 1.6; }
 .dg-dot { fill: var(--text); }
 .dg-dot-threat { fill: var(--danger); }
 .dg-dot-safe { fill: var(--secondary); }
 .dg-dot-line { fill: var(--text-light); }
+.dg-dot-hollow { fill: var(--card-bg); stroke: var(--text-light); stroke-width: 1.6; }
+.dg-area { fill: var(--tint); }
 /* On a phone the figure uses the page margins, so labels keep their full size */
-@media (max-width: 768px) { .diagram { margin-left: -42px; margin-right: -42px; padding: 1rem 0.7rem; } }
+@media (max-width: 768px) { .diagram { margin-left: -42px; margin-right: -42px; padding: 1rem 0.7rem; } .dg-panels { gap: 2rem; } }

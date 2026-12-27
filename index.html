@@ -22,9 +22,9 @@
 <body>
     <!-- Arrowheads shared by the textbook diagrams -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-        <marker id="dg-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="dg-dot-line"/></marker>
-        <marker id="dg-arrow-threat" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="dg-dot-threat"/></marker>
-        <marker id="dg-arrow-safe" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="dg-dot-safe"/></marker>
+        <marker id="dg-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8.5" markerHeight="8.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .6 8 4 0 7.4z" class="dg-dot-line"/></marker>
+        <marker id="dg-arrow-threat" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8.5" markerHeight="8.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .6 8 4 0 7.4z" class="dg-dot-threat"/></marker>
+        <marker id="dg-arrow-safe" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8.5" markerHeight="8.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .6 8 4 0 7.4z" class="dg-dot-safe"/></marker>
     </defs></svg>
     <nav class="navbar">
         <div class="nav-brand">AI Security <em>Study Hub</em></div>
@@ -415,10 +415,10 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 304" role="img" aria-label="Before any question: documents are split into chunks, each chunk is turned into an embedding, and the embeddings are stored in a vector database. An attacker can poison the documents at this stage.">
                     <text x="8" y="18" class="dg-h">1. Preparing your content</text>
-                    <path d="M220 78V102" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M220 146V170" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M220 214V238" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M104 56H128" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M220 78V99" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M220 146V167" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M220 214V235" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M104 56H129" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
                     <rect x="8" y="34" width="96" height="44" rx="6" class="dg-threat"/>
                     <text x="56" y="53" class="dg-mid dg-text-threat">Poisoned<tspan x="56" dy="15">document</tspan></text>
                     <rect x="132" y="34" width="176" height="44" rx="6" class="dg-box"/>
@@ -433,10 +433,10 @@
                     </svg>
                     <svg viewBox="0 0 320 304" role="img" aria-label="When a question arrives: the question is embedded, the most similar chunks are retrieved from the vector database after a check of the user's document permissions, the chunks are added to the prompt as context, and the model answers.">
                     <text x="8" y="18" class="dg-h">2. Answering a question</text>
-                    <path d="M220 78V102" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M220 154V178" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M220 230V254" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M104 128H128" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
+                    <path d="M220 78V99" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M220 154V175" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M220 230V251" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M104 128H129" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
                     <rect x="8" y="98" width="96" height="60" rx="6" class="dg-safe"/>
                     <text x="56" y="116" class="dg-mid dg-text-safe">Check the<tspan x="56" dy="15">user's</tspan><tspan x="56" dy="15">permissions</tspan></text>
                     <rect x="132" y="34" width="176" height="44" rx="6" class="dg-box"/>
@@ -451,7 +451,7 @@
                     <text x="220" y="281" class="dg-t dg-mid">Model answers</text>
                     </svg>
                     </div>
-                    <figcaption><strong>RAG in two stages.</strong> The model is never retrained. It reads the chunks it is handed, so a poisoned document or a skipped permission check can reach the answer.</figcaption>
+                    <figcaption><strong>RAG in two stages</strong> The model is never retrained. It reads the chunks it is handed, so a poisoned document or a skipped permission check can reach the answer.</figcaption>
                     </figure>
 
     <h3>Fine-tuning techniques</h3>
@@ -473,36 +473,39 @@
     <p>Vector databases store embeddings and run approximate nearest-neighbor search. Secure them like any data store: authentication, encryption, tenant or namespace separation, and, critically, <strong>permission-aware retrieval</strong> (filter by the caller's access rights before results reach the model). OWASP lists Vector and Embedding Weaknesses as LLM09:2026.</p>
                     <figure class="diagram">
                     <div class="dg-panels">
-                    <svg viewBox="0 0 320 244" role="img" aria-label="A map of embeddings where each dot is one chunk. Chunks about cooking sit together, chunks about music sit together and chunks about travel sit together. A question about travel is embedded and lands among the travel chunks. The three chunks closest to it are the most similar and are retrieved.">
+                    <svg viewBox="0 0 320 250" role="img" aria-label="A map of embeddings where each dot is one chunk. Chunks about cooking sit together, chunks about music sit together and chunks about travel sit together. A question about travel is embedded and lands among the travel chunks. The three chunks closest to it are the most similar and are retrieved.">
                     <text x="8" y="18" class="dg-h">Each dot is a chunk's embedding</text>
-                    <path d="M108 170H202" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <ellipse cx="59" cy="80" rx="44" ry="26" class="dg-area"/>
+                    <ellipse cx="257" cy="80" rx="44" ry="26" class="dg-area"/>
+                    <ellipse cx="232" cy="170" rx="62" ry="40" class="dg-area"/>
+                    <path d="M98 170H203" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <circle cx="214" cy="170" r="32" class="dg-zone"/>
-                    <text x="60" y="42" class="dg-s dg-mid">Cooking chunks</text>
-                    <circle cx="40" cy="60" r="5" class="dg-dot-line"/>
-                    <circle cx="64" cy="56" r="5" class="dg-dot-line"/>
-                    <circle cx="52" cy="78" r="5" class="dg-dot-line"/>
-                    <circle cx="78" cy="74" r="5" class="dg-dot-line"/>
-                    <text x="258" y="42" class="dg-s dg-mid">Music chunks</text>
-                    <circle cx="238" cy="58" r="5" class="dg-dot-line"/>
-                    <circle cx="262" cy="62" r="5" class="dg-dot-line"/>
-                    <circle cx="250" cy="82" r="5" class="dg-dot-line"/>
-                    <circle cx="276" cy="78" r="5" class="dg-dot-line"/>
-                    <text x="232" y="128" class="dg-s dg-mid">Travel chunks</text>
-                    <circle cx="198" cy="153" r="5" class="dg-dot-line"/>
-                    <circle cx="234" cy="162" r="5" class="dg-dot-line"/>
-                    <circle cx="216" cy="192" r="5" class="dg-dot-line"/>
+                    <text x="59" y="47" class="dg-s dg-mid">Cooking chunks</text>
+                    <circle cx="40" cy="73" r="5" class="dg-dot-line"/>
+                    <circle cx="64" cy="69" r="5" class="dg-dot-line"/>
+                    <circle cx="52" cy="91" r="5" class="dg-dot-line"/>
+                    <circle cx="78" cy="87" r="5" class="dg-dot-line"/>
+                    <text x="257" y="47" class="dg-s dg-mid">Music chunks</text>
+                    <circle cx="238" cy="68" r="5" class="dg-dot-line"/>
+                    <circle cx="262" cy="72" r="5" class="dg-dot-line"/>
+                    <circle cx="250" cy="92" r="5" class="dg-dot-line"/>
+                    <circle cx="276" cy="88" r="5" class="dg-dot-line"/>
+                    <text x="232" y="124" class="dg-s dg-mid">Travel chunks</text>
+                    <circle cx="198" cy="153" r="5" class="dg-dot"/>
+                    <circle cx="234" cy="162" r="5" class="dg-dot"/>
+                    <circle cx="216" cy="192" r="5" class="dg-dot"/>
                     <circle cx="260" cy="148" r="5" class="dg-dot-line"/>
                     <circle cx="264" cy="188" r="5" class="dg-dot-line"/>
                     <path d="M214 162l8 8-8 8-8-8z" class="dg-dot"/>
-                    <rect x="8" y="148" width="100" height="44" rx="6" class="dg-key"/>
-                    <text x="58" y="167" class="dg-t dg-mid">Question</text>
-                    <text x="58" y="182" class="dg-s dg-mid">about travel</text>
-                    <text x="144" y="162" class="dg-s dg-mid">embedded</text>
-                    <text x="214" y="220" class="dg-t dg-mid">Most similar chunks</text>
-                    <text x="214" y="236" class="dg-s dg-mid">are retrieved</text>
+                    <rect x="8" y="148" width="90" height="44" rx="6" class="dg-key"/>
+                    <text x="53" y="167" class="dg-t dg-mid">Question</text>
+                    <text x="53" y="182" class="dg-s dg-mid">about travel</text>
+                    <text x="134" y="162" class="dg-s dg-mid">embedded</text>
+                    <text x="232" y="228" class="dg-t dg-mid">Most similar chunks</text>
+                    <text x="232" y="244" class="dg-s dg-mid">are retrieved</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Embeddings as a map.</strong> Chunks with similar meanings sit close together. A question is embedded the same way, so it lands near the chunks that match it, and the most similar ones are retrieved.</figcaption>
+                    <figcaption><strong>Embeddings as a map</strong> Chunks with similar meanings sit close together. A question is embedded the same way, so it lands near the chunks that match it, and the most similar ones are retrieved.</figcaption>
                     </figure>
     <div class="tip-box"><strong>Exam tip:</strong> "RAG chatbot reveals HR documents to a regular employee" is an access-control failure in retrieval. Enforce document-level permissions at retrieval time. A better system prompt is not the fix.</div>
     <div class="knowledge-check" data-id="kc-d1-2"></div>
@@ -549,13 +552,13 @@
                     <circle cx="124" cy="78" r="8" class="dg-dot"/>
                     <circle cx="152" cy="78" r="8" class="dg-dot"/>
                     <circle cx="180" cy="78" r="8" class="dg-dot"/>
-                    <circle cx="230" cy="78" r="8" class="dg-dot-line"/>
+                    <circle cx="230" cy="78" r="8" class="dg-dot-hollow"/>
                     <circle cx="124" cy="126" r="8" class="dg-dot"/>
                     <circle cx="152" cy="126" r="8" class="dg-dot"/>
                     <circle cx="180" cy="126" r="8" class="dg-dot"/>
-                    <circle cx="230" cy="126" r="8" class="dg-dot-line"/>
-                    <circle cx="258" cy="126" r="8" class="dg-dot-line"/>
-                    <circle cx="286" cy="126" r="8" class="dg-dot-line"/>
+                    <circle cx="230" cy="126" r="8" class="dg-dot-hollow"/>
+                    <circle cx="258" cy="126" r="8" class="dg-dot-hollow"/>
+                    <circle cx="286" cy="126" r="8" class="dg-dot-hollow"/>
                     <text x="8" y="170" class="dg-t">Precision: 3 of 4</text>
                     <text x="8" y="186" class="dg-s">1 false positive</text>
                     </svg>
@@ -569,18 +572,18 @@
                     <circle cx="124" cy="78" r="8" class="dg-dot"/>
                     <circle cx="152" cy="78" r="8" class="dg-dot"/>
                     <circle cx="180" cy="78" r="8" class="dg-dot"/>
-                    <circle cx="230" cy="78" r="8" class="dg-dot-line"/>
+                    <circle cx="230" cy="78" r="8" class="dg-dot-hollow"/>
                     <circle cx="124" cy="126" r="8" class="dg-dot"/>
                     <circle cx="152" cy="126" r="8" class="dg-dot"/>
                     <circle cx="180" cy="126" r="8" class="dg-dot"/>
-                    <circle cx="230" cy="126" r="8" class="dg-dot-line"/>
-                    <circle cx="258" cy="126" r="8" class="dg-dot-line"/>
-                    <circle cx="286" cy="126" r="8" class="dg-dot-line"/>
+                    <circle cx="230" cy="126" r="8" class="dg-dot-hollow"/>
+                    <circle cx="258" cy="126" r="8" class="dg-dot-hollow"/>
+                    <circle cx="286" cy="126" r="8" class="dg-dot-hollow"/>
                     <text x="8" y="170" class="dg-t">Recall: 3 of 6</text>
                     <text x="8" y="186" class="dg-s">3 misses</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Precision and recall.</strong> Precision compares the caught positives with everything flagged, so false positives lower it. Recall compares them with every real positive, so misses lower it.</figcaption>
+                    <figcaption><strong>Precision and recall</strong> Precision compares the caught positives with everything flagged, so false positives lower it. Recall compares them with every real positive, so misses lower it.</figcaption>
                     </figure>
     <p>Public <strong>benchmarks</strong> can be contaminated (test items leaked into training) and rarely reflect your use case or adversaries, so pair them with task-specific evaluations and red-team results. <strong>Overfitting</strong> (high training score, poor generalization) also raises privacy risk, because memorized records are easier to extract.</p>
 
@@ -906,27 +909,27 @@
                     <text x="160" y="33" class="dg-s dg-mid">PaaS</text>
                     <text x="262" y="18" class="dg-t dg-mid">Self-hosted</text>
                     <text x="262" y="33" class="dg-s dg-mid">IaaS</text>
-                    <path d="M7 136H109V180H211V224H313V306H7Z" class="dg-box"/>
-                    <path d="M7 44H313V224H211V180H109V136H7Z" class="dg-key"/>
-                    <line x1="109" y1="44" x2="109" y2="136" class="dg-zone"/>
-                    <line x1="211" y1="44" x2="211" y2="180" class="dg-zone"/>
-                    <line x1="109" y1="180" x2="109" y2="306" class="dg-zone"/>
-                    <line x1="211" y1="224" x2="211" y2="306" class="dg-zone"/>
-                    <text x="58" y="62" class="dg-t dg-mid">Customer</text>
-                    <text x="58" y="79" class="dg-mid">Usage policy<tspan x="58" dy="15">Identity, access</tspan><tspan x="58" dy="15">Data put in</tspan><tspan x="58" dy="15">Use of outputs</tspan></text>
-                    <text x="58" y="154" class="dg-t dg-mid">Provider</text>
-                    <text x="58" y="171" class="dg-mid">Platform safety<tspan x="58" dy="15">filters</tspan><tspan x="58" dy="15">Model</tspan><tspan x="58" dy="15">Infrastructure</tspan></text>
-                    <text x="160" y="62" class="dg-t dg-mid">Customer</text>
-                    <text x="160" y="79" class="dg-mid">Application<tspan x="160" dy="15">design</tspan><tspan x="160" dy="15">Prompt and</tspan><tspan x="160" dy="15">plugin security</tspan><tspan x="160" dy="15">Grounding data</tspan><tspan x="160" dy="15">Output handling</tspan></text>
-                    <text x="160" y="198" class="dg-t dg-mid">Provider</text>
-                    <text x="160" y="215" class="dg-mid">Base model<tspan x="160" dy="15">safety</tspan><tspan x="160" dy="15">Model hosting</tspan></text>
-                    <text x="262" y="62" class="dg-t dg-mid">Customer</text>
-                    <text x="262" y="79" class="dg-mid">Nearly<tspan x="262" dy="15">everything,</tspan><tspan x="262" dy="15">including</tspan><tspan x="262" dy="15">model choice,</tspan><tspan x="262" dy="15">hardening and</tspan><tspan x="262" dy="15">monitoring</tspan></text>
-                    <text x="262" y="242" class="dg-t dg-mid">Provider</text>
-                    <text x="262" y="259" class="dg-mid">Physical and<tspan x="262" dy="15">hypervisor</tspan><tspan x="262" dy="15">layers</tspan></text>
+                    <path d="M7 152H109V192H211V226H313V306H7Z" class="dg-box"/>
+                    <path d="M7 44H313V226H211V192H109V152H7Z" class="dg-key"/>
+                    <line x1="109" y1="44" x2="109" y2="152" class="dg-zone"/>
+                    <line x1="211" y1="44" x2="211" y2="192" class="dg-zone"/>
+                    <line x1="109" y1="192" x2="109" y2="306" class="dg-zone"/>
+                    <line x1="211" y1="226" x2="211" y2="306" class="dg-zone"/>
+                    <text x="58" y="63" class="dg-t dg-mid">Customer</text>
+                    <text x="58" y="82" class="dg-mid">Usage policy<tspan x="58" dy="20">Identity, access</tspan><tspan x="58" dy="20">Data put in</tspan><tspan x="58" dy="20">Use of outputs</tspan></text>
+                    <text x="58" y="171" class="dg-t dg-mid">Provider</text>
+                    <text x="58" y="190" class="dg-mid">Platform safety<tspan x="58" dy="14">filters</tspan><tspan x="58" dy="20">Model</tspan><tspan x="58" dy="20">Infrastructure</tspan></text>
+                    <text x="160" y="63" class="dg-t dg-mid">Customer</text>
+                    <text x="160" y="82" class="dg-mid">Application<tspan x="160" dy="14">design</tspan><tspan x="160" dy="20">Prompt and</tspan><tspan x="160" dy="14">plugin security</tspan><tspan x="160" dy="20">Grounding data</tspan><tspan x="160" dy="20">Output handling</tspan></text>
+                    <text x="160" y="211" class="dg-t dg-mid">Provider</text>
+                    <text x="160" y="230" class="dg-mid">Base model<tspan x="160" dy="14">safety</tspan><tspan x="160" dy="20">Model hosting</tspan></text>
+                    <text x="262" y="63" class="dg-t dg-mid">Customer</text>
+                    <text x="262" y="82" class="dg-mid">Nearly<tspan x="262" dy="14">everything:</tspan><tspan x="262" dy="20">Model choice</tspan><tspan x="262" dy="20">Hardening</tspan><tspan x="262" dy="20">Monitoring</tspan></text>
+                    <text x="262" y="245" class="dg-t dg-mid">Provider</text>
+                    <text x="262" y="264" class="dg-mid">Physical and<tspan x="262" dy="14">hypervisor</tspan><tspan x="262" dy="14">layers</tspan></text>
                     </svg>
                     </div>
-                    <figcaption><strong>The line moves, the customer never leaves.</strong> Moving from AI SaaS to self-hosted, more of the stack becomes the customer's job. Some of it is always yours, even with a hosted assistant.</figcaption>
+                    <figcaption><strong>The line moves, the customer never leaves</strong> Moving from AI SaaS to self-hosted, more of the stack becomes the customer's job. Some of it is always yours, even with a hosted assistant.</figcaption>
                     </figure>
     <h3>Data center security: TEEs and confidential computing</h3>
     <p>A Trusted Execution Environment (TEE) protects <strong>data in use</strong> by running code in hardware-isolated, encrypted memory (for example confidential VMs or confidential GPU modes). <strong>Remote attestation</strong> proves which code is running before keys or data are released. This helps when you process sensitive prompts or protect model weights on infrastructure you don't control. It does not fix flaws in the application or in the model's behaviour.</p>
@@ -940,8 +943,8 @@
                     <svg viewBox="0 0 320 120" role="img" aria-label="Human-in-the-loop, used for high-impact, irreversible actions. The system decides, then a human approves, and only then does the decision take effect. The human sits inside the path, so the decision waits for approval.">
                     <text x="8" y="18" class="dg-h">Human-in-the-loop (HITL)</text>
                     <text x="8" y="35" class="dg-s">Use for high-impact, irreversible actions</text>
-                    <path d="M92 70H114" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M202 70H224" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M92 70H115" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M202 70H225" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <rect x="8" y="48" width="84" height="44" rx="6" class="dg-box"/>
                     <text x="50" y="67" class="dg-t dg-mid">System<tspan x="50" dy="15">decides</tspan></text>
                     <rect x="118" y="48" width="84" height="44" rx="6" class="dg-key"/>
@@ -953,8 +956,8 @@
                     <svg viewBox="0 0 320 166" role="img" aria-label="Human-on-the-loop, used for high-volume, reversible actions. The system decides and the decision takes effect straight away, with no approval step. The human sits beside the path, monitors, and can step in on the decision.">
                     <text x="8" y="18" class="dg-h">Human-on-the-loop (HOTL)</text>
                     <text x="8" y="35" class="dg-s">Use for high-volume, reversible actions</text>
-                    <path d="M92 70H224" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M202 134H270V96" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M92 70H225" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M202 134H262Q270 134 270 126V95" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <rect x="8" y="48" width="84" height="44" rx="6" class="dg-box"/>
                     <text x="50" y="67" class="dg-t dg-mid">System<tspan x="50" dy="15">decides</tspan></text>
                     <text x="160" y="61" class="dg-s dg-mid">acts on its own</text>
@@ -965,7 +968,7 @@
                     <text x="210" y="153" class="dg-s">can step in</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Where the human sits.</strong> In HITL a human approves each decision before it takes effect. In HOTL the system acts on its own while a human monitors and can step in.</figcaption>
+                    <figcaption><strong>Where the human sits</strong> In HITL a human approves each decision before it takes effect. In HOTL the system acts on its own while a human monitors and can step in.</figcaption>
                     </figure>
     <h3>Intervention, override and sign-off authorities</h3>
     <p>Write down who can pause or roll back a model (often on-call operations, without waiting for committee approval), who can override an individual decision, and who signs off on deployment and on accepting residual risk. A stop mechanism that nobody is authorized to use is useless.</p>
@@ -1145,12 +1148,12 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 336" role="img" aria-label="The training loop. Training data trains a model, the model generates output, and that output goes back into the training data, so the loop repeats. A control sits outside the loop: a protected anchor set of verified human data that is kept in the training data.">
                     <text x="8" y="18" class="dg-h">1. The training loop</text>
-                    <path d="M96 86V118" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
-                    <path d="M96 162V202" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M96 246V286" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M184 308H216V140H188" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M96 86V115" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
+                    <path d="M96 162V199" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M96 246V283" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M184 308H208Q216 308 216 300V148Q216 140 208 140H187" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
                     <rect x="8" y="34" width="176" height="52" rx="6" class="dg-safe"/>
-                    <text x="96" y="56" class="dg-mid dg-text-safe">Anchor set</text>
+                    <text x="96" y="56" class="dg-t dg-mid dg-text-safe">Anchor set</text>
                     <text x="96" y="74" class="dg-s dg-mid">verified human data</text>
                     <text x="104" y="106" class="dg-s">kept in</text>
                     <rect x="8" y="118" width="176" height="44" rx="6" class="dg-box"/>
@@ -1166,21 +1169,26 @@
                     <svg viewBox="0 0 320 336" role="img" aria-label="What the loop does to the data. Real data has a wide distribution with a tail on each side. After one loop the distribution is narrower. After many loops only a narrow peak is left and both tails are gone.">
                     <text x="8" y="18" class="dg-h">2. The tails disappear</text>
                     <text x="8" y="48" class="dg-t">Real data</text>
+                    <path d="M30 104C95 104 115 68 160 68C205 68 225 104 290 104Z" class="dg-area"/>
                     <path d="M30 104C95 104 115 68 160 68C205 68 225 104 290 104" class="dg-line"/>
                     <path d="M20 104H300" class="dg-line"/>
                     <text x="52" y="120" class="dg-s dg-mid">tail</text>
                     <text x="268" y="120" class="dg-s dg-mid">tail</text>
                     <text x="8" y="150" class="dg-t">After one loop</text>
+                    <path d="M75 212C118 212 130 162 160 162C190 162 202 212 245 212Z" class="dg-area"/>
+                    <path d="M30 212C95 212 115 176 160 176C205 176 225 212 290 212" class="dg-zone"/>
                     <path d="M75 212C118 212 130 162 160 162C190 162 202 212 245 212" class="dg-line"/>
                     <path d="M20 212H300" class="dg-line"/>
                     <text x="8" y="250" class="dg-t">After many loops</text>
+                    <path d="M122 312C142 312 148 254 160 254C172 254 178 312 198 312Z" class="dg-area"/>
+                    <path d="M30 312C95 312 115 276 160 276C205 276 225 312 290 312" class="dg-zone"/>
                     <path d="M122 312C142 312 148 254 160 254C172 254 178 312 198 312" class="dg-line"/>
                     <path d="M20 312H300" class="dg-line"/>
                     <text x="52" y="328" class="dg-mid dg-text-threat">tail gone</text>
                     <text x="268" y="328" class="dg-mid dg-text-threat">tail gone</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Model collapse.</strong> When models are trained repeatedly on model-generated output, the tails of the distribution disappear and errors compound. A protected anchor set of verified human data is one of the controls.</figcaption>
+                    <figcaption><strong>Model collapse</strong> When models are trained repeatedly on model-generated output, the tails of the distribution disappear and errors compound. The dotted outline is the real data. A protected anchor set of verified human data is one of the controls.</figcaption>
                     </figure>
     <div class="tip-box"><strong>Exam tip:</strong> A backdoor shows normal accuracy on standard test sets, so "accuracy looks fine" never rules out poisoning. When poisoning is suspected, the BEST first step is usually to preserve evidence and identify the affected dataset version via lineage, not to retrain immediately on the same pipeline.</div>
 
@@ -1206,15 +1214,15 @@
                     <figure class="diagram">
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 250" role="img" aria-label="Envelope encryption has two layers of keys. One key-encryption key sits inside the KMS and wraps several data keys. Each data key sits outside the KMS and encrypts data.">
-                    <path d="M160 86V136" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M160 86V114H54V136" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M160 86V114H266V136" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M54 184V208" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M160 184V208" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M266 184V208" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <rect x="62" y="6" width="196" height="90" rx="8" class="dg-zone"/>
-                    <text x="72" y="24" class="dg-h">KMS</text>
-                    <rect x="76" y="34" width="168" height="52" rx="6" class="dg-key"/>
+                    <path d="M160 86V133" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 86V106Q160 114 152 114H62Q54 114 54 122V133" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 86V106Q160 114 168 114H258Q266 114 266 122V133" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M54 184V205" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 184V205" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M266 184V205" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <rect x="8" y="6" width="304" height="90" rx="8" class="dg-zone"/>
+                    <text x="20" y="24" class="dg-h">KMS</text>
+                    <rect x="20" y="34" width="280" height="52" rx="6" class="dg-key"/>
                     <text x="160" y="56" class="dg-t dg-mid">Key-encryption key</text>
                     <text x="160" y="74" class="dg-s dg-mid">wraps the data keys</text>
                     <rect x="8" y="136" width="92" height="48" rx="6" class="dg-box"/>
@@ -1234,7 +1242,7 @@
                     <text x="266" y="231" class="dg-t dg-mid">Data</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Envelope encryption.</strong> There are two layers of keys. Data keys encrypt the data, and a key-encryption key in the KMS wraps the data keys.</figcaption>
+                    <figcaption><strong>Envelope encryption</strong> There are two layers of keys. Data keys encrypt the data, and a key-encryption key in the KMS wraps the data keys.</figcaption>
                     </figure>
 
     <h3>Purpose-based and restricted data access (agentic AI data catalogs)</h3>
@@ -1292,34 +1300,34 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 246" role="img" aria-label="Watermarking is active. First the owner deliberately embeds a secret signal in the model or its outputs. The model can still be stolen, because the watermark does not prevent theft. Later the owner detects the signal to prove ownership.">
                     <text x="8" y="18" class="dg-h">Watermarking: active</text>
-                    <path d="M160 86V110" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M160 162V186" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <rect x="48" y="34" width="224" height="52" rx="6" class="dg-key"/>
+                    <path d="M160 86V107" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 162V183" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <rect x="8" y="34" width="304" height="52" rx="6" class="dg-key"/>
                     <text x="160" y="56" class="dg-t dg-mid">Embed a secret signal</text>
                     <text x="160" y="74" class="dg-s dg-mid">in the model or its outputs</text>
-                    <rect x="48" y="110" width="224" height="52" rx="6" class="dg-threat"/>
-                    <text x="160" y="132" class="dg-mid dg-text-threat">Model is stolen</text>
+                    <rect x="8" y="110" width="304" height="52" rx="6" class="dg-threat"/>
+                    <text x="160" y="132" class="dg-t dg-mid dg-text-threat">Model is stolen</text>
                     <text x="160" y="150" class="dg-s dg-mid">theft is not prevented</text>
-                    <rect x="48" y="186" width="224" height="52" rx="6" class="dg-safe"/>
-                    <text x="160" y="208" class="dg-mid dg-text-safe">Detect the signal later</text>
+                    <rect x="8" y="186" width="304" height="52" rx="6" class="dg-safe"/>
+                    <text x="160" y="208" class="dg-t dg-mid dg-text-safe">Detect the signal later</text>
                     <text x="160" y="226" class="dg-s dg-mid">to prove ownership</text>
                     </svg>
                     <svg viewBox="0 0 320 246" role="img" aria-label="Fingerprinting is passive. The model is not modified. The model can still be stolen, because fingerprinting does not prevent theft. Later the owner sends crafted probe inputs, and the responses identify a stolen or derived copy.">
                     <text x="8" y="18" class="dg-h">Fingerprinting: passive</text>
-                    <path d="M160 86V110" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M160 162V186" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <rect x="48" y="34" width="224" height="52" rx="6" class="dg-key"/>
+                    <path d="M160 86V107" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 162V183" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <rect x="8" y="34" width="304" height="52" rx="6" class="dg-key"/>
                     <text x="160" y="56" class="dg-t dg-mid">Embed nothing</text>
                     <text x="160" y="74" class="dg-s dg-mid">the model is not modified</text>
-                    <rect x="48" y="110" width="224" height="52" rx="6" class="dg-threat"/>
-                    <text x="160" y="132" class="dg-mid dg-text-threat">Model is stolen</text>
+                    <rect x="8" y="110" width="304" height="52" rx="6" class="dg-threat"/>
+                    <text x="160" y="132" class="dg-t dg-mid dg-text-threat">Model is stolen</text>
                     <text x="160" y="150" class="dg-s dg-mid">theft is not prevented</text>
-                    <rect x="48" y="186" width="224" height="52" rx="6" class="dg-safe"/>
-                    <text x="160" y="208" class="dg-mid dg-text-safe">Send crafted probe inputs</text>
+                    <rect x="8" y="186" width="304" height="52" rx="6" class="dg-safe"/>
+                    <text x="160" y="208" class="dg-t dg-mid dg-text-safe">Send crafted probe inputs</text>
                     <text x="160" y="226" class="dg-s dg-mid">the responses identify the copy</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Watermarking and fingerprinting.</strong> Watermarking adds a signal on purpose, and fingerprinting identifies an unmodified model from its own responses. Both help prove theft after the fact, and neither prevents it.</figcaption>
+                    <figcaption><strong>Watermarking and fingerprinting</strong> Watermarking adds a signal on purpose, and fingerprinting identifies an unmodified model from its own responses. Both help prove theft after the fact, and neither prevents it.</figcaption>
                     </figure>
 
     <h3>Model integrity</h3>
@@ -1500,8 +1508,8 @@
                     <svg viewBox="0 0 320 206" role="img" aria-label="Full retraining. The training data is one block. To remove some data, the whole model is retrained on everything that is left. This is the most reliable option and the most expensive.">
                     <text x="8" y="18" class="dg-h">Full retraining</text>
                     <text x="199" y="42" class="dg-s dg-mid">Remove data here</text>
-                    <path d="M199 48V70" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M160 122V146" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M199 48V67" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 122V143" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <rect x="8" y="70" width="304" height="52" rx="6" class="dg-key"/>
                     <text x="160" y="92" class="dg-t dg-mid">All training data</text>
                     <text x="160" y="110" class="dg-s dg-mid">retrain on all that is left</text>
@@ -1512,11 +1520,11 @@
                     <svg viewBox="0 0 320 206" role="img" aria-label="Sharded training such as SISA. The training data is split into four shards. The data to remove sits in shard 3, so only shard 3 is retrained. Shards 1, 2 and 4 are kept, and the outputs of the four shard models are combined.">
                     <text x="8" y="18" class="dg-h">Sharded training (SISA)</text>
                     <text x="199" y="42" class="dg-s dg-mid">Remove data here</text>
-                    <path d="M199 48V70" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M43 122V146" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M121 122V146" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M199 122V146" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M277 122V146" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M199 48V67" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M43 122V143" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M121 122V143" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M199 122V143" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M277 122V143" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <rect x="8" y="70" width="70" height="52" rx="6" class="dg-box"/>
                     <text x="43" y="92" class="dg-t dg-mid">Shard 1</text>
                     <text x="43" y="110" class="dg-s dg-mid">kept</text>
@@ -1534,7 +1542,7 @@
                     <text x="160" y="186" class="dg-s dg-mid">from one model per shard</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Full retraining or one shard.</strong> The bold outline marks what is retrained. Full retraining is the most reliable option and the most expensive, while a sharded design trains one model per shard and retrains only the affected one.</figcaption>
+                    <figcaption><strong>Full retraining or one shard</strong> The bold outline marks what is retrained. Full retraining is the most reliable option and the most expensive, while a sharded design trains one model per shard and retrains only the affected one.</figcaption>
                     </figure>
 
     <div class="tip-box"><strong>Exam tip:</strong> Unlearning is only possible if lineage exists. If a question asks what must be in place FIRST to honor deletion from trained models, the answer is lineage or data tracking, not the unlearning algorithm.</div>
@@ -1555,22 +1563,22 @@
                     <figure class="diagram">
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 456" role="img" aria-label="An injected prompt meets the controls around the model. Input screening cannot reliably stop injection, so the model is fooled and its output is untrusted. Controls outside the model still check everything that leaves it. An answer must pass output validation before it is used. A tool call must pass the harness checks on schemas and budgets, then human approval if the action is irreversible. Only checked answers and permitted tool calls get through. These checks sit outside the model, so they still work.">
-                    <path d="M160 40V104" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
-                    <path d="M160 156V180" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
-                    <path d="M85 232V260" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
-                    <path d="M235 232V260" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
-                    <path d="M235 312V336" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M85 312V420" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
-                    <path d="M235 388V420" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
+                    <path d="M160 40V101" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M160 156V177" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M85 232V257" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M235 232V257" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M235 312V333" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M85 312V417" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
+                    <path d="M235 388V417" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
                     <rect x="6" y="56" width="308" height="344" rx="10" class="dg-zone"/>
                     <text x="16" y="76" class="dg-t">Controls</text>
                     <text x="16" y="92" class="dg-s">around the model</text>
                     <rect x="92" y="8" width="136" height="32" rx="6" class="dg-threat"/>
-                    <text x="160" y="28" class="dg-mid dg-text-threat">Injected prompt</text>
-                    <rect x="40" y="104" width="240" height="52" rx="6" class="dg-safe"/>
+                    <text x="160" y="28" class="dg-t dg-mid dg-text-threat">Injected prompt</text>
+                    <rect x="14" y="104" width="292" height="52" rx="6" class="dg-safe"/>
                     <text x="160" y="126" class="dg-t dg-mid dg-text-safe">Input screening</text>
                     <text x="160" y="144" class="dg-s dg-mid">cannot reliably stop injection</text>
-                    <rect x="40" y="180" width="240" height="52" rx="6" class="dg-key"/>
+                    <rect x="14" y="180" width="292" height="52" rx="6" class="dg-key"/>
                     <text x="160" y="202" class="dg-t dg-mid">Model</text>
                     <text x="160" y="220" class="dg-mid dg-text-threat">fooled, so output is untrusted</text>
                     <rect x="14" y="260" width="142" height="52" rx="6" class="dg-safe"/>
@@ -1586,7 +1594,7 @@
                     <text x="235" y="436" class="dg-mid dg-text-safe">only permitted<tspan x="235" dy="15">tool calls leave</tspan></text>
                     </svg>
                     </div>
-                    <figcaption><strong>Guardrails outside the model.</strong> Screening can miss an injected prompt. The later checks still work when the model is fooled, because they sit outside the model.</figcaption>
+                    <figcaption><strong>Guardrails outside the model</strong> Screening can miss an injected prompt. The later checks still work when the model is fooled, because they sit outside the model.</figcaption>
                     </figure>
 
     <h3>Functional, performance and load testing</h3>
@@ -1668,22 +1676,22 @@
                     </svg>
                     <svg viewBox="0 0 320 270" role="img" aria-label="Who decides the scope. The agent, acting for a user, goes to the authorization server for a token exchange under RFC 8693. The authorization server's policy decides the scope. The result is a delegated token that carries read:docs only.">
                     <text x="8" y="18" class="dg-h">2. Who decides the scope</text>
-                    <path d="M160 86V126" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M160 178V210" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 86V123" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 178V207" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <text x="172" y="101" class="dg-s">token exchange</text>
                     <text x="172" y="116" class="dg-s">(RFC 8693)</text>
-                    <rect x="40" y="34" width="240" height="52" rx="6" class="dg-box"/>
+                    <rect x="8" y="34" width="304" height="52" rx="6" class="dg-box"/>
                     <text x="160" y="56" class="dg-t dg-mid">Agent</text>
                     <text x="160" y="74" class="dg-s dg-mid">acting for a user</text>
-                    <rect x="40" y="126" width="240" height="52" rx="6" class="dg-key"/>
+                    <rect x="8" y="126" width="304" height="52" rx="6" class="dg-key"/>
                     <text x="160" y="148" class="dg-t dg-mid">Authorization server</text>
                     <text x="160" y="166" class="dg-s dg-mid">its policy decides the scope</text>
-                    <rect x="40" y="210" width="240" height="52" rx="6" class="dg-safe"/>
+                    <rect x="8" y="210" width="304" height="52" rx="6" class="dg-safe"/>
                     <text x="160" y="232" class="dg-t dg-mid dg-text-safe">Delegated token</text>
                     <text x="160" y="250" class="dg-s dg-mid">read:docs only</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Delegated token.</strong> When an agent acts for a user, the token should carry no more than what both the user and the agent are allowed. RFC 8693 supplies the exchange mechanism, and the authorization server's policy decides the scope.</figcaption>
+                    <figcaption><strong>Delegated token</strong> When an agent acts for a user, the token should carry no more than what both the user and the agent are allowed. RFC 8693 supplies the exchange mechanism, and the authorization server's policy decides the scope.</figcaption>
                     </figure>
 
     <h3>Excessive agency, over-delegation and lateral movement</h3>
@@ -1946,9 +1954,9 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 220" role="img" aria-label="Five model checkpoints on a timeline. The two newest checkpoints were made inside the compromise window, so they are not safe. The checkpoint to restore is the last one made before the compromise window. The vector store is restored separately from a verified snapshot.">
                     <text x="8" y="18" class="dg-h">Model checkpoints over time</text>
-                    <rect x="170" y="32" width="130" height="108" rx="6" class="dg-threat"/>
-                    <path d="M8 92H316" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <text x="235" y="52" class="dg-mid dg-text-threat">Compromise window</text>
+                    <rect x="169" y="32" width="138" height="108" rx="6" class="dg-threat"/>
+                    <path d="M8 92H317" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <text x="238" y="52" class="dg-mid dg-text-threat">Compromise window</text>
                     <circle cx="134" cy="92" r="10" class="dg-safe"/>
                     <circle cx="30" cy="92" r="5" class="dg-dot"/>
                     <circle cx="82" cy="92" r="5" class="dg-dot"/>
@@ -1962,7 +1970,7 @@
                     <text x="160" y="200" class="dg-s dg-mid">from a verified snapshot</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Restore from before the compromise window.</strong> The newest checkpoint is not the safe one if it was made inside the window. A model rollback alone does not remove poisoned retrieval content, so the vector store is restored separately.</figcaption>
+                    <figcaption><strong>Restore from before the compromise window</strong> The newest checkpoint is not the safe one if it was made inside the window. A model rollback alone does not remove poisoned retrieval content, so the vector store is restored separately.</figcaption>
                     </figure>
 
                     <h3>AI circuit breakers and kill switches</h3>
@@ -1971,60 +1979,62 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 246" role="img" aria-label="Circuit breaker: when a threshold such as error rate, cost or number of actions is exceeded, the circuit breaker trips automatically and routes to a safe fallback, such as a rules engine or a human team.">
                     <text x="8" y="18" class="dg-h">Circuit breaker: automatic</text>
-                    <path d="M160 86V110" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M160 162V186" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
-                    <rect x="72" y="34" width="176" height="52" rx="6" class="dg-box"/>
+                    <path d="M160 86V107" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 162V183" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
+                    <rect x="8" y="34" width="304" height="52" rx="6" class="dg-box"/>
                     <text x="160" y="56" class="dg-t dg-mid">Threshold exceeded</text>
                     <text x="160" y="74" class="dg-s dg-mid">error rate, cost, actions</text>
-                    <rect x="72" y="110" width="176" height="52" rx="6" class="dg-key"/>
+                    <rect x="8" y="110" width="304" height="52" rx="6" class="dg-key"/>
                     <text x="160" y="132" class="dg-t dg-mid">Circuit breaker</text>
                     <text x="160" y="150" class="dg-s dg-mid">trips automatically</text>
-                    <rect x="72" y="186" width="176" height="52" rx="6" class="dg-safe"/>
+                    <rect x="8" y="186" width="304" height="52" rx="6" class="dg-safe"/>
                     <text x="160" y="208" class="dg-t dg-mid dg-text-safe">Safe fallback</text>
                     <text x="160" y="226" class="dg-s dg-mid">rules engine or human team</text>
                     </svg>
                     <svg viewBox="0 0 320 246" role="img" aria-label="Kill switch: a deliberate, often manual decision to stop uses the kill switch, and the AI system or agent stops entirely. Nothing is routed to a fallback.">
                     <text x="8" y="18" class="dg-h">Kill switch: deliberate</text>
-                    <path d="M160 86V110" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M160 162V186" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <rect x="72" y="34" width="176" height="52" rx="6" class="dg-box"/>
+                    <path d="M160 86V107" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M160 162V183" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <rect x="8" y="34" width="304" height="52" rx="6" class="dg-box"/>
                     <text x="160" y="56" class="dg-t dg-mid">Decision to stop</text>
                     <text x="160" y="74" class="dg-s dg-mid">deliberate, often manual</text>
-                    <rect x="72" y="110" width="176" height="52" rx="6" class="dg-key"/>
+                    <rect x="8" y="110" width="304" height="52" rx="6" class="dg-key"/>
                     <text x="160" y="141" class="dg-t dg-mid">Kill switch</text>
-                    <rect x="72" y="186" width="176" height="52" rx="6" class="dg-box"/>
+                    <rect x="8" y="186" width="304" height="52" rx="6" class="dg-box"/>
                     <text x="160" y="208" class="dg-t dg-mid">System or agent stops</text>
                     <text x="160" y="226" class="dg-s dg-mid">entirely</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Circuit breaker or kill switch.</strong> A circuit breaker trips automatically at a threshold and routes to a safe fallback. A kill switch is a deliberate stop of the whole system or agent. Test both and tie both to clear authority.</figcaption>
+                    <figcaption><strong>Circuit breaker or kill switch</strong> A circuit breaker trips automatically at a threshold and routes to a safe fallback. A kill switch is a deliberate stop of the whole system or agent. Test both and tie both to clear authority.</figcaption>
                     </figure>
 
                     <h3>BC/DR plans and critical AI dependency mapping</h3>
                     <p>Map what each AI service depends on: model provider APIs, GPU capacity, vector databases, embedding models, data feeds and identity services. Define RTO/RPO, fallback modes (a smaller model, a rules engine, a human team) and what happens if a hosted provider has an outage or retires a model version. The <strong>recovery time objective (RTO)</strong> is how long the service can be down. The <strong>recovery point objective (RPO)</strong> is how much recent data you can afford to lose. For AI, that includes fine-tuning, feedback and knowledge-base updates made since the last good snapshot. Snapshots must be at least as frequent as the RPO requires. If retraining takes longer than the RTO allows, it cannot be the recovery plan, so keep a verified earlier version ready.</p>
                     <figure class="diagram">
                     <div class="dg-panels">
-                    <svg viewBox="0 0 320 158" role="img" aria-label="A timeline with three points: the last good snapshot, the outage, and service restored. RPO looks back from the outage to the last good snapshot and is how much recent data you can afford to lose. RTO looks forward from the outage to service restored and is how long the service can be down.">
+                    <svg viewBox="0 0 320 168" role="img" aria-label="A timeline with three points: the last good snapshot, the outage, and service restored. RPO looks back from the outage to the last good snapshot and is how much recent data you can afford to lose. RTO looks forward from the outage to service restored and is how long the service can be down.">
                     <text x="8" y="18" class="dg-h">Two limits around one outage</text>
-                    <path d="M12 112H306" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M44 78V112" class="dg-line"/>
-                    <path d="M160 78V112" class="dg-line"/>
-                    <path d="M276 78V112" class="dg-line"/>
-                    <path d="M154 88H49" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M166 88H271" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <text x="102" y="40" class="dg-t dg-mid">RPO</text>
-                    <text x="102" y="56" class="dg-s dg-mid">data you<tspan x="102" dy="15">can lose</tspan></text>
-                    <text x="218" y="40" class="dg-t dg-mid">RTO</text>
-                    <text x="218" y="56" class="dg-s dg-mid">time you<tspan x="218" dy="15">can be down</tspan></text>
-                    <circle cx="44" cy="112" r="5" class="dg-dot"/>
-                    <circle cx="160" cy="112" r="5" class="dg-dot-threat"/>
-                    <circle cx="276" cy="112" r="5" class="dg-dot"/>
-                    <text x="44" y="134" class="dg-mid">Last good<tspan x="44" dy="15">snapshot</tspan></text>
-                    <text x="160" y="134" class="dg-mid dg-text-threat">Outage</text>
-                    <text x="276" y="134" class="dg-mid">Service<tspan x="276" dy="15">restored</tspan></text>
+                    <rect x="44" y="92" width="116" height="32" class="dg-area"/>
+                    <rect x="160" y="92" width="116" height="32" class="dg-area"/>
+                    <path d="M12 124H313" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M44 90V124" class="dg-line"/>
+                    <path d="M160 90V124" class="dg-line"/>
+                    <path d="M276 90V124" class="dg-line"/>
+                    <path d="M154 107H49" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M166 107H271" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <text x="102" y="50" class="dg-t dg-mid">RPO</text>
+                    <text x="102" y="67" class="dg-s dg-mid">data you<tspan x="102" dy="15">can lose</tspan></text>
+                    <text x="218" y="50" class="dg-t dg-mid">RTO</text>
+                    <text x="218" y="67" class="dg-s dg-mid">time you<tspan x="218" dy="15">can be down</tspan></text>
+                    <circle cx="44" cy="124" r="5" class="dg-dot"/>
+                    <circle cx="160" cy="124" r="5" class="dg-dot-threat"/>
+                    <circle cx="276" cy="124" r="5" class="dg-dot"/>
+                    <text x="44" y="147" class="dg-mid">Last good<tspan x="44" dy="15">snapshot</tspan></text>
+                    <text x="160" y="147" class="dg-mid dg-text-threat">Outage</text>
+                    <text x="276" y="147" class="dg-mid">Service<tspan x="276" dy="15">restored</tspan></text>
                     </svg>
                     </div>
-                    <figcaption><strong>RPO looks back, RTO looks forward.</strong> RPO is how much recent data you can afford to lose, counted back to the last good snapshot. RTO is how long the service can be down.</figcaption>
+                    <figcaption><strong>RPO looks back, RTO looks forward</strong> RPO is how much recent data you can afford to lose, counted back to the last good snapshot. RTO is how long the service can be down.</figcaption>
                     </figure>
 
                     <h3>Post-incident reviews and TTP register updates</h3>
@@ -2109,11 +2119,11 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 272" role="img" aria-label="Attacks at training time change the model. Poisoning corrupts the training data. The data goes into training, and the trained model comes out degraded or hiding a backdoor, which is a hidden trigger.">
                     <text x="8" y="18" class="dg-h">1. Training: changes the model</text>
-                    <path d="M238 78V102" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M238 146V170" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M140 56H164" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M238 78V99" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M238 146V167" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M140 56H165" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
                     <rect x="8" y="34" width="132" height="44" rx="6" class="dg-threat"/>
-                    <text x="74" y="53" class="dg-mid dg-text-threat">Poisoning</text>
+                    <text x="74" y="53" class="dg-t dg-mid dg-text-threat">Poisoning</text>
                     <text x="74" y="68" class="dg-s dg-mid">corrupts the data</text>
                     <rect x="168" y="34" width="140" height="44" rx="6" class="dg-box"/>
                     <text x="238" y="61" class="dg-t dg-mid">Training data</text>
@@ -2121,20 +2131,20 @@
                     <text x="238" y="129" class="dg-t dg-mid">Training</text>
                     <rect x="168" y="170" width="140" height="96" rx="6" class="dg-key"/>
                     <text x="238" y="190" class="dg-t dg-mid">Trained model</text>
-                    <text x="238" y="206" class="dg-s dg-mid">degraded, or hiding a</text>
+                    <text x="238" y="206" class="dg-s dg-mid">can be degraded</text>
                     <rect x="178" y="216" width="120" height="42" rx="6" class="dg-threat"/>
-                    <text x="238" y="234" class="dg-mid dg-text-threat">Backdoor</text>
+                    <text x="238" y="234" class="dg-t dg-mid dg-text-threat">Backdoor</text>
                     <text x="238" y="249" class="dg-s dg-mid">hidden trigger</text>
                     </svg>
                     <svg viewBox="0 0 320 272" role="img" aria-label="Attacks at inference time only query the deployed model. Evasion sends crafted inputs into the model. Model extraction uses the outputs to copy the model. Model inversion uses the outputs to reconstruct sensitive features of the training data.">
                     <text x="8" y="18" class="dg-h">2. Inference: only queries the model</text>
-                    <path d="M238 78V102" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M238 146V170" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M140 56H164" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
-                    <path d="M168 192H144" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
-                    <path d="M168 244H144" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M238 78V99" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M238 146V167" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M140 56H165" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M168 192H143" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M168 244H143" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
                     <rect x="8" y="34" width="132" height="44" rx="6" class="dg-threat"/>
-                    <text x="74" y="53" class="dg-mid dg-text-threat">Evasion</text>
+                    <text x="74" y="53" class="dg-t dg-mid dg-text-threat">Evasion</text>
                     <text x="74" y="68" class="dg-s dg-mid">crafted inputs</text>
                     <rect x="168" y="34" width="140" height="44" rx="6" class="dg-box"/>
                     <text x="238" y="61" class="dg-t dg-mid">Inputs</text>
@@ -2143,14 +2153,14 @@
                     <rect x="168" y="170" width="140" height="96" rx="6" class="dg-box"/>
                     <text x="238" y="223" class="dg-t dg-mid">Outputs</text>
                     <rect x="8" y="170" width="132" height="44" rx="6" class="dg-threat"/>
-                    <text x="74" y="189" class="dg-mid dg-text-threat">Model extraction</text>
+                    <text x="74" y="189" class="dg-t dg-mid dg-text-threat">Model extraction</text>
                     <text x="74" y="204" class="dg-s dg-mid">copies the model</text>
                     <rect x="8" y="222" width="132" height="44" rx="6" class="dg-threat"/>
-                    <text x="74" y="241" class="dg-mid dg-text-threat">Model inversion</text>
+                    <text x="74" y="241" class="dg-t dg-mid dg-text-threat">Model inversion</text>
                     <text x="74" y="256" class="dg-s dg-mid">reconstructs features</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Where each attack strikes.</strong> Poisoning comes in through the training data, so the model itself is changed and can hide a backdoor. Evasion, model extraction and model inversion happen at inference time: evasion sends crafted inputs in, and the other two learn from the outputs.</figcaption>
+                    <figcaption><strong>Where each attack strikes</strong> Poisoning comes in through the training data, so the model itself is changed and can hide a backdoor. Evasion, model extraction and model inversion happen at inference time: evasion sends crafted inputs in, and the other two learn from the outputs.</figcaption>
                     </figure>
 
 <h3>Threats specific to GenAI, RAG, agentic workflows, and multimodal systems</h3>
@@ -2164,10 +2174,10 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 170" role="img" aria-label="Direct prompt injection: the attacker is the user and types the instructions straight into the model. The content the model reads is not the source of the attack. The model receives both, because instructions and data share one token stream.">
                     <text x="8" y="18" class="dg-h">1. Direct: the attacker is the user</text>
-                    <path d="M80 86V110" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
-                    <path d="M240 86V110" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M80 86V107" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M240 86V107" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <rect x="8" y="34" width="144" height="52" rx="6" class="dg-threat"/>
-                    <text x="80" y="56" class="dg-mid dg-text-threat">Attacker</text>
+                    <text x="80" y="56" class="dg-t dg-mid dg-text-threat">Attacker</text>
                     <text x="80" y="73" class="dg-s dg-mid">types the instructions</text>
                     <rect x="168" y="34" width="144" height="52" rx="6" class="dg-box"/>
                     <text x="240" y="56" class="dg-t dg-mid">Content</text>
@@ -2178,20 +2188,20 @@
                     </svg>
                     <svg viewBox="0 0 320 170" role="img" aria-label="Indirect prompt injection: the user asks a normal question. The attack comes from the content the model reads, which hides the instructions. The model receives both, because instructions and data share one token stream.">
                     <text x="8" y="18" class="dg-h">2. Indirect: hidden in content</text>
-                    <path d="M80 86V110" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M240 86V110" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
+                    <path d="M80 86V107" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M240 86V107" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
                     <rect x="8" y="34" width="144" height="52" rx="6" class="dg-box"/>
                     <text x="80" y="56" class="dg-t dg-mid">User</text>
                     <text x="80" y="73" class="dg-s dg-mid">asks a normal question</text>
                     <rect x="168" y="34" width="144" height="52" rx="6" class="dg-threat"/>
-                    <text x="240" y="56" class="dg-mid dg-text-threat">Content</text>
+                    <text x="240" y="56" class="dg-t dg-mid dg-text-threat">Content</text>
                     <text x="240" y="73" class="dg-s dg-mid">hides the instructions</text>
                     <rect x="8" y="110" width="304" height="52" rx="6" class="dg-box"/>
                     <text x="160" y="132" class="dg-t dg-mid">Model</text>
                     <text x="160" y="149" class="dg-s dg-mid">instructions and data share one token stream</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Direct and indirect prompt injection.</strong> Direct injection comes from the user. Indirect injection is hidden in content the model reads, such as web pages, emails and retrieved documents, so the person asking can be innocent.</figcaption>
+                    <figcaption><strong>Direct and indirect prompt injection</strong> Direct injection comes from the user. Indirect injection is hidden in content the model reads, such as web pages, emails and retrieved documents, so the person asking can be innocent.</figcaption>
                     </figure>
 
 <h3>Availability attacks</h3>
@@ -2232,42 +2242,42 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 392" role="img" aria-label="Three rollout patterns, each with an old version and a new version. Shadow deployment: live traffic goes to the old version and its answers are used, while the new version receives copies of the traffic and its outputs are not used. Canary: a small percentage of real users get answers from the new version, the other users stay on the old version, and metrics are compared against that baseline. Blue-green: all traffic switches to the new version, green, so every user gets it at once. The old version, blue, gets no traffic, and switching back to it is the rollback.">
                     <text x="8" y="18" class="dg-h">Shadow deployment</text>
-                    <path d="M116 48H156" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
-                    <path d="M116 94H156" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M119 48H157" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
+                    <path d="M116 94H157" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <text x="8" y="52">Live traffic</text>
                     <text x="8" y="98">Copies of traffic</text>
                     <rect x="160" y="28" width="152" height="40" rx="6" class="dg-box"/>
                     <text x="236" y="45" class="dg-t dg-mid">Old version</text>
                     <text x="236" y="60" class="dg-s dg-mid">answers are used</text>
-                    <rect x="160" y="74" width="152" height="40" rx="6" class="dg-box"/>
+                    <rect x="160" y="74" width="152" height="40" rx="6" class="dg-key"/>
                     <text x="236" y="91" class="dg-t dg-mid">New version</text>
                     <text x="236" y="106" class="dg-s dg-mid">outputs are not used</text>
                     <text x="8" y="140" class="dg-h">Canary</text>
-                    <path d="M116 170H156" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
-                    <path d="M116 216H156" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
+                    <path d="M119 170H157" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
+                    <path d="M119 216H157" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
                     <text x="8" y="174">Other users</text>
                     <text x="8" y="220">Small percentage</text>
                     <rect x="160" y="150" width="152" height="40" rx="6" class="dg-box"/>
                     <text x="236" y="167" class="dg-t dg-mid">Old version</text>
                     <text x="236" y="182" class="dg-s dg-mid">the baseline</text>
-                    <rect x="160" y="196" width="152" height="40" rx="6" class="dg-box"/>
+                    <rect x="160" y="196" width="152" height="40" rx="6" class="dg-key"/>
                     <text x="236" y="213" class="dg-t dg-mid">New version</text>
                     <text x="236" y="228" class="dg-s dg-mid">metrics compared</text>
                     <text x="8" y="262" class="dg-h">Blue-green</text>
-                    <path d="M116 338H156" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
+                    <path d="M119 338H157" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
                     <text x="8" y="296" class="dg-s">No traffic</text>
                     <text x="8" y="342">All traffic</text>
                     <rect x="160" y="272" width="152" height="40" rx="6" class="dg-box"/>
                     <text x="236" y="289" class="dg-t dg-mid">Old version (blue)</text>
                     <text x="236" y="304" class="dg-s dg-mid">switch back to roll back</text>
-                    <rect x="160" y="318" width="152" height="40" rx="6" class="dg-box"/>
+                    <rect x="160" y="318" width="152" height="40" rx="6" class="dg-key"/>
                     <text x="236" y="335" class="dg-t dg-mid">New version (green)</text>
                     <text x="236" y="350" class="dg-s dg-mid">every user at once</text>
-                    <path d="M12 378H48" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
+                    <path d="M15 378H49" class="dg-line" marker-start="url(#dg-arrow)" marker-end="url(#dg-arrow)"/>
                     <text x="56" y="382" class="dg-s">users get that version's answers</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Who gets the new version.</strong> In a shadow deployment no user sees its outputs, in a canary a small percentage of real users do, and in blue-green every user does at once. Blue-green is quick to reverse because switching back to the old version is the rollback.</figcaption>
+                    <figcaption><strong>Who gets the new version</strong> In a shadow deployment no user sees its outputs, in a canary a small percentage of real users do, and in blue-green every user does at once. Blue-green is quick to reverse because switching back to the old version is the rollback.</figcaption>
                     </figure>
 
 <div class="knowledge-check" data-id="kc-d6-4"></div>
@@ -2450,9 +2460,9 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 230" role="img" aria-label="Rules and risk management, three questions. What is legally required: the EU AI Act and GDPR, which are laws and create obligations. What can be certified: ISO/IEC 42001, a management-system standard that an auditor can certify. How to manage risk: NIST AI RMF, a voluntary framework.">
                     <text x="8" y="18" class="dg-h">Rules and risk management</text>
-                    <path d="M102 60H124" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M102 128H124" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M102 196H124" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M102 60H125" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M102 128H125" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M102 196H125" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <text x="8" y="56">What is legally<tspan x="8" dy="15">required?</tspan></text>
                     <rect x="128" y="34" width="184" height="52" rx="6" class="dg-box"/>
                     <text x="220" y="56" class="dg-t dg-mid">EU AI Act, GDPR</text>
@@ -2468,9 +2478,9 @@
                     </svg>
                     <svg viewBox="0 0 320 230" role="img" aria-label="Threats and weaknesses, three questions. How do attackers operate: MITRE ATLAS, an adversary knowledge base. Are there common weaknesses: the OWASP Top 10s, community risk lists. What threatens this design: STRIDE, PASTA and MAESTRO, which are threat-modeling methods.">
                     <text x="8" y="18" class="dg-h">Threats and weaknesses</text>
-                    <path d="M102 60H124" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M102 128H124" class="dg-line" marker-end="url(#dg-arrow)"/>
-                    <path d="M102 196H124" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M102 60H125" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M102 128H125" class="dg-line" marker-end="url(#dg-arrow)"/>
+                    <path d="M102 196H125" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <text x="8" y="49">How do<tspan x="8" dy="15">attackers</tspan><tspan x="8" dy="15">operate?</tspan></text>
                     <rect x="128" y="34" width="184" height="52" rx="6" class="dg-box"/>
                     <text x="220" y="56" class="dg-t dg-mid">MITRE ATLAS</text>
@@ -2485,7 +2495,7 @@
                     <text x="220" y="210" class="dg-s dg-mid">threat-modeling methods</text>
                     </svg>
                     </div>
-                    <figcaption><strong>Which framework answers which question.</strong> Start from the question, not the name. A law creates obligations, a framework is voluntary, and ISO/IEC 42001 is the one an auditor can certify.</figcaption>
+                    <figcaption><strong>Which framework answers which question</strong> Start from the question, not the name. A law creates obligations, a framework is voluntary, and ISO/IEC 42001 is the one an auditor can certify.</figcaption>
                     </figure>
 
                     <h2>NIST AI Risk Management Framework (AI RMF 1.0)</h2>
