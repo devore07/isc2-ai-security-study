@@ -238,15 +238,15 @@ window.STUDY_DATA.domain5 = {
    "subtopic": "5.1"
   },
   {
-   "question": "An AI agent can update customer records through several tools. Which telemetry is MOST valuable for reconstructing exactly what the agent did during a suspected misuse?",
+   "question": "An employee with valid access is suspected of using a RAG assistant to collect a large part of the document library. Which telemetry would show this BEST?",
    "options": [
-    "The full text of every completion the agent produced during the session",
-    "Tool call logs showing the tool, its arguments, the identity used and the result",
-    "Daily totals of input and output tokens consumed by the agent",
-    "GPU utilization and inference latency for each request the agent served"
+    "The assistant's average response time for each hour of the day",
+    "Retrieval logs showing which documents each user pulled, and how many",
+    "The number of failed sign-ins across the whole company",
+    "The GPU temperature and memory use of the inference servers"
    ],
    "correct": 1,
-   "explanation": "For agents, tool call records show the actions actually taken, under which identity and with what effect. Completions show what the agent said, not necessarily what it did. Resource and token metrics help detect abuse but cannot reconstruct specific actions.",
+   "explanation": "Every request is permitted, so the sign is the volume and range of documents one user retrieves. Retrieval logs tied to a user show exactly that. Response time and hardware readings do not identify who took what. Failed sign-ins are not expected, because the employee has valid access.",
    "subtopic": "5.2"
   },
   {
@@ -274,15 +274,15 @@ window.STUDY_DATA.domain5 = {
    "subtopic": "5.2"
   },
   {
-   "question": "A fraud model's input features look statistically the same as at training time, but customer behavior has changed so that transaction patterns once considered legitimate are now associated with fraud. What is this called?",
+   "question": "The logs of an AI agent stop for 20 minutes and then continue. No error or maintenance work was recorded. How should the SOC treat this gap?",
    "options": [
-    "Data poisoning",
-    "Concept drift",
-    "Data drift",
-    "Model extraction"
+    "As normal, because the logs continued without any action",
+    "As a possible security event, because logging may have been stopped",
+    "As a storage problem to be raised with the platform team at the next monthly review",
+    "As a reason to delete the incomplete log file and start a new one"
    ],
    "correct": 1,
-   "explanation": "Concept drift is a change in the relationship between inputs and the correct output, even when the input distribution is stable. Data drift is a change in the input distribution itself. Extraction and poisoning are attacks and nothing in the scenario suggests an adversary.",
+   "explanation": "Missing telemetry is a signal in itself. The SOC should compare the gap with other sources, such as gateway and tool logs, to see what the agent did. Assuming it is normal or leaving it for a month gives an attacker time. Deleting the file destroys evidence of when the gap began and ended.",
    "subtopic": "5.2"
   },
   {
@@ -394,27 +394,27 @@ window.STUDY_DATA.domain5 = {
    "subtopic": "5.4"
   },
   {
-   "question": "Two findings are open: a critical-rated library vulnerability in an offline research notebook with no sensitive data, and a medium-rated jailbreak in an internet-facing agent that can issue refunds. Which should be remediated FIRST?",
+   "question": "A scanner reports no known vulnerabilities in the software packages of an LLM application. What does this result leave out?",
    "options": [
-    "Whichever finding was reported first, to keep the queue fair",
-    "The jailbreak in the refund-issuing agent",
-    "The library vulnerability, because its severity rating is higher",
-    "Both together, because all findings should be handled in parallel"
+    "Whether the packages come from open-source projects",
+    "Weaknesses in the model's behavior, such as prompt injection",
+    "Whether any package has a published CVE",
+    "The version numbers of the installed packages"
    ],
    "correct": 1,
-   "explanation": "Context and consequence prioritization weighs exposure, reachable data and the actions a system can take, so an exposed agent that can move money outranks an isolated notebook. Generic severity ratings ignore context, parallel handling ignores limited resources, and first-in-first-out ignores risk.",
+   "explanation": "Package scanners compare components with lists of known flaws. They do not test how the model responds, so injection, jailbreaks and data leakage need their own tests and register entries. The scanner already covers published CVEs and versions, and whether a package is open source is not a weakness.",
    "subtopic": "5.4"
   },
   {
-   "question": "A vendor has ended support for a model that a business unit still relies on, and retraining is not feasible this year. What is the BEST approach?",
+   "question": "A model-serving library cannot be patched yet, so a compensating control was added 14 months ago. Nobody has looked at it since. What should the exposure register show for this entry?",
    "options": [
-    "Fine-tune the model internally without vendor documentation to remove weaknesses",
-    "Decommission the model immediately, regardless of the impact on the business unit that depends on it",
-    "Continue normal use, because no exploits against this model have been publicly reported so far",
-    "Apply compensating controls and strict usage restrictions, and have the owner formally accept the documented residual risk"
+    "That the vulnerability is closed, because a control is in place",
+    "The original severity score only, because the flaw has not changed",
+    "A note that the entry can be removed once it is two years old",
+    "An owner, a review date and proof that the control still works"
    ],
    "correct": 3,
-   "explanation": "When a model cannot be patched, compensating controls (filtering, isolation, rate limiting, human review) and usage limits reduce risk, and formal risk acceptance documents the decision. Immediate retirement may be disproportionate, ignoring the gap is not managing risk, and untested internal fine-tuning adds new risk.",
+   "explanation": "A compensating control is temporary and can stop working when the system around it changes. An owner, a review date and recent evidence keep it honest until the patch is possible. The flaw is still there, so the entry is not closed. A score alone does not show the current exposure. Age does not remove a vulnerability.",
    "subtopic": "5.4"
   },
   {
@@ -526,15 +526,15 @@ window.STUDY_DATA.domain5 = {
    "subtopic": "5.6"
   },
   {
-   "question": "An investigation finds that an agent acted on instructions hidden in a web page it browsed. Which finding BEST represents the root cause?",
+   "question": "Investigators want to replay the prompts that made an agent misbehave. Which setup is BEST?",
    "options": [
-    "The author of the web page deliberately wrote malicious instructions targeting AI agents",
-    "The model's sampling temperature was set too high, making its behavior unpredictable",
-    "Retrieved content was treated as instructions and actions needed no approval",
-    "The user asked the agent to browse a site that the organization had not vetted"
+    "The production agent, during a quiet period at night",
+    "The production agent, with an engineer ready to stop it at any moment",
+    "An isolated copy, with its tools disconnected",
+    "A newer version of the agent, because it is better supported"
    ],
    "correct": 2,
-   "explanation": "Root cause analysis looks for the control failures that let the attack succeed, here the lack of separation between data and instructions and the lack of approval for actions. The attacker's content is the trigger, not the root cause. Temperature does not cause instruction following, and users browsing unfamiliar sites is expected behavior.",
+   "explanation": "Replaying an attack can repeat the harm, so it belongs on an isolated copy that cannot reach real tools, and the original stays untouched as evidence. Using production risks real actions at any hour, even with someone watching. A newer version may respond differently and would not explain what happened.",
    "subtopic": "5.6"
   },
   {
@@ -562,15 +562,15 @@ window.STUDY_DATA.domain5 = {
    "subtopic": "5.6"
   },
   {
-   "question": "Before a retrained model is reintroduced to production after an incident, what is MOST important?",
+   "question": "A team has deleted a poisoned document from its knowledge base. What BEST confirms that the poison is gone?",
    "options": [
-    "Passing the safety suite plus tests reproducing the attack",
-    "Obtaining a written attestation from the model vendor that the fix is effective",
-    "Confirming that accuracy on the held-out validation set has fully recovered",
-    "Deploying to all users while the SOC monitors closely for a repeat of the incident"
+    "Searching the index, caches and agent memory for remaining copies",
+    "Checking that the document no longer appears in the shared folder that it was uploaded to",
+    "Confirming that the person who uploaded it has lost access",
+    "Waiting a week to see whether another user complains"
    ],
    "correct": 0,
-   "explanation": "Safety regression testing confirms the fix works and that retraining did not weaken earlier safeguards. Accuracy alone can hide safety regressions, full deployment without testing risks repeating the incident, and a vendor attestation does not replace your own testing.",
+   "explanation": "A document leaves traces: chunks in the index, cached answers and notes in agent memory. Searching all of them and repeating the original queries shows whether the effect remains. The shared folder is only the source. Removing the uploader prevents a repeat but cleans nothing. Waiting for complaints leaves users to find the problem.",
    "subtopic": "5.6"
   },
   {
@@ -610,15 +610,15 @@ window.STUDY_DATA.domain5 = {
    "subtopic": "5.7"
   },
   {
-   "question": "What is the MAIN value of updating the TTP register after an AI incident?",
+   "question": "In a continuity exercise, an AI claims tool is switched off and the work goes to a human team. Within three hours, the queue grows faster than the team can clear it. What does this show?",
    "options": [
-    "Turning the attacker's techniques into new detections, red-team test cases and tabletop scenarios",
-    "Proving to auditors that the incident has been formally closed and documented",
-    "Recording which employees were responsible for the failures that allowed the incident",
-    "Replacing the need for a separate written post-incident report and lessons learned"
+    "The fallback was not sized for the real volume of claims",
+    "The human team needs a stricter performance target for each claim that it handles",
+    "The AI tool should never be switched off, even during an incident",
+    "The exercise failed, so its results should not be recorded"
    ],
    "correct": 0,
-   "explanation": "A TTP register captures how adversaries operate so the organization can detect and test for those techniques. It is not primarily an audit artifact, it is not about assigning blame, and it complements rather than replaces the post-incident report.",
+   "explanation": "A fallback only counts if it can carry the load for as long as the outage may last. The plan needs more people, a simpler process or a rule for which claims wait. Pushing the team harder does not close the gap. The tool must still be stoppable. An exercise that finds a weakness has done its job.",
    "subtopic": "5.7"
   },
   {
@@ -1490,16 +1490,16 @@ window.STUDY_DATA.domain5 = {
  ],
  "scenarios": [
   {
-   "scenario": "Your monitoring detects that a customer-facing model's failure rate has tripled over a five-minute rolling window. Without human involvement, the platform stops sending traffic to that model version and routes requests to the previous approved version while paging the on-call engineer.",
-   "question": "Which control is this an example of?",
+   "scenario": "During an incident at 3 a.m., an on-call engineer opens the runbook for rolling back a model. The commands refer to a registry that was replaced two months ago. It takes over an hour to work out the right steps, while the faulty model keeps serving customers.",
+   "question": "Which improvement BEST prevents this from happening again?",
    "options": [
-    "A canary analysis gate in the deployment pipeline",
-    "A rolling failure-rate trigger acting as an automated circuit breaker",
-    "User and Entity Behavior Analytics on the model service account",
-    "Per-client rate limiting at the API gateway"
+    "Give the on-call engineer a more senior backup",
+    "Make runbook updates part of every change, and practice them",
+    "Ask the platform vendor to keep the old commands",
+    "Write a longer runbook that explains the theory behind each step"
    ],
    "correct": 1,
-   "explanation": "A rolling failure-rate trigger compares failures in a sliding window against a baseline and can trip an automated circuit breaker that falls back to a safe version. Canary analysis applies during a rollout, UEBA looks at entity behavior rather than error rates, and rate limiting throttles clients rather than switching model versions.",
+   "explanation": "The runbook failed because the platform changed and the document did not. Tying runbook updates to the change process keeps them current, and practice finds errors before an incident does. A senior backup would follow the same wrong steps. The vendor does not control internal procedures. More theory slows down someone who needs exact steps.",
    "domains": [
     "domain5"
    ]

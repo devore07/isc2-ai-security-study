@@ -394,15 +394,15 @@ window.STUDY_DATA.domain1 = {
    "subtopic": "1.3"
   },
   {
-   "question": "Which description of model collapse is MOST accurate?",
+   "question": "A document classifier gives a confidence score with every result. The team wants to send weak results to a person. What should it do FIRST?",
    "options": [
-    "A sudden service outage caused by exhausting GPU memory",
-    "Loss of output diversity and quality from repeated training on earlier models' output",
-    "A drop in accuracy because the live input distribution changed",
-    "A model that refuses most legitimate requests after aggressive safety fine-tuning on refusal examples"
+    "Send every result with a score below 50% to a person and accept all of the others",
+    "Check how often the model is right at each score, then set the threshold",
+    "Lower the model's temperature so that all of its scores go up",
+    "Ask the vendor which threshold its other customers use"
    ],
    "correct": 1,
-   "explanation": "Model collapse is a training-data problem: recursive training on synthetic outputs erodes the rare 'tails' of the real distribution over generations. A memory-related outage is a capacity issue. A shifted input distribution is data drift. Excessive refusals are an alignment trade-off, not collapse.",
+   "explanation": "A threshold only works if the scores mean something. If the model is right far less often than its scores suggest, weak results pass as strong ones. Comparing scores with real outcomes shows where the line belongs. A fixed 50% is a guess, temperature does not make a model more reliable, and other customers have different data and risks.",
    "subtopic": "1.3"
   },
   {
@@ -454,15 +454,15 @@ window.STUDY_DATA.domain1 = {
    "subtopic": "1.4"
   },
   {
-   "question": "A payment team replaces card numbers with random surrogate values and stores the mapping in a secured vault that authorized systems can query. Which statement about this technique is MOST accurate?",
+   "question": "A health dataset is released with k-anonymity at k = 10. In one group, all ten records list the same medical condition. What does this mean?",
    "options": [
-    "It is anonymization, so the data no longer counts as personal data",
-    "It is tokenization; because authorized parties can reverse it, the data is pseudonymized rather than anonymized",
-    "It is masking, because part of each card number stays visible",
-    "It is differential privacy, because the surrogate values are random"
+    "The dataset does not meet k-anonymity, because the ten records match",
+    "Anyone known to be in that group has their condition exposed",
+    "The condition is safe, because no single record can be picked out",
+    "The value of k should be lowered so that the groups become smaller"
    ],
    "correct": 1,
-   "explanation": "Vault-based tokenization swaps a value for a surrogate and keeps a reversible mapping, so the data is pseudonymized and still regulated as personal data. Anonymization must be irreversible. Masking hides characters of the original value rather than substituting it. Differential privacy adds calibrated statistical noise to analyses or training, not one-to-one substitutes.",
+   "explanation": "k-anonymity hides which record belongs to a person, but not a sensitive value that everyone in the group shares. This is the homogeneity weakness. Matching records are what k-anonymity requires, so the condition for k is met. The attacker does not need to pick out one record. A lower k makes groups smaller and the protection weaker.",
    "subtopic": "1.4"
   },
   {
@@ -1058,19 +1058,18 @@ window.STUDY_DATA.domain1 = {
  ],
  "scenarios": [
   {
-   "scenario": "A team is training a customer-churn model on support transcripts that contain customers' names, account numbers and personal details. Training accuracy is 99%, but accuracy on a held-out validation set is only 72%. The project manager wants to release the model because 'the training metrics look excellent.'",
-   "question": "What is the MOST important concern, and what should the team do before release?",
+   "scenario": "An insurer uses a model to estimate repair costs from claim photos. When a photo is blurred, the model still returns a single figure, and staff pay it. A review finds that most of the wrong payments came from cases where the model's own confidence score was low.",
+   "question": "Which change BEST addresses this problem?",
    "options": [
-    "Data drift; release the model and monitor production inputs for distribution changes",
-    "Concept drift; schedule monthly retraining once the model is in production",
-    "Overfitting; the model has memorized its training data, which hurts generalization and raises the risk of extracting personal details, so regularize, minimize personal data and re-evaluate on held-out data",
-    "Underfitting; add layers and train longer to raise validation accuracy"
+    "Retrain the model on a larger set of sharp, well-lit photos",
+    "Hide the confidence scores so that staff are not influenced by them",
+    "Send claims below a tested confidence threshold to an adjuster before payment",
+    "Ask customers to accept responsibility for the quality of their photos when they submit a claim"
    ],
    "correct": 2,
-   "explanation": "A large gap between training and validation scores indicates overfitting. Memorized training data is both a quality problem and a privacy risk (membership inference and extraction), especially with personal data in the training set. Drift happens after deployment, so it does not explain a gap seen before release. Underfitting would show low training accuracy too, and adding capacity would make overfitting worse.",
+   "explanation": "The model already signals when it is unsure, but nothing acts on that signal. A tested threshold with a person behind it stops weak estimates from becoming payments. Training on sharp photos does not help with blurred ones. Hiding the scores removes the warning. Shifting responsibility to customers does not correct the payments.",
    "domains": [
-    "domain1",
-    "domain3"
+    "domain1"
    ]
   }
  ],

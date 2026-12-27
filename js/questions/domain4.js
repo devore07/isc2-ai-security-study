@@ -238,15 +238,15 @@ window.STUDY_DATA.domain4 = {
    "subtopic": "4.1"
   },
   {
-   "question": "Under the MCP authorization specification, what must a remote MCP server do with an access token it receives from an MCP client?",
+   "question": "A small team can afford one more control for a customer-facing agent this quarter. Which choice reduces the MOST risk for its cost?",
    "options": [
-    "Validate that the token was issued for that server as its audience, and never pass it through to other services",
-    "Forward the token unchanged to downstream APIs so that each of those APIs can make its own authorization decision about the end user",
-    "Accept any token signed by the corporate identity provider, whatever audience it was issued for",
-    "Accept the token in the URL query string when the client cannot set an Authorization header"
+    "Removing the tools and permissions that the agent does not need",
+    "Adding a second large model that reviews every answer before it is sent",
+    "Storing a full copy of all conversations for ten years",
+    "Moving the agent to the newest and largest model available"
    ],
    "correct": 0,
-   "explanation": "The MCP authorization spec makes the server an OAuth resource server that must check the token's audience (RFC 8707), and it forbids accepting or transiting other tokens. Forwarding the token is token passthrough, which creates confused-deputy risk. Ignoring the audience defeats token binding. Tokens must not be placed in query strings.",
+   "explanation": "Taking away unneeded tools costs almost nothing per request and limits what any successful attack can do. A second model adds cost and delay to every answer and can itself be fooled. Long storage adds privacy risk without preventing harm. A larger model costs more and can still be manipulated.",
    "subtopic": "4.1"
   },
   {
@@ -370,15 +370,15 @@ window.STUDY_DATA.domain4 = {
    "subtopic": "4.3"
   },
   {
-   "question": "A data source used last quarter is found to contain a poisoned batch. What capability lets the team quickly find every fine-tuned model affected?",
+   "question": "A review finds that many records in a pipeline's evaluation set also appear in its training set. What is the MAIN security consequence?",
    "options": [
-    "Model cards describing each model's intended use and limitations",
-    "Production drift monitoring on each model's input distribution",
-    "Lineage tracking that links dataset versions and hashes to each fine-tuning run and resulting model version",
-    "Red-team reports from each model's pre-release assessment"
+    "The training data must be reported as a privacy breach",
+    "The pipeline will run more slowly, because records are read twice",
+    "The validation gate may pass weak models",
+    "The model can no longer be signed before its release"
    ],
    "correct": 2,
-   "explanation": "Only lineage records which data went into which model, so the blast radius of a poisoned batch can be found. Model cards are descriptive and rarely list exact data versions. Drift monitoring may not notice a targeted poison. Red-team reports don't map data to models.",
+   "explanation": "A model does well on examples it has already seen, so the gate reports better results than the model will give in production and may let a faulty version through. Overlap inside the pipeline is not a breach. Any effect on speed is minor. Signing does not depend on the evaluation data.",
    "subtopic": "4.3"
   },
   {
@@ -478,15 +478,15 @@ window.STUDY_DATA.domain4 = {
    "subtopic": "4.5"
   },
   {
-   "question": "In a delegation token produced through RFC 8693 token exchange, what does the 'act' claim provide?",
+   "question": "Administrators of an AI platform sign in with a local password and a code sent by text message. Which change would BEST protect these accounts?",
    "options": [
-    "The identity of the party acting on behalf of the subject, preserving accountability for the actor",
-    "The list of scopes the acting party is allowed to use",
-    "The time after which the delegated token can no longer be used",
-    "The resource server the delegated token is intended for"
+    "Single sign-on with phishing-resistant MFA, such as security keys or passkeys",
+    "A rule that passwords must be changed every 30 days",
+    "A longer code in each text message, valid for a shorter time and usable only once",
+    "A shared administrator account with a stronger password"
    ],
    "correct": 0,
-   "explanation": "The 'act' (actor) claim records who is acting for the subject, and it can be nested to show a delegation chain. That is what supports non-repudiation in agent workflows. Scopes, expiry ('exp') and audience ('aud') are carried in other claims.",
+   "explanation": "Text message codes can be phished or intercepted. Security keys and passkeys are tied to the real site, and single sign-on lets one team manage and remove access. Frequent password changes lead to weaker passwords. A longer code can still be phished. A shared account removes accountability.",
    "subtopic": "4.5"
   },
   {
@@ -526,15 +526,15 @@ window.STUDY_DATA.domain4 = {
    "subtopic": "4.5"
   },
   {
-   "question": "A user holds read:docs, write:docs and read:calendar. An assistant agent is allowed read:docs and read:email. Following least privilege, which scopes should the agent's delegated token carry when acting for this user?",
+   "question": "Why is role-based access control alone often not enough for AI agents?",
    "options": [
-    "read:docs, write:docs and read:calendar",
-    "read:docs and read:email",
-    "read:docs, write:docs, read:calendar and read:email",
-    "read:docs only"
+    "Roles cannot be assigned to non-human identities",
+    "Roles stop working when an agent calls more than one tool in a session",
+    "Role-based systems do not support least privilege",
+    "Roles ignore context, such as the task and the user served"
    ],
    "correct": 3,
-   "explanation": "The delegated token should carry no more than the intersection of what the user may do and what the agent is allowed to do, which here is read:docs. The user's full set over-grants the agent. The agent's set would let it read email the user hasn't delegated. The union is the worst case. RFC 8693 provides the exchange mechanism, and the authorization server's policy enforces the intersection.",
+   "explanation": "The same agent may act for different users on data of different sensitivity, and a role gives it the same access each time. Attribute-based or policy-based rules can take that context into account. Agents can hold roles, roles work across several tools, and narrow roles do support least privilege. They are just too coarse here.",
    "subtopic": "4.6"
   },
   {
@@ -1224,15 +1224,15 @@ window.STUDY_DATA.domain4 = {
    "subtopic": "4.6"
   },
   {
-   "question": "In a finance automation, one agent creates new vendor records and another pays approved invoices. Both run under the same service identity. What is the MOST significant risk?",
+   "question": "A penetration tester finds that code running in a data-analysis agent's sandbox can reach the cloud provider's instance metadata service. Why is this a serious finding?",
    "options": [
-    "A single compromised identity could create a fictitious vendor and pay it, defeating separation of duties",
-    "The two agents may compete for the same API rate limit",
-    "Audit logs will show a higher volume of activity for one identity",
-    "The agents may use different models, giving inconsistent results"
+    "The agent could obtain the host's cloud credentials",
+    "The agent could read the public documentation of the cloud provider",
+    "The metadata service could slow down the analysis jobs of other agents on the host",
+    "The metadata service could change the model's weights during a session"
    ],
    "correct": 0,
-   "explanation": "Vendor creation and payment are a classic SoD pair. Putting both under one identity means one compromise, or one injected instruction, can complete the whole fraud. Rate-limit contention, log volume and model consistency are minor operational issues by comparison.",
+   "explanation": "Instance metadata services can hand out credentials for the role attached to the host. Injected code that reaches the service can use them to move into other systems, so the sandbox must block it. Public documentation is not sensitive. Speed is not the concern here, and the service does not alter model weights.",
    "subtopic": "4.6"
   },
   {
@@ -1406,34 +1406,33 @@ window.STUDY_DATA.domain4 = {
  ],
  "scenarios": [
   {
-   "scenario": "Your organization's AI team is building an agent that can book meetings, send emails and look up customer data on behalf of employees. The security team is reviewing how the agent will obtain tokens when it acts for a user. Some employees have broad CRM access, and the agent service account can send email from any mailbox.",
-   "question": "Which token design BEST limits the risk of privilege escalation through the agent?",
+   "scenario": "A company runs research training jobs and a live customer assistant on the same GPU cluster. Whenever one research team starts a large job, it takes every free GPU, and customers wait more than a minute for an answer. No limits are set for any team.",
+   "question": "Which control BEST solves this?",
    "options": [
-    "Let the agent use its own service account for all actions, since it is centrally managed and monitored",
-    "Pass the user's original SSO access token through to every downstream API the agent calls",
-    "Grant the agent a dedicated elevated scope so it never fails partway through a multi-step task",
-    "Use token exchange so that each request gets a short-lived token recording the agent as actor, with scopes limited to the intersection of the user's rights and the agent's approved scopes"
+    "Ask the research team to run its large training jobs only at night or at the weekend",
+    "Add a request-rate limit to the public chat interface",
+    "Buy more GPUs each time the service slows down",
+    "Cap each team's GPU use and reserve capacity for the live service"
    ],
    "correct": 3,
-   "explanation": "Delegated, intersected and short-lived tokens that record the actor (the RFC 8693 'act' claim) mean the agent can't exceed either party's rights and every action stays attributable. RFC 8693 supplies the mechanism. The intersection is enforced by authorization-server policy. The service account option lets users reach data through the agent that they couldn't reach themselves (confused deputy). Passing the user's token through breaks audience binding. An elevated agent scope is excessive agency by design.",
+   "explanation": "Compute throttling limits what each tenant can take, and reserved capacity keeps the live service running whatever the others do. A request to change habits is not enforced. The chat interface is not the source of the load. More hardware is used up in the same way without limits.",
    "domains": [
     "domain4"
    ]
   },
   {
-   "scenario": "A financial services company is deploying an AI chatbot to help customers with account inquiries. The chatbot connects to a banking API through a plugin that can view balances and transactions, update contact details and initiate transfers. The product requirement is inquiry-only.",
-   "question": "Which OWASP risk is MOST relevant, and what is the BEST first mitigation?",
+   "scenario": "To feel faster, a support chatbot shows its answer word by word as the model writes it. The content filter checks the full answer once it is complete and removes it if it breaks policy. Users have taken screenshots of harmful text that disappeared a few seconds later.",
+   "question": "Which change BEST fixes this design?",
    "options": [
-    "Excessive Agency: replace the plugin with a read-only tool limited to balance and transaction lookups",
-    "Unbounded Consumption: add per-customer rate limits to the chatbot endpoint",
-    "Excessive Agency: keep the plugin but instruct the model never to initiate transfers",
-    "Sensitive Information Disclosure: add an output filter that masks account numbers, balances and transaction counterparties in every response"
+    "Check the text in short segments before each one is displayed",
+    "Remove the filter, because users see the text anyway",
+    "Show users a notice that answers may contain errors",
+    "Run the same filter a second time after the answer is complete"
    ],
    "correct": 0,
-   "explanation": "Giving an inquiry-only chatbot update and transfer functions is Excessive Agency in the OWASP Top 10 for LLM Applications. The strongest fix removes the unneeded functionality and permissions. Prompt instructions can be overridden by injection. Rate limits and output masking address other risks and leave the dangerous capabilities in place.",
+   "explanation": "An output filter protects users only if it runs before they see the text. Checking short segments keeps most of the speed of streaming. Without the filter, harmful text stays on the screen. A notice does not stop the harm. A second check after the fact is late in the same way as the first.",
    "domains": [
-    "domain4",
-    "domain5"
+    "domain4"
    ]
   }
  ],

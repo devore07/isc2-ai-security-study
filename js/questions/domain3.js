@@ -214,15 +214,15 @@ window.STUDY_DATA.domain3 = {
    "subtopic": "3.1"
   },
   {
-   "question": "A company plans to train a model that profiles customers' financial behaviour using large volumes of personal data. Under the GDPR, what should be completed BEFORE processing begins?",
+   "question": "An EU company keeps its training data in an EU data center. A separate support company outside the EEA can open the data remotely when it troubleshoots problems. How should this access be treated under the GDPR?",
    "options": [
-    "A penetration test of the training cluster",
-    "A post-deployment bias audit",
-    "A Data Protection Impact Assessment",
-    "A records-retention review of the data warehouse"
+    "As internal processing, because the files never leave the data center",
+    "As acceptable without further steps, because support work is temporary",
+    "As a cross-border transfer that needs a valid transfer mechanism",
+    "As a data breach that must be reported within 72 hours"
    ],
    "correct": 2,
-   "explanation": "GDPR Art. 35 requires a DPIA before processing that is likely to result in high risk, such as systematic profiling with significant effects. A penetration test is a useful security activity but is not the required privacy assessment. A post-deployment audit comes too late. A retention review addresses a different lifecycle concern.",
+   "explanation": "Making personal data available to another company in a third country counts as a transfer, even if no file is copied there. It needs a mechanism such as an adequacy decision or standard contractual clauses. Storage location alone does not settle the question. Temporary access is still access. Planned, authorized support is not a breach.",
    "subtopic": "3.1"
   },
   {
@@ -478,15 +478,15 @@ window.STUDY_DATA.domain3 = {
    "subtopic": "3.4"
   },
   {
-   "question": "Which information is a model card PRIMARILY intended to communicate?",
+   "question": "A model was retired last year, but the registry still lists it as approved. A new team finds it there and deploys it. What would BEST have prevented this?",
    "options": [
-    "The cryptographic signature and certificate chain that prove where the model originated",
-    "The complete raw training dataset, so that third parties can reproduce the training run",
-    "The network topology and hardening configuration of the model-serving infrastructure",
-    "Intended and out-of-scope uses, evaluation results and known limitations"
+    "Keeping the registry in read-only mode for new teams",
+    "Encrypting the weights of all models older than one year",
+    "Sending an email to all of the development teams whenever a model is retired",
+    "Changing its status and blocking retired versions in the pipeline"
    ],
    "correct": 3,
-   "explanation": "Model cards are transparency documents covering purpose, performance across conditions, limitations and ethical considerations. A model card is not proof of origin; signatures and hashes do that. It summarizes training data rather than including it, and infrastructure topology belongs in system documentation.",
+   "explanation": "Retirement has to change what the pipeline will accept, not only what people know. A status change that the pipeline enforces stops the deployment. Read-only access still shows the model as approved. Encryption by age affects models that are still in use. Emails are easy to miss, and a new team would not have received them.",
    "subtopic": "3.5"
   },
   {
@@ -514,27 +514,27 @@ window.STUDY_DATA.domain3 = {
    "subtopic": "3.5"
   },
   {
-   "question": "A credit model's input distributions are unchanged, but the relationship between applicant features and default rates has shifted after an economic shock. What is this called?",
+   "question": "A team wants to reuse a training dataset that another department built. Which document should tell it how the data was collected, what it leaves out and which uses it suits?",
    "options": [
-    "Data drift",
-    "Model inversion",
-    "Label flipping",
-    "Concept drift"
+    "The model card of a model trained on it",
+    "The access log of the storage bucket",
+    "The service agreement with the cloud host",
+    "The datasheet for the dataset"
    ],
    "correct": 3,
-   "explanation": "Concept drift is a change in the relationship between inputs and outputs, even when the inputs look the same. Data drift is a change in the input distribution itself. Model inversion is a privacy attack, and label flipping is deliberate mislabeling of training data.",
+   "explanation": "A datasheet describes a dataset: its origin, how it was collected, its gaps and its suitable uses. A model card describes a model and only summarizes its data. Access logs show who opened the files. A service agreement covers the hosting, not the content.",
    "subtopic": "3.5"
   },
   {
-   "question": "Compliance needs an audit trail of which users' records an AI assistant retrieved, but the logs must not become a new store of sensitive data. Which approach BEST balances these needs?",
+   "question": "An organization keeps a detailed audit trail of its AI data events. Which activity is MOST important to record about the audit trail itself?",
    "options": [
-    "Log event metadata with tokenized identifiers in tamper-evident, access-restricted storage",
-    "Log the full prompts and all retrieved documents verbatim so that the audit record is complete",
-    "Disable logging of retrieval events altogether to avoid creating any new privacy risk",
-    "Log only aggregate daily counts of queries, broken down by business unit and assistant"
+    "Who read it, and any attempt to change or delete entries",
+    "How much storage it uses from one month to the next",
+    "Which dashboard colours and filters each analyst prefers",
+    "How long each search takes to return its results"
    ],
    "correct": 0,
-   "explanation": "Privacy-preserving audit trails capture who, what, when and why with minimized, pseudonymized content and integrity protection. Verbatim logging copies the sensitive data into the logs. Disabling logging destroys accountability. Aggregate counts cannot answer which records were accessed.",
+   "explanation": "An audit trail holds sensitive information and may become evidence, so access to it needs oversight too. Recording reads and attempted changes exposes misuse and supports its integrity. Storage use and search speed are operational measures. Display preferences have no security value.",
    "subtopic": "3.5"
   },
   {
@@ -550,15 +550,15 @@ window.STUDY_DATA.domain3 = {
    "subtopic": "3.6"
   },
   {
-   "question": "An image classification API returns the full probability vector for every class. Which change MOST reduces the risk of model extraction while keeping the service useful?",
+   "question": "An attacker copies a model by spreading queries over 500 free accounts. Each account stays below its own rate limit. Which control is MOST needed?",
    "options": [
-    "Increase the number of output classes so that each probability reveals less about the model",
-    "Publish a detailed model card so that legitimate users have less reason to probe the API",
-    "Return only the top label, or coarse confidence, instead of full scores",
-    "Move the API to a new domain name and invalidate the old endpoint's DNS records"
+    "A lower rate limit for each account, applied to paying customers as well",
+    "Encryption of the model weights in the serving environment",
+    "Detection of related query patterns across accounts",
+    "A longer retention period for the logs of each separate account"
    ],
    "correct": 2,
-   "explanation": "Full probability vectors give an attacker rich training signal for building a surrogate model. Limiting output detail raises the cost of extraction. Adding classes does not reduce leakage, publishing a model card is unrelated, and changing the domain name provides no protection.",
+   "explanation": "Per-account limits fail when the attacker controls many accounts, so detection has to look at them together, and sign-up checks make new accounts harder to create. A lower limit hurts real customers while the attacker adds accounts. Encryption does not affect use through the API. Longer retention helps an investigation but does not detect the pattern.",
    "subtopic": "3.6"
   },
   {
@@ -1008,16 +1008,16 @@ window.STUDY_DATA.domain3 = {
    "subtopic": "3.3"
   },
   {
-   "question": "A team assumes that its 2-billion-document pre-training corpus is too large for a few hundred poisoned documents to matter. Which statement BEST reflects current guidance?",
+   "question": "A developer finds a popular model on a public hub published under an organization name that differs by one character from a well-known AI lab. Which control would MOST reliably have prevented its use?",
    "options": [
-    "Poisoning risk always decreases in proportion to dataset size, so very large pre-training corpora are effectively safe",
-    "Backdoors can only be implanted during fine-tuning, never during pre-training",
-    "Poisoning requires attacker access to the model weights",
-    "OWASP cites research that a small, roughly fixed number of poisoned documents can implant a backdoor at any corpus size"
+    "Choose whichever model has the highest download count and the most community likes",
+    "Allow only verified publishers, pinned by digest, through an internal approved registry",
+    "Scan the model card for spelling errors and inconsistencies before downloading",
+    "Require that every downloaded model file is smaller than 10 GB before it is loaded"
    ],
-   "correct": 3,
-   "explanation": "OWASP's Data and Model Poisoning entry notes that a small number of poisoned documents can be enough to implant a backdoor whatever the dataset size, so dilution is not a defence. Poisoning can occur during pre-training as well as fine-tuning, and data poisoning does not require access to the weights.",
-   "subtopic": "3.3"
+   "correct": 1,
+   "explanation": "Lookalike publisher accounts are a known supply chain attack. Verified-publisher allowlists, digest pinning and an internal registry stop them. Download counts can be inflated, a model card can be copied, and file size has no bearing on authenticity.",
+   "subtopic": "3.7"
   },
   {
    "question": "A customer-service LLM is periodically retrained on user thumbs-up and thumbs-down feedback. A coordinated group starts rating toxic responses as helpful from hundreds of new accounts. The next retraining cycle is scheduled automatically for this weekend. Which control would BEST prevent this from degrading the model?",
@@ -1104,16 +1104,16 @@ window.STUDY_DATA.domain3 = {
    "subtopic": "3.4"
   },
   {
-   "question": "A DSPM tool flags that a copy of production customer data, including personal data, exists in an unencrypted development bucket used for model experiments. What is the BEST next step?",
+   "question": "A company's product depends on a hosted third-party LLM. The provider sometimes updates the model behind the same endpoint name without notice, and these updates have changed outputs. What is the BEST risk treatment?",
    "options": [
-    "Restrict the bucket, notify the data owner, and assess authorization and exposure",
-    "Delete the bucket and all its contents immediately, without further investigation, to remove the risk",
-    "Enable default encryption on the bucket and close the finding as remediated",
-    "Ignore the finding, because development environments are out of scope for DSPM tooling"
+    "Accept the changes, because hosted models are generally improved by each update the provider makes",
+    "Switch to calling the endpoint less frequently so that fewer requests are affected by a change",
+    "Cache all model outputs permanently and stop calling the API once enough answers are stored",
+    "Pin model versions, require change notification contractually, and regression-test new versions"
    ],
-   "correct": 0,
-   "explanation": "Contain first, then involve the accountable owner and assess whether the copy was permitted and whether a breach occurred. Deleting without investigation may destroy evidence of exposure. Enabling encryption alone leaves an unauthorized copy in place and does not assess exposure. Development copies of production data are exactly what DSPM is meant to find.",
-   "subtopic": "3.4"
+   "correct": 3,
+   "explanation": "Silent upstream changes are a supply chain risk. Version pinning, contractual change control and regression gates manage them. Updates can degrade safety or accuracy. Calling the endpoint less often does not prevent the change, and permanent caching breaks the product for new inputs.",
+   "subtopic": "3.7"
   },
   {
    "question": "In confidential computing for AI inference, what is the PRIMARY purpose of remote attestation?",
@@ -1416,16 +1416,16 @@ window.STUDY_DATA.domain3 = {
    "subtopic": "3.7"
   },
   {
-   "question": "A developer finds a popular model on a public hub published under an organization name that differs by one character from a well-known AI lab. Which control would MOST reliably have prevented its use?",
+   "question": "A team assumes that its 2-billion-document pre-training corpus is too large for a few hundred poisoned documents to matter. Which statement BEST reflects current guidance?",
    "options": [
-    "Choose whichever model has the highest download count and the most community likes",
-    "Allow only verified publishers, pinned by digest, through an internal approved registry",
-    "Scan the model card for spelling errors and inconsistencies before downloading",
-    "Require that every downloaded model file is smaller than 10 GB before it is loaded"
+    "Poisoning risk always decreases in proportion to dataset size, so very large pre-training corpora are effectively safe",
+    "Backdoors can only be implanted during fine-tuning, never during pre-training",
+    "Poisoning requires attacker access to the model weights",
+    "OWASP cites research that a small, roughly fixed number of poisoned documents can implant a backdoor at any corpus size"
    ],
-   "correct": 1,
-   "explanation": "Lookalike publisher accounts are a known supply chain attack. Verified-publisher allowlists, digest pinning and an internal registry stop them. Download counts can be inflated, a model card can be copied, and file size has no bearing on authenticity.",
-   "subtopic": "3.7"
+   "correct": 3,
+   "explanation": "OWASP's Data and Model Poisoning entry notes that a small number of poisoned documents can be enough to implant a backdoor whatever the dataset size, so dilution is not a defence. Poisoning can occur during pre-training as well as fine-tuning, and data poisoning does not require access to the weights.",
+   "subtopic": "3.3"
   },
   {
    "question": "A startup wants to fine-tune a commercial product on a popular public dataset. Which risk should the supply chain assessment examine that is MOST often overlooked by engineering teams?",
@@ -1452,16 +1452,16 @@ window.STUDY_DATA.domain3 = {
    "subtopic": "3.7"
   },
   {
-   "question": "A company's product depends on a hosted third-party LLM. The provider sometimes updates the model behind the same endpoint name without notice, and these updates have changed outputs. What is the BEST risk treatment?",
+   "question": "A DSPM tool flags that a copy of production customer data, including personal data, exists in an unencrypted development bucket used for model experiments. What is the BEST next step?",
    "options": [
-    "Accept the changes, because hosted models are generally improved by each update the provider makes",
-    "Switch to calling the endpoint less frequently so that fewer requests are affected by a change",
-    "Cache all model outputs permanently and stop calling the API once enough answers are stored",
-    "Pin model versions, require change notification contractually, and regression-test new versions"
+    "Restrict the bucket, notify the data owner, and assess authorization and exposure",
+    "Delete the bucket and all its contents immediately, without further investigation, to remove the risk",
+    "Enable default encryption on the bucket and close the finding as remediated",
+    "Ignore the finding, because development environments are out of scope for DSPM tooling"
    ],
-   "correct": 3,
-   "explanation": "Silent upstream changes are a supply chain risk. Version pinning, contractual change control and regression gates manage them. Updates can degrade safety or accuracy. Calling the endpoint less often does not prevent the change, and permanent caching breaks the product for new inputs.",
-   "subtopic": "3.7"
+   "correct": 0,
+   "explanation": "Contain first, then involve the accountable owner and assess whether the copy was permitted and whether a breach occurred. Deleting without investigation may destroy evidence of exposure. Enabling encryption alone leaves an unauthorized copy in place and does not assess exposure. Development copies of production data are exactly what DSPM is meant to find.",
+   "subtopic": "3.4"
   }
  ],
  "scenarios": [
@@ -1481,34 +1481,33 @@ window.STUDY_DATA.domain3 = {
    ]
   },
   {
-   "scenario": "A product analytics team wants to publish usage statistics derived from customer behaviour data. The privacy office demands a guarantee that can be stated mathematically and tuned, so that no individual's participation can be meaningfully detected from the published results.",
-   "question": "Which approach BEST satisfies the privacy office?",
+   "scenario": "Four hospitals want a shared server to add up a small set of patient counts once a month. The server is run by a company they do not trust, so the values must never be decrypted there, not even in memory.",
+   "question": "Which technique BEST fits this requirement?",
    "options": [
-    "Differential privacy with a documented privacy budget (ε) set and tracked across releases",
-    "Removing names, email addresses and other direct identifiers from the data before computing any of the aggregates",
-    "Encrypting the analytics database with customer-managed keys",
-    "Restricting the statistics to employees with a need to know"
+    "Homomorphic encryption, because the small, infrequent workload can absorb its cost",
+    "TLS between the hospitals and the server, because it protects the values on the way",
+    "Encryption at rest with customer-managed keys",
+    "Static masking of the values before they are sent"
    ],
    "correct": 0,
-   "explanation": "Differential privacy is the technique that offers a formal, tunable guarantee, and NIST SP 800-226 explains how to evaluate it, including tracking ε across multiple releases. Removing direct identifiers leaves re-identification through quasi-identifiers possible. Encryption and access restriction protect who can see data, not what the published results reveal.",
+   "explanation": "Homomorphic encryption lets the server compute on values it can never read. It is slow, but a small monthly sum makes that acceptable. TLS ends at the server, which then sees the values. Encryption at rest is removed when the data is processed. Masked values would give a wrong total.",
    "domains": [
     "domain3"
    ]
   },
   {
-   "scenario": "A company's ML pipeline signs model artifacts on the build server and verifies the signature there. The signed model is then copied to an object store and pulled by inference servers in three regions. A security review flags that nobody checks the artifact after it leaves the build server.",
-   "question": "Which additional control BEST closes this gap?",
+   "scenario": "Before fine-tuning an assistant on support transcripts, a team removes all names, phone numbers and account numbers. In testing, the assistant mentions 'the blind piano teacher in the village who called about her broadband', and colleagues recognize a real customer.",
+   "question": "What is the BEST explanation and response?",
    "options": [
-    "Re-sign the artifact monthly on the build server with a newly issued key and publish the new signature to the registry",
-    "Encrypt the object store bucket with a new key",
-    "Add the artifact's hash to the model card",
-    "Verify the signature and hash against the exact artifact bytes on each inference server at load time, and refuse to serve on failure"
+    "The redaction tool must have failed to run on this file, so run it again with the same settings",
+    "The model invented the detail, so no privacy action is needed",
+    "The transcripts were not encrypted, so encrypt them and retrain",
+    "Indirect details can still identify a person, so reduce them before training"
    ],
    "correct": 3,
-   "explanation": "Verifying at the point of use catches tampering in storage, transit or on the host after the build. NIST SP 800-218A supports generating hashes and signatures for models (task PS.2.1). Re-signing on the build server repeats the existing check. Bucket encryption protects confidentiality but does not detect modification by someone with write access. A hash in a model card is useful only if someone actually checks it at load time.",
+   "explanation": "Removing names and numbers leaves descriptions that point to one person when combined. The data has to be tested for this kind of re-identification, and rare details generalized or removed. The tool did what it was set up to do. The detail came from a real transcript. Encryption protects stored files, not what a model learns from them.",
    "domains": [
-    "domain3",
-    "domain4"
+    "domain3"
    ]
   },
   {

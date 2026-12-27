@@ -214,27 +214,27 @@ window.STUDY_DATA.domain2 = {
    "subtopic": "2.1"
   },
   {
-   "question": "Under the NIST AI RMF, maintaining an inventory of AI systems, resourced according to the organization's risk priorities, is a subcategory of which function?",
+   "question": "An AI use-case inventory was completed a year ago. Since then, several systems have changed model or purpose, and the entries are out of date. What is the BEST way to keep the inventory reliable?",
    "options": [
-    "MEASURE",
-    "GOVERN",
-    "MAP",
-    "MANAGE"
+    "Repeat the full company-wide survey every year",
+    "Make updating the entry a required step in change approval",
+    "Ask employees to report any changes they notice to the governance team",
+    "Move the inventory to a dedicated software product"
    ],
    "correct": 1,
-   "explanation": "GOVERN 1.6 calls for mechanisms to inventory AI systems. The inventory is a governance foundation that every other function relies on. MAP sets the context for each system. MEASURE assesses risks and MANAGE treats them, and both depend on knowing which systems exist.",
+   "explanation": "Entries stay current when the update is part of the process that changes the system, and review dates catch what slips through. A yearly survey is out of date soon after it ends. Voluntary reports are incomplete. A new tool holds the same old entries unless the process changes.",
    "subtopic": "2.1"
   },
   {
-   "question": "Which characteristic MOST distinguishes AI governance from traditional IT governance?",
+   "question": "An organization with an ISO/IEC 42001 management system carries out internal audits and a management review of its results. Which phase of the Plan-Do-Check-Act cycle is this?",
    "options": [
-    "Each system needs a named business owner",
-    "Access to production systems must follow least privilege",
-    "A system's behavior can change because of data or drift without any code change, so it needs continuous evaluation",
-    "Systems need formal change management, testing and approval by a change advisory board before every production release"
+    "Plan",
+    "Do",
+    "Check",
+    "Act"
    ],
    "correct": 2,
-   "explanation": "AI systems are non-deterministic and depend on data, so their behavior can shift without a code change. That is why AI governance adds continuous evaluation, drift monitoring and reassessment triggers. Change management, least privilege and named ownership are important, but they already belong to traditional IT governance and don't set AI apart.",
+   "explanation": "The Check phase evaluates performance through monitoring, internal audit and management review. Plan sets objectives and risk treatment. Do runs the planned controls. Act corrects the problems that the checks found and improves the system.",
    "subtopic": "2.1"
   },
   {
@@ -514,15 +514,15 @@ window.STUDY_DATA.domain2 = {
    "subtopic": "2.5"
   },
   {
-   "question": "What does confidential computing using a Trusted Execution Environment (TEE) PRIMARILY protect?",
+   "question": "A company ends its contract with an AI vendor that stored its prompts, embeddings and a model fine-tuned on its data. What gives the BEST assurance that the vendor no longer holds this data?",
    "options": [
-    "The model against prompt injection, because inputs are processed inside an isolated enclave that the attacker cannot reach",
-    "Data at rest on storage volumes",
-    "Data and code while in use, in hardware-isolated memory whose integrity can be verified by attestation",
-    "Data in transit between the client and the API"
+    "The vendor's current ISO/IEC 27001 certificate, which covers its data-handling processes",
+    "Confirmation that the company's user accounts have been closed",
+    "A written deletion statement that covers backups, embeddings and the fine-tuned model",
+    "A final invoice showing that the storage charges have stopped"
    ],
    "correct": 2,
-   "explanation": "TEEs protect data in use, which is the gap left by encryption at rest and in transit, and remote attestation proves what code is running. Storage encryption and TLS protect the other two states. Prompt injection is an application-level flaw that hardware isolation does not prevent.",
+   "explanation": "Data lives on in copies and in things derived from it, so the deletion duty and the proof must name them. A certificate describes the vendor's processes, not what happened to this data. Closed accounts and stopped charges show that the service ended, not that anything was deleted.",
    "subtopic": "2.5"
   },
   {
@@ -598,15 +598,15 @@ window.STUDY_DATA.domain2 = {
    "subtopic": "2.6"
   },
   {
-   "question": "Under Article 50 of the EU AI Act, who is responsible for disclosing that image, audio or video content is a deepfake?",
+   "question": "The team that built the access controls for an AI platform offers to audit them, because it knows them best. What is the BEST response?",
    "options": [
-    "The model provider, which must label every output its model generates",
-    "The deployer that generates or manipulates the content",
-    "The national market surveillance authority",
-    "The person who views the content"
+    "Accept, because knowledge of the controls matters most in an audit",
+    "Use an auditor who did not build or run the controls",
+    "Accept, if the team's manager signs the final report",
+    "Skip the audit, because the controls were tested when they were built"
    ],
    "correct": 1,
-   "explanation": "Deployers who generate or manipulate deepfake content must disclose that it is artificial. Separately, providers of generative systems must mark outputs in a machine-readable way. Viewers carry no duty. Authorities enforce the rules rather than labeling content. The provider's marking duty does not replace the deployer's disclosure.",
+   "explanation": "People who built a control are poorly placed to find its faults, so an audit needs independence. The team still helps by explaining the design and providing evidence. A manager's signature does not make the team independent. Tests at build time do not show that the controls still work today.",
    "subtopic": "2.6"
   },
   {
@@ -622,15 +622,15 @@ window.STUDY_DATA.domain2 = {
    "subtopic": "2.6"
   },
   {
-   "question": "Which metric gives the STRONGEST evidence that AI security awareness training is changing behavior?",
+   "question": "The training budget for this quarter covers only one group. A skills assessment found gaps in all four. Which group should be trained FIRST?",
    "options": [
-    "Total training hours delivered per employee, which rose 40% compared with the previous year",
-    "Average learner satisfaction scores of 4.6 out of 5",
-    "A course completion rate of 98%",
-    "A sustained drop in sensitive data detected by DLP in prompts to AI tools"
+    "Marketing staff who use an approved tool to draft social media posts",
+    "New employees who have not used any of the company's AI tools yet",
+    "Developers who are experimenting with AI in an isolated test environment",
+    "Staff who review and can override a high-risk system's decisions"
    ],
    "correct": 3,
-   "explanation": "Behavioral and outcome metrics, such as fewer sensitive-data events, show whether people act differently. Completion rates, satisfaction scores and hours delivered measure activity, not effect on risk.",
+   "explanation": "Skills gaps are ranked by risk. Reviewers of a high-risk system are the control that protects people from its errors, so a gap there does the most harm. Marketing drafts are low risk, new employees have no exposure yet, and an isolated test environment limits what a mistake can do.",
    "subtopic": "2.7"
   },
   {
@@ -656,6 +656,18 @@ window.STUDY_DATA.domain2 = {
    "correct": 2,
    "explanation": "Training should follow changes in tools and roles, and it should come before access. Waiting nine months leaves people using the tool without guidance. A vendor guide covers features, not the company's rules or risks. Training only after incidents accepts harm that could have been avoided.",
    "subtopic": "2.7"
+  },
+  {
+   "question": "An internal auditor asks a team to show that its quarterly bias tests of a hiring model were really carried out. Which evidence is BEST?",
+   "options": [
+    "Dated results showing the model version, the data and the reviewer",
+    "A statement from the team lead that all of the tests were completed on time",
+    "The written procedure that explains how each quarterly bias test should be done",
+    "A dashboard showing that the model currently meets its fairness target"
+   ],
+   "correct": 0,
+   "explanation": "An auditor needs evidence that the control operated, tied to a date, a version and a person. A statement is a claim without proof. A procedure shows what should happen, not what did. A dashboard shows today's result and says nothing about the earlier quarters.",
+   "subtopic": "2.6"
   }
  ],
  "exam": [
@@ -804,16 +816,16 @@ window.STUDY_DATA.domain2 = {
    "subtopic": "2.2"
   },
   {
-   "question": "Which bias mitigation technique is applied AFTER a model has been trained?",
+   "question": "Which training content is MOST important specifically for human-in-the-loop reviewers of high-risk AI decisions?",
    "options": [
-    "Collecting more data from under-represented groups",
-    "Adding a fairness constraint or adversarial debiasing component to the training objective so the model learns group-neutral representations",
-    "Reweighting training examples so groups are balanced",
-    "Adjusting decision thresholds separately for each group to equalize error rates"
+    "Secure coding and data-handling practices for the ML pipelines that produce the models they review",
+    "General phishing awareness",
+    "Board-level briefings on regulatory penalty exposure",
+    "Recognizing automation bias, knowing when and how to override, and escalation procedures"
    ],
    "correct": 3,
-   "explanation": "Adjusting thresholds changes how outputs are turned into decisions, so it happens after training. Reweighting and collecting more data are pre-processing steps. A fairness constraint in the objective is an in-processing technique.",
-   "subtopic": "2.2"
+   "explanation": "Reviewers' effectiveness depends on challenging AI outputs and using their override authority properly. Secure coding is for developers, regulatory exposure briefings are for executives, and phishing awareness is baseline training for everyone. None of these addresses the reviewer's oversight role.",
+   "subtopic": "2.7"
   },
   {
    "question": "A provider of a high-risk AI system wants to collect applicants' ethnicity so it can test the model for bias. The privacy team objects that ethnicity is special-category data under the GDPR. Which approach is MOST appropriate?",
@@ -1044,16 +1056,16 @@ window.STUDY_DATA.domain2 = {
    "subtopic": "2.4"
   },
   {
-   "question": "In US fair use analysis of AI training on copyrighted works, which factor considers whether the AI's outputs could replace the original works in their market?",
+   "question": "Which indicator BEST suggests that an organization is building a risk-aware AI culture?",
    "options": [
-    "The nature of the copyrighted work",
-    "The effect of the use on the potential market for, or value of, the copyrighted work",
-    "The amount and substantiality of the portion used",
-    "The purpose and character of the use, including whether it is commercial and whether it is transformative"
+    "Rising voluntary reports of AI near-misses and mistakes, with fewer of them becoming serious incidents",
+    "Higher average scores on the end-of-course quiz",
+    "Fewer AI incidents reported overall in the first quarter after training, compared with the same quarter of the previous year",
+    "100% completion of the annual AI awareness module"
    ],
-   "correct": 1,
-   "explanation": "The fourth factor, effect on the market, looks at market substitution and harm. The first factor asks whether the use is transformative or commercial. The second considers whether the work is creative or factual. The third looks at how much was used. All four are weighed together.",
-   "subtopic": "2.4"
+   "correct": 0,
+   "explanation": "A culture where people report without fear of blame shows up as more early reporting and fewer serious outcomes. Completion and quiz scores measure participation and short-term recall. A sudden drop in reports can mean under-reporting rather than lower risk.",
+   "subtopic": "2.7"
   },
   {
    "question": "Developers report that an AI coding assistant sometimes produces long passages identical to code under restrictive open-source licenses. Which control BEST reduces the organization's IP exposure?",
@@ -1296,28 +1308,28 @@ window.STUDY_DATA.domain2 = {
    "subtopic": "2.7"
   },
   {
-   "question": "Which training content is MOST important specifically for human-in-the-loop reviewers of high-risk AI decisions?",
+   "question": "Which bias mitigation technique is applied AFTER a model has been trained?",
    "options": [
-    "Secure coding and data-handling practices for the ML pipelines that produce the models they review",
-    "General phishing awareness",
-    "Board-level briefings on regulatory penalty exposure",
-    "Recognizing automation bias, knowing when and how to override, and escalation procedures"
+    "Collecting more data from under-represented groups",
+    "Adding a fairness constraint or adversarial debiasing component to the training objective so the model learns group-neutral representations",
+    "Reweighting training examples so groups are balanced",
+    "Adjusting decision thresholds separately for each group to equalize error rates"
    ],
    "correct": 3,
-   "explanation": "Reviewers' effectiveness depends on challenging AI outputs and using their override authority properly. Secure coding is for developers, regulatory exposure briefings are for executives, and phishing awareness is baseline training for everyone. None of these addresses the reviewer's oversight role.",
-   "subtopic": "2.7"
+   "explanation": "Adjusting thresholds changes how outputs are turned into decisions, so it happens after training. Reweighting and collecting more data are pre-processing steps. A fairness constraint in the objective is an in-processing technique.",
+   "subtopic": "2.2"
   },
   {
-   "question": "Which indicator BEST suggests that an organization is building a risk-aware AI culture?",
+   "question": "In US fair use analysis of AI training on copyrighted works, which factor considers whether the AI's outputs could replace the original works in their market?",
    "options": [
-    "Rising voluntary reports of AI near-misses and mistakes, with fewer of them becoming serious incidents",
-    "Higher average scores on the end-of-course quiz",
-    "Fewer AI incidents reported overall in the first quarter after training, compared with the same quarter of the previous year",
-    "100% completion of the annual AI awareness module"
+    "The nature of the copyrighted work",
+    "The effect of the use on the potential market for, or value of, the copyrighted work",
+    "The amount and substantiality of the portion used",
+    "The purpose and character of the use, including whether it is commercial and whether it is transformative"
    ],
-   "correct": 0,
-   "explanation": "A culture where people report without fear of blame shows up as more early reporting and fewer serious outcomes. Completion and quiz scores measure participation and short-term recall. A sudden drop in reports can mean under-reporting rather than lower risk.",
-   "subtopic": "2.7"
+   "correct": 1,
+   "explanation": "The fourth factor, effect on the market, looks at market substitution and harm. The first factor asks whether the use is transformative or commercial. The second considers whether the work is creative or factual. The third looks at how much was used. All four are weighed together.",
+   "subtopic": "2.4"
   },
   {
    "question": "After a voice-cloning fraud attempt that impersonated the CFO, the finance team completes training on verifying payment requests. Which method BEST measures whether the training worked?",
@@ -1334,15 +1346,15 @@ window.STUDY_DATA.domain2 = {
  ],
  "scenarios": [
   {
-   "scenario": "A lending company is about to deploy a credit-scoring model, bought from a specialist vendor, to decide consumer loan applications from EU residents. The compliance team asks how the system is classified under the EU AI Act and who must complete the conformity assessment.",
-   "question": "Which answer is MOST accurate?",
+   "scenario": "An internal audit finds three AI tools running under exceptions that have expired. The teams involved reply by email that the matter is resolved, and the audit is closed. Six months later, the next audit finds the same three tools running with the same expired exceptions.",
+   "question": "What was MOST clearly missing from how the first audit's findings were handled?",
    "options": [
-    "Prohibited, because the AI Act bans automated credit decisions",
-    "High-risk; the vendor, as provider, performs the conformity assessment, while the lender as deployer must apply human oversight, monitor the system and complete a fundamental rights impact assessment",
-    "High-risk; the lender must perform the conformity assessment because it makes the lending decisions and is therefore treated as the provider within its own business",
-    "Limited risk; only transparency notices to applicants are required"
+    "A larger audit team with more technical knowledge of AI",
+    "A named owner, a due date and a check that the fix worked",
+    "A stricter penalty for teams that use unapproved tools",
+    "A certificate from an external auditor"
    ],
-   "explanation": "Creditworthiness assessment of natural persons is an Annex III high-risk use. Conformity assessment is the provider's duty, and the deployer has its own obligations, including a fundamental rights impact assessment for credit scoring under Article 27. The lender would only take on the provider's role if it rebranded or substantially modified the system. Credit scoring carries more than transparency duties, and it is not prohibited.",
+   "explanation": "A finding is closed when someone checks that the fix works, not when a team says it is done. An owner and a due date make that check possible. More auditors would find the same issue again. Penalties do not show whether a fix is in place. An external certificate does not replace follow-up on internal findings.",
    "domains": [
     "domain2"
    ],

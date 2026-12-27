@@ -406,15 +406,15 @@ window.STUDY_DATA.domain6 = {
    "subtopic": "6.3"
   },
   {
-   "question": "Where should the integrity of a signed model artifact be verified to give the strongest protection against tampering?",
+   "question": "A company fine-tuned a vendor's base model and wants to take the resulting weights to another host when the contract ends. What should it check FIRST?",
    "options": [
-    "At the point of use, when the serving system loads the artifact",
-    "During the annual supplier audit",
-    "When the artifact is first downloaded to the developer's laptop",
-    "Only at build time, when the signature is created"
+    "The contract and the base model's license",
+    "Whether the new host offers the same type of GPU at a lower price",
+    "Whether the weights can be compressed to shorten the transfer",
+    "The vendor's marketing material on how easy it is to export a model"
    ],
    "correct": 0,
-   "explanation": "Verifying at load time catches any modification made between build, storage and deployment. Checking only at build time or at download leaves later tampering undetected. An annual audit is far too infrequent to protect individual deployments.",
+   "explanation": "Paying for fine-tuning does not automatically give ownership of the result. The contract and the base model's license set the rights to export and reuse the weights. Hardware, price and file size matter only once the move is allowed. Marketing material is not a commitment.",
    "subtopic": "6.3"
   },
   {
@@ -454,15 +454,15 @@ window.STUDY_DATA.domain6 = {
    "subtopic": "6.4"
   },
   {
-   "question": "Which statement about AI-assisted red-teaming tools such as PyRIT or garak is MOST accurate?",
+   "question": "A company built its own model and has two weeks to find as many of its weaknesses as possible. Which testing approach BEST fits?",
    "options": [
-    "They replace the need for rules of engagement and scoping because they run automatically and are non-destructive",
-    "They generate and score attack variants at scale, but their LLM judges err, so humans must check samples",
-    "They certify that a model is free of prompt injection whenever a full scan produces no findings",
-    "They work only against open-weight models whose parameters can be loaded and inspected locally"
+    "Black-box, because it copies the view of an outsider",
+    "White-box, because full access lets testers find more",
+    "Black-box, because testers must not see the training data",
+    "Gray-box, because it is always the most thorough of the three methods"
    ],
    "correct": 1,
-   "explanation": "Automated tools add breadth and speed, but scoring by LLM judges produces false positives and false negatives, so human review stays necessary. Zero findings is not proof of safety. Automation does not remove the need for authorization and scope. These tools generally test through APIs, not only local weights.",
+   "explanation": "With full access to the weights, architecture and prompts, testers can aim their attacks instead of guessing, so white-box testing usually finds more in a fixed time. Black-box testing answers a different question: what an outsider could do. The company owns the model, so it can grant access safely. Gray-box testing sits between the two.",
    "subtopic": "6.4"
   },
   {
@@ -490,15 +490,15 @@ window.STUDY_DATA.domain6 = {
    "subtopic": "6.4"
   },
   {
-   "question": "A user reports that the company chatbot cited a court case that does not exist. No adversarial input was involved. How should this finding be classified?",
+   "question": "Three testers report the same prompt injection weakness: one through chat, one through email and one through a file upload. How should this be recorded?",
    "options": [
-    "As a model limitation (hallucination), handled through quality controls, grounding and user warnings",
-    "As a data poisoning incident in the training set",
-    "As a critical security vulnerability requiring an emergency patch",
-    "As a prompt injection incident"
+    "As one root cause with three entry points",
+    "As three unrelated findings, each with its own severity and owner",
+    "As one finding for the chat only, because it was reported first",
+    "As a model limitation, because it appears in several places"
    ],
    "correct": 0,
-   "explanation": "Fabricated content without an adversary is a reliability limitation of generative models. It calls for grounding, citation checks and human oversight, not the vulnerability process. Nothing suggests injection or poisoning. It could become a security issue only if an attacker could exploit it.",
+   "explanation": "One weakness reached by three routes needs one fix at the root, and every route must be tested afterwards. Three separate findings can lead to three partial fixes and a false count. Keeping only the first report leaves two routes untested. An attacker can exploit it on purpose, so it is a vulnerability, not a limitation.",
    "subtopic": "6.5"
   },
   {
@@ -526,15 +526,15 @@ window.STUDY_DATA.domain6 = {
    "subtopic": "6.5"
   },
   {
-   "question": "Which item is MOST essential in the evidence package for a prompt injection finding against an LLM application?",
+   "question": "A tester shows that a prompt makes an assistant reveal customer data. The test ran on a copy with the guardrails switched off. What must the report state?",
    "options": [
-    "A single screenshot of the final malicious output, cropped to remove any unrelated content",
-    "A summary of the attack written from memory by the tester after the engagement has finished",
-    "Exact model and prompt versions, full transcripts, decoding settings, and trials vs. successes",
-    "The tester's written opinion of the vendor's overall security maturity and development practices"
+    "That production is exposed to the same attack at the same severity",
+    "Nothing about the setup, because the result speaks for itself",
+    "The configuration tested, including the disabled guardrails",
+    "That the finding is invalid and should be left out of the report"
    ],
    "correct": 2,
-   "explanation": "Reproducibility needs the exact versions, configuration, complete transcripts and trial statistics, because model behavior varies and changes between versions. Summaries from memory and single screenshots cannot be reproduced. Opinions are not evidence.",
+   "explanation": "Readers can only judge a finding if they know the conditions. The result shows what the model can do without protection, and a second test with the guardrails on shows the real exposure. Claiming production is exposed goes beyond the evidence. Leaving out the setup misleads readers. The finding still has value, because guardrails can fail.",
    "subtopic": "6.5"
   },
   {
@@ -586,15 +586,15 @@ window.STUDY_DATA.domain6 = {
    "subtopic": "6.6"
   },
   {
-   "question": "Which mitigation MOST directly limits the damage if an LLM-powered agent is successfully hijacked into running attacker-supplied code?",
+   "question": "To counter evasion attacks, a team adds a step that smooths each image before it reaches the classifier. What should be tested before release?",
    "options": [
-    "Executing generated code and tools in an isolated, egress-restricted sandbox with least-privilege credentials",
-    "Increasing the model's temperature to make its behavior less predictable",
-    "Adding a warning in the system prompt not to run malicious code",
-    "Watermarking the agent's outputs"
+    "Accuracy on normal images, and attacks adapted to the smoothing",
+    "Only the attack images that the team used to find the original weakness",
+    "Whether the smoothing step can be kept secret from customers",
+    "Whether the model's weights are still the same size"
    ],
    "correct": 0,
-   "explanation": "Sandboxing contains the blast radius even when other defenses fail. A system prompt warning is bypassable by the same injection. Watermarking concerns content provenance, not execution. Changing temperature affects randomness, not security.",
+   "explanation": "Smoothing removes some adversarial changes, but it can also remove real detail, and an attacker who knows about it can adapt. Both effects have to be measured. Testing only the old attack images shows that one attack is blocked. Secrecy is not a dependable defense. The step runs before the model, so the weights do not change.",
    "subtopic": "6.6"
   },
   {
@@ -622,27 +622,27 @@ window.STUDY_DATA.domain6 = {
    "subtopic": "6.6"
   },
   {
-   "question": "After a model provider pushes a new model version, what is the BEST way to confirm that previously mitigated prompt injection findings have not returned?",
+   "question": "A weakness in an AI service cannot be fully fixed. Which action is an example of TRANSFERRING part of the risk?",
    "options": [
-    "Review the provider's latest SOC 2 Type II report for any exceptions related to model changes",
-    "Wait for user reports in production, because real-world use is the most realistic test",
-    "Rely on the provider's release notes, which state that the new version has improved safety and robustness",
-    "Rerun the automated regression suite built from earlier findings against the new version before promoting it"
+    "Switching the service off and going back to the manual process",
+    "Adding human approval for every high-impact action",
+    "Recording the weakness and continuing to use the service",
+    "Taking out insurance that covers losses caused by the service"
    ],
    "correct": 3,
-   "explanation": "Regression tests built from past findings show whether fixes still hold on the new model. Release notes are claims, not tests. Waiting for users makes them the detection mechanism. A SOC 2 report says nothing about this behavior.",
+   "explanation": "Transfer moves part of the financial loss to another party, through insurance or contract terms. The organization still answers to its customers and regulators. Switching the service off avoids the risk. Human approval reduces it. Continuing with the weakness on record is acceptance, which needs the risk owner's decision.",
    "subtopic": "6.6"
   },
   {
-   "question": "Which activity BEST represents continuous monitoring for residual AI risk after mitigations are in place?",
+   "question": "A new filter cuts the success rate of an injection attack from 20% to 4%. How should the team describe this to the risk owner?",
    "options": [
-    "Disabling detailed logging once the risk is accepted, to reduce storage costs and privacy exposure",
-    "Repeating the initial risk assessment only when the model is retired from service",
-    "Archiving the final red-team report and risk acceptance in the compliance repository for the required retention period",
-    "Tracking block rates, anomalous queries, spend spikes and new threat intel against re-assessment triggers"
+    "As fixed, because the rate is now below 5%",
+    "As failed, because the attack still works some of the time",
+    "As a technical detail for the engineering team that the risk owner does not need",
+    "As reduced but not removed, with the remaining rate and impact"
    ],
    "correct": 3,
-   "explanation": "Residual risk changes as attackers adapt and models change, so it needs ongoing telemetry and threat intelligence with defined triggers. Assessing only at retirement is far too late. Archiving a report does nothing to monitor. Disabling logging removes visibility into the remaining risk.",
+   "explanation": "The remaining 4% is residual risk, and the risk owner decides whether it is within appetite. For that, the owner needs the rate and what a successful attack could do. There is no general limit below which an attack counts as fixed. A large reduction is not a failure. Leaving the owner out removes the decision from the person who is accountable.",
    "subtopic": "6.6"
   },
   {
@@ -708,15 +708,15 @@ window.STUDY_DATA.domain6 = {
    "subtopic": "6.1"
   },
   {
-   "question": "A malware detection vendor finds that attackers append benign-looking byte sequences to malicious files so its ML classifier labels them clean. The model itself is unchanged. Which attack class is this?",
+   "question": "Which insider is BEST placed to poison a supervised model without touching any code or infrastructure?",
    "options": [
-    "Model inversion",
-    "Training data poisoning",
-    "Backdoor insertion",
-    "Evasion at inference time"
+    "A help desk agent who resets passwords for the data science team",
+    "A sales manager who presents the model's results to customers",
+    "A network engineer who maintains the firewall in front of the API",
+    "A contracted labeler who prepares the training set"
    ],
    "correct": 3,
-   "explanation": "Modifying inputs at inference so that an unchanged model misclassifies them is evasion. Poisoning and backdoors change the model through its training data. Inversion is a privacy attack that reconstructs training data.",
+   "explanation": "Labels teach a supervised model what is correct, so a labeler can change its behavior just by doing the assigned task wrongly. Double labeling and sample audits reduce this risk. The help desk agent and network engineer would need further steps to reach the training data. The sales manager only sees results.",
    "subtopic": "6.1"
   },
   {
@@ -1008,15 +1008,15 @@ window.STUDY_DATA.domain6 = {
    "subtopic": "6.3"
   },
   {
-   "question": "A vendor's rebuilt inference container passes all functional tests, but its image digest differs from the digest recorded in the vendor's signed release attestation. What is the BEST action?",
+   "question": "A hosted AI vendor tells its customers that a new sub-processor will handle their prompts from next month. What is the BEST response?",
    "options": [
-    "Deploy it, because the functional tests show it behaves exactly like the previous version",
-    "Update the attestation record to the new digest so that future verification succeeds",
-    "Block deployment and investigate the mismatch with the vendor before use",
-    "Deploy it to a small canary group first and monitor closely for anomalous behavior"
+    "Accept the change, because the contract is with the vendor and not the sub-processor",
+    "End the contract at once, because sub-processors are never acceptable",
+    "Assess the sub-processor and confirm the data terms bind it",
+    "Wait until the change is live and review the next annual SOC 2 report"
    ],
    "correct": 2,
-   "explanation": "A digest mismatch means the artifact is not the one attested. That could be tampering or a silent substitution, and functional tests cannot rule that out. A canary still runs an unverified artifact in production. Rewriting the attestation defeats the control.",
+   "explanation": "The new party will see the same data, so its security, location and use of the data need review, and the vendor's duties must be passed on to it. The contract alone gives no view of the new party. Using sub-processors is normal and not a reason to leave. Waiting for the annual report means the data has already moved.",
    "subtopic": "6.3"
   },
   {
@@ -1366,16 +1366,16 @@ window.STUDY_DATA.domain6 = {
    ]
   },
   {
-   "scenario": "During red teaming, testers craft small pixel-level perturbations using gradients from an open-source image classifier with a similar architecture. When the perturbed images are submitted to the production classifier, it misclassifies them, even though the testers never had access to its weights.",
-   "question": "Which adversarial technique is being demonstrated?",
+   "scenario": "A bank is replacing the model behind its fee assistant. The old and new versions quote fees differently, so all customers must move to the new version at the same moment. If something goes wrong, the bank must be able to go back within minutes.",
+   "question": "Which release method BEST fits these needs?",
    "options": [
-    "Model inversion",
-    "A transfer-based evasion attack",
-    "Training data poisoning",
-    "Model extraction"
+    "Canary deployment",
+    "Blue-green deployment",
+    "Shadow deployment",
+    "Release by region over several weeks"
    ],
    "correct": 1,
-   "explanation": "Adversarial examples crafted on a surrogate model often transfer to a different target model, which enables evasion without white-box access. Model inversion reconstructs training data, poisoning corrupts training, and extraction replicates a model from queries. None of those fits inputs that cause misclassification at inference time.",
+   "explanation": "Blue-green keeps two full environments, moves all traffic at once and returns to the old one just as quickly. A canary and a release by region would both have two versions answering customers at the same time. A shadow deployment never shows its answers to users, so it tests a model but does not release it.",
    "domains": [
     "domain6"
    ]
@@ -1397,16 +1397,16 @@ window.STUDY_DATA.domain6 = {
    ]
   },
   {
-   "scenario": "An AI web-research agent visits a site that inspects the User-Agent header. AI crawlers and agents receive fabricated content containing hidden instructions, while ordinary browsers and URL scanners receive an accurate, harmless page.",
-   "question": "In MITRE ATLAS terms, which technique is the website using?",
+   "scenario": "An MLOps engineer who is about to leave the company replaces the weights of a production pricing model late one evening. The engineer's access was approved for the job, no alarm was raised, and the changed model served customers for four days.",
+   "question": "Which control would BEST have prevented the change from reaching production?",
    "options": [
-    "Training Data Poisoning",
-    "LLM Jailbreak",
-    "AI Targeted Cloaking",
-    "Spamming AI System with Chaff Data"
+    "A stronger password policy for all engineers",
+    "A yearly background check for technical staff",
+    "Approval by a second person for every change to production models",
+    "Encryption of the model files in the registry"
    ],
    "correct": 2,
-   "explanation": "AI Targeted Cloaking serves malicious or misleading content only to AI clients, which hides the payload from human review and security scanners, often to deliver a prompt injection. Training data poisoning targets training sets. Jailbreaks bypass a model's safety behavior through prompts. Chaff spamming floods a system with junk to waste analyst time.",
+   "explanation": "The engineer's access was valid, so the control has to stop one person from acting alone. A second approver does that. A strong password does not limit someone who is allowed in. A yearly check says little about what happens tonight. Encryption is transparent to a user with valid access to the registry.",
    "domains": [
     "domain6"
    ]
@@ -1428,19 +1428,18 @@ window.STUDY_DATA.domain6 = {
    ]
   },
   {
-   "scenario": "During a security assessment, testers send tens of thousands of systematic queries to your public prediction API and use the returned confidence scores to train a substitute model that closely mimics your proprietary model. They then use it to develop attacks offline.",
-   "question": "Which attack is being conducted, and which control MOST directly raises its cost?",
+   "scenario": "A serious flaw is announced in one version of a GPU driver. The company's AI Bill of Materials lists every model, dataset and software library, but nobody can say which models run on servers with the affected driver.",
+   "question": "What should the company change?",
    "options": [
-    "Membership inference; apply differential privacy during training",
-    "Model extraction; enforce per-client query quotas and reduce output detail such as raw confidence scores",
-    "Data poisoning; validate and sanitize training data",
-    "Evasion; adversarially train the production model"
+    "Stop all work that uses GPUs until the vendor has released a fixed driver",
+    "Extend the AIBOM to accelerators, firmware and driver versions",
+    "Replace the AIBOM with a list of cloud invoices",
+    "Ask each data scientist to remember which server they used"
    ],
    "correct": 1,
-   "explanation": "Building a functional copy from query responses is model extraction (ATLAS: Replicate AI Model Behavior). Rate limiting, query monitoring and returning labels instead of detailed scores make it slower and costlier. Membership inference asks whether a specific record was in the training data. Poisoning targets training. Adversarial training addresses evasion, not theft.",
+   "explanation": "An AIBOM should cover hardware dependencies as well as software, models and data, because a driver or firmware flaw affects every model that runs on it. Stopping all GPU work is out of proportion before the exposure is known. Invoices do not show driver versions. Memory is not a reliable inventory.",
    "domains": [
-    "domain6",
-    "domain3"
+    "domain6"
    ]
   },
   {
