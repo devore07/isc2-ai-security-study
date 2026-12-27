@@ -57,6 +57,19 @@ module.exports = function createAuth(dataDir) {
         writeJson(usersFile, { ...users, [name]: { ...users[name], ...credentials } });
     }
 
+    // The account of someone the OpenID Connect provider vouched for, created the first time.
+    // Matched on the provider's permanent ID, never on the name, so nobody can take over an account.
+    function oidcUser({ identity, name: rawName }) {
+        const users = readUsers();
+        const known = Object.keys(users).find(name => users[name].oidc === identity);
+        if (known) return { id: users[known].id, name: known };
+        const name = String(rawName || '').toLowerCase().replace(/[^a-z0-9._-]/g, '-').replace(/^[^a-z0-9]+/, '').slice(0, 32) || 'user';
+        if (Object.hasOwn(users, name)) throw new AuthError(409, 'That username is taken.');
+        const user = { id: crypto.randomUUID(), oidc: identity };
+        writeJson(usersFile, { ...users, [name]: user });
+        return { id: user.id, name };
+    }
+
     // ---- First account ----
     // The code is printed in the server log, so only whoever runs it can claim it
 
@@ -103,7 +116,7 @@ module.exports = function createAuth(dataDir) {
         const user = Object.hasOwn(users, name) ? users[name] : null;
         const given = await hashPassword(String(password || '').slice(0, 256), user?.salt || '00'.repeat(16));
         const ok = crypto.timingSafeEqual(Buffer.from(given.hash, 'hex'), Buffer.from(user?.hash || '00'.repeat(32), 'hex'));
-        if (!user || !ok) throw new AuthError(401, 'Wrong username or password.');
+        if (!user?.hash || !ok) throw new AuthError(401, 'Wrong username or password.');
         failures.delete(key);
         failures.set('*', (failures.get('*') || []).slice(0, -1));
         return { id: user.id, name };
@@ -111,13 +124,16 @@ module.exports = function createAuth(dataDir) {
 
     // ---- Sessions ----
 
-    const cookieToken = req => (req.headers.cookie || '').split(';').map(c => c.trim())
-        .find(c => c.startsWith(COOKIE + '='))?.slice(COOKIE.length + 1);
+    const readCookie = (req, name) => (req.headers.cookie || '').split(';').map(c => c.trim())
+        .find(c => c.startsWith(name + '='))?.slice(name.length + 1);
 
-    function setCookie(req, res, token, maxAge) {
+    function setCookie(req, res, name, value, maxAge) {
         const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-        res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`);
+        res.appendHeader('Set-Cookie', `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`);
     }
+
+    // Accounts from the provider have no password hash unless one is set later
+    const fingerprintOf = user => (user.hash || user.id).slice(0, 16);
 
     function saveSessions(next) {
         const live = Object.entries(next).filter(([, s]) => Date.now() - s.used < SESSION_DAYS * DAY);
@@ -127,32 +143,32 @@ module.exports = function createAuth(dataDir) {
 
     function startSession(req, res, user) {
         const token = crypto.randomBytes(32).toString('base64url');
-        const fingerprint = readUsers()[user.name].hash.slice(0, 16);
+        const fingerprint = fingerprintOf(readUsers()[user.name]);
         saveSessions({ ...sessions, [sha256(token)]: { name: user.name, id: user.id, fingerprint, used: Date.now() } });
-        setCookie(req, res, token, SESSION_DAYS * DAY / 1000);
+        setCookie(req, res, COOKIE, token, SESSION_DAYS * DAY / 1000);
     }
 
     function currentUser(req, res) {
-        const token = cookieToken(req);
+        const token = readCookie(req, COOKIE);
         if (!token) return null;
         const id = sha256(token);
         const session = Object.hasOwn(sessions, id) ? sessions[id] : null;
         if (!session || Date.now() - session.used >= SESSION_DAYS * DAY) return null;
         const users = readUsers();
         const user = Object.hasOwn(users, session.name) ? users[session.name] : null;
-        if (!user || user.id !== session.id || user.hash.slice(0, 16) !== session.fingerprint) return null;
+        if (!user || user.id !== session.id || fingerprintOf(user) !== session.fingerprint) return null;
         if (Date.now() - session.used > DAY) { // renew at most once a day
             saveSessions({ ...sessions, [id]: { ...session, used: Date.now() } });
-            setCookie(req, res, token, SESSION_DAYS * DAY / 1000);
+            setCookie(req, res, COOKIE, token, SESSION_DAYS * DAY / 1000);
         }
         return { id: user.id, name: session.name };
     }
 
     function endSession(req, res) {
-        const { [sha256(cookieToken(req) || '')]: ended, ...rest } = sessions;
+        const { [sha256(readCookie(req, COOKIE) || '')]: ended, ...rest } = sessions;
         if (ended) saveSessions(rest);
-        setCookie(req, res, '', 0);
+        setCookie(req, res, COOKIE, '', 0);
     }
 
-    return { addUser, setPassword, setup, needsSetup, setupCode, login, startSession, currentUser, endSession };
+    return { addUser, setPassword, oidcUser, setup, needsSetup, setupCode, login, startSession, currentUser, endSession, readCookie, setCookie };
 };

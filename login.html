@@ -11,6 +11,11 @@
         <div class="nav-brand">AI Security <em>Study Hub</em></div>
         <h1 id="login-title">Sign in</h1>
         <p id="login-help">Your reading place, highlights and scores are saved to your account.</p>
+        <p id="login-error" role="alert"></p>
+        <div id="sso" hidden>
+            <a class="start-exam-btn" id="sso-link" href="api/oidc/login"></a>
+            <p>Or use a password:</p>
+        </div>
         <form id="login-form">
             <label id="code-field" hidden>Setup code
                 <input type="text" name="code" autocomplete="off" autocapitalize="none" spellcheck="false">
@@ -21,7 +26,6 @@
             <label>Password
                 <input type="password" name="password" autocomplete="current-password" required maxlength="256">
             </label>
-            <p id="login-error" role="alert"></p>
             <button type="submit" class="start-exam-btn" id="login-submit">Sign in</button>
         </form>
     </main>

@@ -3793,3 +3793,6 @@ body.dark-mode { --highlight: #4A4020; }
 .login-page #login-error { color: var(--danger); margin: 0; }
 .login-page #login-error:empty { display: none; }
 .login-page .start-exam-btn { width: 100%; margin: 0; }
+.login-page #sso { margin-top: 1.5rem; }
+.login-page #sso .start-exam-btn { display: block; box-sizing: border-box; text-align: center; text-decoration: none; }
+.login-page #sso p { margin: 1.5rem 0 0; }

@@ -95,6 +95,8 @@ test('refuses unknown keys, other content types and bad bodies', async () => {
 test('serves the site and nothing else', async () => {
     assert.equal((await fetch(URL_BASE + '/')).status, 200);
     assert.equal((await fetch(URL_BASE + '/login.html')).status, 200);
+    assert.equal((await (await fetch(URL_BASE + '/api/session')).json()).sso, null);
+    assert.equal((await fetch(URL_BASE + '/api/oidc/login')).status, 401);
     for (const p of ['/server/server.js', '/data/users.json', '/users.json', '/js/%2e%2e/README.md', '/.git/config']) {
         assert.equal((await fetch(URL_BASE + p)).status, 404, p);
     }

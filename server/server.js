@@ -1,10 +1,12 @@
 // Self-hosted server for the study hub: serves the static site and stores each
 // account's progress in JSON files. No dependencies beyond Node itself.
 //
-//   GET  /api/session      -> { user, setup }   setup is true until there is an account
+//   GET  /api/session      -> { user, setup, sso }   setup is true until there is an account;
+//                             sso is the OpenID Connect provider's name, or null
 //   POST /api/setup        <- { code, name, password }
 //   POST /api/login        <- { name, password }
 //   POST /api/logout       <- {}
+//   GET  /api/oidc/login   -> 302 to the OpenID Connect provider, which returns to /api/oidc/callback
 //   GET  /api/state        -> { user, keys: { name: { rev, value } } }
 //   PUT  /api/state/:name  <- { baseRev, value }   (value null = cleared)
 //                          -> 200 { rev } or 409 { rev, value } if another device wrote first
@@ -17,6 +19,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const createAuth = require('./auth');
+const createOidc = require('./oidc');
 const { readJson, writeJson } = require('./files');
 
 const PORT = Number(process.env.PORT) || 8080;
@@ -40,6 +43,8 @@ const TYPES = {
 
 fs.mkdirSync(path.join(DATA_DIR, 'state'), { recursive: true });
 const auth = createAuth(DATA_DIR);
+const oidc = createOidc(process.env);
+const OIDC_COOKIE = 'study_oidc'; // the sign-in under way in this browser
 
 const stateFile = user => path.join(DATA_DIR, 'state', user.id + '.json');
 const readState = user => readJson(stateFile(user), {});
@@ -83,10 +88,34 @@ async function putState(req, res, user, key) {
     sendJson(res, 200, { rev: current.rev + 1 });
 }
 
+function redirect(res, location) {
+    res.writeHead(302, { Location: location, 'Cache-Control': 'no-store' });
+    res.end();
+}
+
+async function handleOidc(req, res, route) {
+    try {
+        if (route === 'GET /api/oidc/login') {
+            const { url, pending } = await oidc.start();
+            auth.setCookie(req, res, OIDC_COOKIE, pending, 600);
+            return redirect(res, url);
+        }
+        const pending = auth.readCookie(req, OIDC_COOKIE);
+        auth.setCookie(req, res, OIDC_COOKIE, '', 0);
+        const person = await oidc.finish(new URL(req.url, 'http://localhost').searchParams, pending);
+        auth.startSession(req, res, auth.oidcUser(person));
+        redirect(res, '/');
+    } catch (e) {
+        console.error('OpenID Connect sign-in failed:', e.message, e.cause?.message || '');
+        redirect(res, '/login.html?error=' + (e.status === 409 ? 'taken' : 'sso'));
+    }
+}
+
 async function handleApi(req, res, route) {
     if (route === 'GET /api/session') {
-        return sendJson(res, 200, { user: auth.currentUser(req, res)?.name || null, setup: auth.needsSetup() });
+        return sendJson(res, 200, { user: auth.currentUser(req, res)?.name || null, setup: auth.needsSetup(), sso: oidc?.name || null });
     }
+    if (oidc && (route === 'GET /api/oidc/login' || route === 'GET /api/oidc/callback')) return handleOidc(req, res, route);
     if (route === 'POST /api/setup' || route === 'POST /api/login') {
         const { code, name, password } = await readBody(req, 4096);
         const user = route.endsWith('setup') ? await auth.setup(code, name, password) : await auth.login(name, password);

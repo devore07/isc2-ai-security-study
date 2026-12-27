@@ -39,6 +39,23 @@ docker compose exec study-hub node server.js add-user NAME
 docker compose exec study-hub node server.js set-password NAME
 ```
 
+### Sign in with OpenID Connect (optional)
+
+To use an account from your own identity provider, register this site there as a **public client with PKCE** (no client secret), with the callback `https://<your study site>/api/oidc/callback`. Then set these in `.env` and run `docker compose up -d`:
+
+```sh
+OIDC_ISSUER=https://id.example.com
+OIDC_CLIENT_ID=your-client-id
+OIDC_REDIRECT_URI=https://study.example.com/api/oidc/callback
+OIDC_NAME=Example ID
+```
+
+- `OIDC_ISSUER` must match the provider's own issuer address exactly, including any trailing slash. `OIDC_NAME` is the text on the button.
+- The first sign-in creates the account, with no setup code. **Everyone the provider lets through gets one**, so limit who may use the client there.
+- An existing password account is not linked. If its username matches, the provider sign-in is refused.
+- Password sign-in keeps working. To give a provider account a fallback password, use `set-password` above.
+- Removing someone at the provider stops new sign-ins, but not a device that is already signed in.
+
 ## Good to know
 
 - **Use HTTPS.** Over plain HTTP your password crosses the network unencrypted, and browsers disable offline use and app install. Put it behind your reverse proxy, which must send `X-Forwarded-Proto` (Nginx Proxy Manager does), and prefer LAN or Tailscale access over the open internet.
