@@ -1922,6 +1922,7 @@ function normalizeSearch(text) {
 // Text of an element with spaces between table cells, list items and paragraphs
 function blockText(el) {
     const copy = el.cloneNode(true);
+    copy.querySelectorAll('svg').forEach(drawing => drawing.remove()); // the caption carries the meaning
     copy.querySelectorAll('td, th, li, p, div, h3, h4').forEach(block => block.append(' '));
     return copy.textContent;
 }
