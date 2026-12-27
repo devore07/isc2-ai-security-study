@@ -634,15 +634,15 @@ window.STUDY_DATA.domain1 = {
    "subtopic": "1.7"
   },
   {
-   "question": "A security team wants to use AI to help prioritize thousands of open vulnerability findings. Which approach provides the MOST value?",
+   "question": "An LLM summarizes a 40-page threat report and states that the campaign targets a VPN product the company uses. What should the analyst do BEFORE raising the priority of related alerts?",
    "options": [
-    "AI-enriched ranking by exploitability and asset context, validated by analysts",
-    "Rank findings by CVSS base score alone, since it is standardized",
-    "Let the AI system automatically patch every finding it rates as critical, without waiting for a change window",
-    "Ignore all findings the AI rates below high severity"
+    "Ask the same LLM to rate how confident it is in the summary",
+    "Raise the priority at once and notify the VPN team, because speed matters most in threat analysis",
+    "Discard the summary, because LLM output cannot be used in security work",
+    "Check the claim against the original report and the company's asset inventory"
    ],
-   "correct": 0,
-   "explanation": "AI adds the most value by bringing in context (exploit availability, business criticality, internet exposure) while people validate its output. CVSS base scores leave out environmental context. Unreviewed automated patching risks outages and acting on mistakes. Ignoring lower ratings outright trusts AI output without checks.",
+   "correct": 3,
+   "explanation": "An AI summary is a useful lead, but it can contain invented or misread details. Checking the source report and whether the product is really in use takes minutes and prevents effort on a false lead. A model's own confidence rating is not evidence. Acting without checking and refusing all AI help are both poor extremes.",
    "subtopic": "1.7"
   }
  ],

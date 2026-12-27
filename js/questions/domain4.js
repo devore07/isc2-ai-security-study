@@ -614,7 +614,7 @@ window.STUDY_DATA.domain4 = {
    "options": [
     "Runtime blocking of prompt-injection attempts against LLM applications",
     "Continuous discovery of identity misconfigurations, such as dormant accounts, over-privileged NHIs and missing MFA",
-    "Issuance of short-lived certificates to workloads in a service mesh",
+    "Encrypted storage and scheduled rotation of API keys, tokens and other secrets",
     "Automatic issuance and renewal of short-lived X.509 certificates to every workload in a service mesh, based on attested workload identity"
    ],
    "correct": 1,
@@ -644,6 +644,42 @@ window.STUDY_DATA.domain4 = {
    "correct": 0,
    "explanation": "Time-outs bound the exposure window of delegated tokens and sessions, so a compromised or looping agent can't act indefinitely. Response speed, scheduling and storage savings are side effects at most.",
    "subtopic": "4.7"
+  },
+  {
+   "question": "An on-premises GPU cluster is patched every month. Its server management controllers still use default passwords and sit on the same network as the training jobs. What is the PRIMARY risk?",
+   "options": [
+    "Training jobs will run more slowly, because management traffic uses the same bandwidth",
+    "Model accuracy will drift, because the controllers change GPU settings over time",
+    "The cluster will fail a software license audit, because the controllers are missing from the inventory",
+    "An attacker could control the hosts below the operating system"
+   ],
+   "correct": 3,
+   "explanation": "Management controllers can restart, reconfigure or reimage a server without going through the operating system, so patching the operating system does not protect against them. They need strong credentials, current firmware and a separate network. Bandwidth and licensing are minor by comparison, and controllers do not cause model drift.",
+   "subtopic": "4.2"
+  },
+  {
+   "question": "The vendor of a prompt-injection classifier releases a new version. What should happen BEFORE it replaces the current one in production?",
+   "options": [
+    "Read the vendor's release notes and confirm that the detection rate has improved since the last version",
+    "Test both versions on attack and normal inputs and compare the errors",
+    "Deploy it to all users and watch the block rate for a week",
+    "Lower the blocking threshold so that the new version catches more"
+   ],
+   "correct": 1,
+   "explanation": "A guardrail change can miss attacks the old version caught or block legitimate users, so both error types are compared on the organization's own tests. Release notes are claims, not evidence. A full rollout tests the change on every user at once. Changing the threshold at the same time makes the result harder to interpret.",
+   "subtopic": "4.4"
+  },
+  {
+   "question": "In quarterly access reviews, managers approve every AI agent permission because they cannot tell which ones are needed. Which change would MOST improve the reviews?",
+   "options": [
+    "Hold the reviews every month instead of every quarter",
+    "Move the reviews to the team that built the agents",
+    "Show each permission's purpose and last use, and remove unused ones",
+    "Require managers to sign a statement that they have read and understood the full list of permissions"
+   ],
+   "correct": 2,
+   "explanation": "Reviewers approve everything when they lack information. Purpose, ownership and usage data let them decide, and removal by default means an unused permission needs a reason to stay. More frequent reviews repeat the same problem. The team that built the agents would be reviewing its own access. A signed statement adds paperwork, not insight.",
+   "subtopic": "4.7"
   }
  ],
  "exam": [
@@ -663,7 +699,7 @@ window.STUDY_DATA.domain4 = {
    "question": "An enterprise lets AI agents running inside its Kubernetes cluster call any internal service without presenting tokens, on the grounds that network policies already block ingress from outside the cluster. Which Zero Trust tenet does this MOST clearly violate?",
    "options": [
     "All data in transit between services must be encrypted",
-    "Security monitoring should continuously collect telemetry on asset state",
+    "Workloads should be configured with only the functions and services they need",
     "Security monitoring should continuously collect telemetry on the state of assets, network traffic and access requests to improve posture",
     "Access should be granted per request based on authenticated identity and policy, not on network location"
    ],
@@ -820,7 +856,7 @@ window.STUDY_DATA.domain4 = {
    "options": [
     "Throttling caps the resources consumed (tokens, GPU time, concurrency), because one request can cost far more than another",
     "Throttling applies only to training jobs, while rate limiting applies only to inference",
-    "Throttling blocks a client permanently, while rate limiting blocks temporarily",
+    "Throttling is enforced by the model itself, while rate limiting is enforced by the infrastructure in front of it",
     "Throttling blocks an abusive client permanently after a threshold, while rate limiting only delays requests temporarily until the next time window opens"
    ],
    "correct": 0,
@@ -1251,7 +1287,7 @@ window.STUDY_DATA.domain4 = {
    "question": "An orchestrator agent holds a token with broad scopes across HR, finance and IT systems. It spawns sub-agents for individual tasks and hands each one its own token. One sub-agent processes an external candidate's resume that contains an injected instruction, and uses the token to query payroll data. What is the BEST control to prevent this?",
    "options": [
     "Scan all resumes for prompt-injection patterns before processing",
-    "Alert the security team whenever payroll data is queried",
+    "Shorten the lifetime of every sub-agent token, so that a misused token expires within a few minutes",
     "Down-scope at each delegation hop: each sub-agent gets its own identity and an exchanged token with only the scopes its task needs",
     "Alert the security team in real time whenever payroll data is queried by any agent identity, and automatically suspend the orchestrator if an alert fires"
    ],

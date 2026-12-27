@@ -85,7 +85,7 @@ A free, unofficial study guide for the ISC2 AI Security pilot exam.
 **Original public site: https://dinoselimovic.github.io/isc2-ai-security-study/**
 
 - A textbook chapter for each of the six domains, plus a frameworks reference
-- 240 quiz questions with an explanation after every answer
+- 257 quiz questions with an explanation after every answer
 - Two full-length practice exams (160 questions, 3 hours), a half-length exam and a quick exam
 - Flashcards with spaced repetition, and a review list of the questions you missed
 - A study schedule built from your own exam date

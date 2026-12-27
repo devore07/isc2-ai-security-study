@@ -644,6 +644,18 @@ window.STUDY_DATA.domain6 = {
    "correct": 3,
    "explanation": "Residual risk changes as attackers adapt and models change, so it needs ongoing telemetry and threat intelligence with defined triggers. Assessing only at retirement is far too late. Archiving a report does nothing to monitor. Disabling logging removes visibility into the remaining risk.",
    "subtopic": "6.6"
+  },
+  {
+   "question": "A red team's highest-risk finding needs a four-month redesign. Three lower-risk findings can each be fixed this week. What is the BEST plan?",
+   "options": [
+    "Fix the three quick findings now, and return to the highest risk in the next yearly planning cycle",
+    "Apply an interim control to the highest risk now, schedule the redesign, and do the quick fixes",
+    "Start the redesign and leave the quick findings until it is finished",
+    "Accept the highest risk, because a four-month fix is not feasible"
+   ],
+   "correct": 1,
+   "explanation": "When the highest risk is hard to fix, an interim control lowers it while the full fix is built, and the quick fixes need not wait. Doing only the easy work leaves the largest exposure open. Delaying the quick fixes gains nothing. Four months is slow but feasible, so accepting the risk outright is not justified.",
+   "subtopic": "6.6"
   }
  ],
  "exam": [
@@ -1347,7 +1359,7 @@ window.STUDY_DATA.domain6 = {
     "Run the library in a sandbox for a day and promote it if no errors occur"
    ],
    "correct": 2,
-   "explanation": "Matching the cryptographic digests of the approved components, plus a signature check, proves that the bytes are what was vetted and detects silent substitutions. A SOC 2 report covers the supplier's controls in general, not this artifact. Size and version strings are trivially spoofed. A short sandbox run would not reveal a dormant backdoor.",
+   "explanation": "Matching the cryptographic digests of the approved components, plus a signature check, proves that the bytes are what was vetted and detects silent substitutions. A SOC 2 report covers the supplier's controls in general, not this artifact. Size and version strings are trivially spoofed. A short sandbox run would not reveal a dormant backdoor. If the supplier's builds are not reproducible, a mismatch is expected, and the rebuilt version has to be approved as a new component.",
    "domains": [
     "domain6",
     "domain3"

@@ -644,6 +644,78 @@ window.STUDY_DATA.domain3 = {
    "correct": 0,
    "explanation": "Adapters change the model's behaviour, so a poisoned adapter can compromise a trustworthy base model. That is why the OWASP Supply Chain entry lists them as a risk. They are usually weight files, not executables. Licence effects depend on the actual terms, and adapters can be hashed and signed like any other artifact.",
    "subtopic": "3.7"
+  },
+  {
+   "question": "Users can withdraw consent for their data to be used in model training. Which design choice makes it MOST practical to honor those requests?",
+   "options": [
+    "Asking users to confirm the withdrawal by email each time the model is retrained",
+    "Tagging each record with its lawful basis and keeping the tag through lineage",
+    "Keeping one combined training file with no user identifiers, so that all records are treated alike",
+    "Publishing a privacy notice that explains how the training pipeline works"
+   ],
+   "correct": 1,
+   "explanation": "If the lawful basis travels with each record, the pipeline can find and exclude the affected records in every derived dataset. Withdrawing consent must be as easy as giving it, so repeated confirmation is not acceptable. Removing the identifiers makes the records impossible to find. A notice informs people but does not act on their request.",
+   "subtopic": "3.2"
+  },
+  {
+   "question": "Several hospitals train a shared model with federated learning. Why is data poisoning harder to detect here than in centralized training?",
+   "options": [
+    "The coordinating server sees only model updates, not the data that produced them",
+    "Federated learning encrypts the global model, so its accuracy cannot be measured",
+    "Each hospital must use the same training data, so errors are repeated",
+    "Local training removes the labels from the data before the model has a chance to learn from it"
+   ],
+   "correct": 0,
+   "explanation": "Raw data stays with each participant, so the server cannot inspect the records behind an update. It has to validate the updates and test the combined model instead. The global model can still be evaluated. Participants use their own data, not the same data, and local training does not remove labels.",
+   "subtopic": "3.3"
+  },
+  {
+   "question": "A company ships its proprietary vision model inside a mobile app so that it works offline. Which statement about protecting the model is MOST accurate?",
+   "options": [
+    "API rate limiting is enough, because extraction always needs a large number of queries",
+    "Signing the model file prevents anyone from copying the weights",
+    "Watermarking the model stops attackers from reading it on the device",
+    "The weights are on the attacker's device and need protection there"
+   ],
+   "correct": 3,
+   "explanation": "On-device weights can be copied from storage or memory, so they should be encrypted there and decrypted only in trusted hardware. There is no API in the path to rate limit. A signature shows whether the file was changed, not whether it was copied. A watermark helps prove theft later but does not prevent it.",
+   "subtopic": "3.6"
+  },
+  {
+   "question": "A support assistant falls back to a smaller model when the main model is overloaded. What should be confirmed BEFORE relying on this fallback in production?",
+   "options": [
+    "That the smaller model gives answers of the same length and tone as the main one",
+    "That it has the same guardrails, access controls and safety tests",
+    "That users are blocked from the assistant whenever the fallback is active",
+    "That the smaller model was trained by the same vendor as the main model"
+   ],
+   "correct": 1,
+   "explanation": "An attacker can force a fallback by creating load, so a weaker fallback becomes a way around the controls. It needs the same protection and testing as the main model. Matching tone is a quality concern. Blocking users defeats the purpose of graceful degradation. The vendor's identity says nothing about whether the controls are in place.",
+   "subtopic": "3.6"
+  },
+  {
+   "question": "A vendor supplies a model with a valid signature and a complete AI bill of materials. In testing, one unusual phrase makes the model approve every request. What is the BEST conclusion?",
+   "options": [
+    "The signature must be forged, because signed models cannot contain hidden behavior",
+    "The AIBOM is incomplete, because it would normally list this behavior",
+    "The model may contain a backdoor and should be quarantined",
+    "The result is normal non-determinism, so repeat the test at a lower temperature"
+   ],
+   "correct": 2,
+   "explanation": "A signature proves origin and integrity, and an AIBOM lists components. Neither shows how the model behaves. A consistent response to a specific trigger points to a backdoor, so the model should not be used until this is explained. Non-determinism would vary from run to run, not follow one phrase.",
+   "subtopic": "3.7"
+  },
+  {
+   "question": "Before each training run, a pipeline downloads the latest version of a public dataset. Which change BEST reduces the supply chain risk?",
+   "options": [
+    "Pin a reviewed version by hash and review each update",
+    "Download the dataset over TLS so that it cannot be changed in transit",
+    "Run the download more often so that corrections arrive sooner",
+    "Store the downloaded dataset in an encrypted bucket with restricted access"
+   ],
+   "correct": 0,
+   "explanation": "Pinning by hash means the pipeline trains only on data that someone reviewed, and an upstream change cannot slip in unnoticed. TLS protects the transfer, not the content that was published. More frequent downloads bring in a poisoned version sooner. Encryption at rest protects a copy that may already be poisoned.",
+   "subtopic": "3.7"
   }
  ],
  "exam": [

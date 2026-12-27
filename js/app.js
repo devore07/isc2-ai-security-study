@@ -377,12 +377,25 @@ function pickQuizQuestions(domain, count, seen) {
         .map(q => tagQuestion(q, domain));
 }
 
+// Largest remainder. The caller shuffles the order, so equal remainders fall to a random domain.
+function weightedCounts(order, length) {
+    const exact = order.map(d => length * DOMAIN_INFO[d].weight / 100);
+    const counts = exact.map(Math.floor);
+    const spare = length - counts.reduce((a, b) => a + b, 0);
+    order.map((d, i) => i)
+        .sort((a, b) => (exact[b] - counts[b]) - (exact[a] - counts[a]))
+        .slice(0, spare)
+        .forEach(i => counts[i]++);
+    return counts;
+}
+
 function startQuiz(quizType, length = getQuizLength()) {
     const seen = new Set(getProgress().quizResults.flatMap(r => (r.details || []).map(d => d.question)));
     let questions;
     if (quizType === 'all') {
         const order = randomShuffle(EXAM_DOMAINS);
-        questions = order.flatMap((d, i) => pickQuizQuestions(d, Math.floor(length / 6) + (i < length % 6 ? 1 : 0), seen));
+        const counts = weightedCounts(order, length);
+        questions = order.flatMap((d, i) => pickQuizQuestions(d, counts[i], seen));
     } else {
         questions = pickQuizQuestions(quizType, length, seen);
     }

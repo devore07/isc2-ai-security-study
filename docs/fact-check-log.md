@@ -33,6 +33,7 @@ Corrections made to earlier site content after checking primary sources (Dec 202
 - **flashcard**: ISO/IEC 42001: '38 Annex A controls in 9 objectives' → 38 controls in nine areas (A.2–A.10) ([source](https://www.iso.org/standard/42001))
 - **chapter**: Penalties not stated → Added Art. 99 fine tiers: EUR 35M/7%, EUR 15M/3%, EUR 7.5M/1% ([source](https://artificialintelligenceact.eu/article/99/))
 - **glossary**: 'Excessive Agency' defined with '(OWASP ASI01, LLM08)' → Outside Domain 2. Per the coordinator's verified list, Excessive Agency is LLM06 in the 2025 edition (LLM03 in 2026), and ASI01 is Agent Goal Hijack. The coordinator should fix the shared glossary entry and reference the risk by name. ([source](https://genai.owasp.org/llm-top-10/))
+- **exam**: Fairness question paired demographic parity with predictive parity as unable to hold together when base rates differ → Changed to equalized odds and predictive parity, the pair that conflicts for any imperfect model ([source](https://arxiv.org/abs/1610.07524))
 
 ## Domain 3: AI Data Management, Privacy & Model Security
 
@@ -49,6 +50,7 @@ Corrections made to earlier site content after checking primary sources (Dec 202
 - **chapter**: Chapter used non-official subtopic titles (for example '3.1 Data Quality and Governance', '3.4 Model Security', '3.5 Data Unlearning') and omitted DSPM, DLP, KMS/BYOK, media sanitization, model registries and supply chain. → Rebuilt on the official 3.1–3.7 subtopic titles from the ISC2 exam outline, covering every bullet. ([source](https://www.isc2.org/))
 - **chapter**: OWASP references were absent or unnumbered. → Uses the OWASP Top 10 for LLM Applications 2026 numbering (LLM02 Sensitive Information Disclosure, LLM04 Supply Chain, LLM05 Data and Model Poisoning, LLM06 Unbounded Consumption, LLM10 Improper Output Handling), with the 2025 numbers noted. Questions refer to risks by name only. ([source](https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/))
 - **chapter**: Media sanitization not covered. → Added NIST SP 800-88 Rev. 2 (final September 2025): Clear/Purge/Destroy, with cryptographic erase as a purge technique under stated preconditions. ([source](https://csrc.nist.gov/pubs/sp/800/88/r2/final))
+- **chapter**: Output watermarking listed among controls that prevent model extraction → Described as helping to prove extraction afterwards, in line with the chapter's own exam tip
 
 ## Domain 4: Secure AI Architecture, Engineering & IAM
 
@@ -63,6 +65,8 @@ Corrections made to earlier site content after checking primary sources (Dec 202
 - **flashcard**: Delegated tokens: intersection of scopes '(RFC 8693, OWASP ASI03)' → Attribution corrected: intersection is least-privilege policy. RFC 8693 is the exchange mechanism and records the actor in the 'act' claim. ([source](https://www.rfc-editor.org/rfc/rfc8693.html))
 - **chapter**: Chapter sections 4.1–4.5 (pipeline design, IAM, engineering practices, SDLC, API security) did not match the official outline → Rewritten to the official 4.1–4.7 subtopics (secure design, infrastructure, MLOps pipelines, guardrails, authentication, authorization, identity lifecycle). ([source](https://www.isc2.org/certifications))
 - **kc**: kc-d4-3 asked which 'zone' (external zone) is always untrusted, a non-standard trust-zone model → Reframed as a RAG threat-modeling question: retrieved documents are untrusted input. ([source](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/))
+- **chapter**: Confidential computing ranked as the weakest way to isolate shared GPUs → It protects data in use and is a separate layer. The weakest sharing option is time-slicing ([source](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html))
+- **quiz/exam**: Four questions each had two wrong options that said the same thing → One of each pair replaced with the option its explanation already covered
 
 ## Domain 5: Secure AI Operations & Incident Response
 
@@ -76,6 +80,7 @@ Corrections made to earlier site content after checking primary sources (Dec 202
 - **glossary**: MCP: Model Context Protocol - framework for model-tool communication → MCP is an open protocol that connects AI applications (hosts and their clients) to servers exposing tools, resources and prompts, using JSON-RPC 2.0 messages. ([source](https://modelcontextprotocol.io/specification))
 - **kc**: kc-d5-3: staged/canary rollout question (a Domain 6.2 change-management topic) → kc-d5-3 rewritten to test reject-rate thresholds and configuration drift (Domain 5.1). Canary rollouts belong to Domain 6.2. ([source](ISC2 AI Security pilot exam outline PDF, pp. 12 and 15))
 - **scenario**: Drift scenario answer: 'Model drift - implement continuous monitoring and consider retraining' with throwaway distractors (user error, network issues) → Kept the drift answer, now specifying confirmation with drift monitoring and retraining on validated recent data; distractors replaced with plausible alternatives (tampering rollback, configuration restore). ([source](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/ (MEASURE 2.4)))
+- **chapter**: Triage table went from quarantine to rollback for data poisoning without preserving evidence → Added a snapshot of the affected version first
 
 ## Domain 6: AI Threats, Testing & Lifecycle Management
 
@@ -94,3 +99,5 @@ Corrections made to earlier site content after checking primary sources (Dec 202
 - **flashcard**: MITRE ATLAS: 14 tactics, 100+ techniques; LLM02/05/08/09 used 2023 names → 16 tactics; flashcards updated to the 2026 OWASP names ([source](https://github.com/mitre-atlas/atlas-data))
 - **glossary**: Excessive Agency: '(OWASP ASI01, LLM08)' → Excessive Agency is an OWASP LLM risk (LLM03:2026, LLM06:2025). ASI01 in the Agentic Top 10 is Agent Goal Hijack. Related agentic entries: ASI02 Tool Misuse, ASI03 Identity and Privilege Abuse ([source](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/))
 - **glossary**: OWASP LLM Top 10: '2025 edition' → Current edition is 2026 (published August 2026) ([source](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/))
+- **chapter**: 'CycloneD', 'SPD 3.0' and 'model quality, U' → CycloneDX, SPDX 3.0 and UX ([source](https://cyclonedx.org/capabilities/mlbom/))
+- **chapter/scenario**: Rebuilt components must match approved digests → Added that this only works for reproducible builds

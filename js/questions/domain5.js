@@ -644,6 +644,78 @@ window.STUDY_DATA.domain5 = {
    "correct": 0,
    "explanation": "Trust comes from verifiable integrity and from choosing a version that predates the compromise. The most recent version may itself be compromised, administrative rights do not prove integrity, and a file on the affected server may have been tampered with.",
    "subtopic": "5.7"
+  },
+  {
+   "question": "An API key for a model endpoint has been stolen, but it has not been revoked. Which signal is MOST likely to reveal that someone else is using it?",
+   "options": [
+    "A rise in failed logins for the key's owner across several of the company's other systems",
+    "Valid calls from a new location, at odd hours, to models new to the owner",
+    "A signature mismatch on the model file when it is loaded",
+    "A drop in the model's accuracy on its regular test set"
+   ],
+   "correct": 1,
+   "explanation": "A stolen key still works, so its calls succeed and look valid. What gives it away is use that does not fit the owner's normal pattern. Failed logins would appear if the key were being guessed, not used. A signature mismatch points to a changed model file, and accuracy is not affected by who calls the endpoint.",
+   "subtopic": "5.3"
+  },
+  {
+   "question": "Six months ago, a known weakness in an internal assistant was formally accepted as low risk. The business now plans to open the assistant to customers. What should happen FIRST?",
+   "options": [
+    "Launch as planned, because the risk owner has already accepted the weakness",
+    "Remove the entry from the register, because the assistant is changing",
+    "Schedule the reassessment for the next annual security review",
+    "Reassess the risk, because its exposure is changing"
+   ],
+   "correct": 3,
+   "explanation": "Risk acceptance applies to the conditions at the time. Moving from internal users to the public changes likelihood and impact, so the decision has to be made again before launch. The old acceptance does not carry over. Removing the entry hides a weakness that still exists. An annual review would come after customers are already exposed.",
+   "subtopic": "5.4"
+  },
+  {
+   "question": "During triage, analysts find that text in an uploaded file made an assistant call its email tool and send out a customer list. All of the assistant's wording was polite and within policy. How should this be classified?",
+   "options": [
+    "Prompt injection, because outside text changed what the application did",
+    "Jailbreaking, because the assistant broke its safety rules when it sent the customer list",
+    "Data poisoning, because the uploaded file was malicious",
+    "Model extraction, because data left the organization"
+   ],
+   "correct": 0,
+   "explanation": "The deciding question is what was bypassed. Text from the file took control of the assistant's tools, which is prompt injection. In a jailbreak, the model produces content its safety policy forbids, and that did not happen here. Poisoning corrupts training or knowledge-base data. Extraction copies the model, not a customer list.",
+   "subtopic": "5.5"
+  },
+  {
+   "question": "A company uses a hosted LLM and suspects that an attacker manipulated its assistant. Investigators cannot get a copy of the model. What is the BEST way to preserve evidence?",
+   "options": [
+    "Wait for the provider's incident report, because the provider holds all of the useful evidence",
+    "Ask the assistant to describe what happened and save its answer",
+    "Save the model version, request IDs, prompts, responses and tool logs",
+    "Switch to another provider at once so that the attacker loses access"
+   ],
+   "correct": 2,
+   "explanation": "With a hosted model, the customer's own records of versions, requests, content and tool calls are the main evidence, and the provider should also be asked to retain its logs, which may expire. Waiting risks losing both. A model cannot reliably report on its own past sessions. Switching provider may contain the problem but preserves nothing.",
+   "subtopic": "5.5"
+  },
+  {
+   "question": "Investigators suspect that last month's fine-tuning run changed how a model responds to certain requests. Which method BEST tests this?",
+   "options": [
+    "Run the same prompts on isolated copies from before and after the run",
+    "Interview the engineers who approved the run about what they expected it to change",
+    "Check that the production model's hash matches the registry record",
+    "Retrain the model from the beginning and see whether the problem returns"
+   ],
+   "correct": 0,
+   "explanation": "Comparing the two versions on identical prompts shows directly whether the fine-tuning changed the responses, and isolation protects production and the evidence. Interviews add context but do not test the model. A matching hash shows that the file is the approved one, not that the approved one is sound. Retraining is slow and does not explain the existing model.",
+   "subtopic": "5.6"
+  },
+  {
+   "question": "A claims-triage model has a recovery time objective of four hours. The recovery plan is to retrain it from clean data, which takes nine days. What is the BEST way to close this gap?",
+   "options": [
+    "Extend the recovery time objective to nine days so that it matches the plan",
+    "Buy more GPU capacity so that retraining takes about five days",
+    "Remove the objective, because AI models cannot be restored like other systems",
+    "Keep a verified earlier version and a manual process ready"
+   ],
+   "correct": 3,
+   "explanation": "The objective comes from what the business can tolerate, so the plan has to meet it. A verified earlier version or a manual process restores service within hours, and retraining can follow. Changing the objective to fit the plan ignores the business need. Five days still misses it. Models can be restored if versions are kept and checked.",
+   "subtopic": "5.7"
   }
  ],
  "exam": [

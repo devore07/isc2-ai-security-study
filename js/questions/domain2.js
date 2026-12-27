@@ -644,6 +644,18 @@ window.STUDY_DATA.domain2 = {
    "correct": 2,
    "explanation": "A gap analysis compares required competencies with current ones, so the target competencies per role must be defined first. Buying content before you know the gaps wastes effort. Self-ratings are unreliable. A phishing simulation tests one behavior and is not a competency baseline.",
    "subtopic": "2.7"
+  },
+  {
+   "question": "A company approves an AI coding assistant for 300 developers. The annual security awareness course is due in nine months. What is the BEST approach to training?",
+   "options": [
+    "Wait for the annual course so that all staff receive the same content at the same time",
+    "Email the vendor's user guide to all developers and record it as completed training",
+    "Train developers on the tool's risks before granting access",
+    "Let developers use the tool first, then train only those who cause an incident"
+   ],
+   "correct": 2,
+   "explanation": "Training should follow changes in tools and roles, and it should come before access. Waiting nine months leaves people using the tool without guidance. A vendor guide covers features, not the company's rules or risks. Training only after incidents accepts harm that could have been avoided.",
+   "subtopic": "2.7"
   }
  ],
  "exam": [
@@ -780,7 +792,7 @@ window.STUDY_DATA.domain2 = {
    "subtopic": "2.2"
   },
   {
-   "question": "A data science team reports that its lending model cannot satisfy demographic parity and predictive parity at the same time, because default rates differ between the groups. What is the MOST appropriate governance response?",
+   "question": "A data science team reports that its lending model cannot satisfy equalized odds and predictive parity at the same time, because default rates differ between the groups. What is the MOST appropriate governance response?",
    "options": [
     "Drop fairness testing for this model, because the requirements conflict",
     "Choose the fairness criterion that best fits the harm and context, with stakeholder input, and document the rationale and the residual disparity that was accepted",
