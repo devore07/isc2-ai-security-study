@@ -1491,7 +1491,7 @@
     <p>Erasure requests (for example GDPR Art. 17) or the discovery of poisoned or unlicensed data may require removing data's influence from a trained model. Options:</p>
     <ul>
         <li>Full retraining without the data: most reliable, most expensive.</li>
-        <li>Sharded designs such as SISA (Sharded, Isolated, Sliced, Aggregated) training: only the affected shard is retrained.</li>
+        <li>Sharded designs such as SISA (Sharded, Isolated, Sliced, Aggregated) training: each shard trains its own model and their outputs are combined, so only the affected shard is retrained.</li>
         <li>Approximate machine unlearning methods: cheaper but harder to verify.</li>
     </ul>
     <p>Design for unlearning up front: lineage plus sharding makes it feasible.</p>
@@ -1499,19 +1499,19 @@
                     <div class="dg-panels">
                     <svg viewBox="0 0 320 206" role="img" aria-label="Full retraining. The training data is one block. To remove some data, the whole model is retrained on everything that is left. This is the most reliable option and the most expensive.">
                     <text x="8" y="18" class="dg-h">Full retraining</text>
-                    <text x="199" y="42" class="dg-s dg-mid">Data to remove is here</text>
+                    <text x="199" y="42" class="dg-s dg-mid">Remove data here</text>
                     <path d="M199 48V70" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <path d="M160 122V146" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <rect x="8" y="70" width="304" height="52" rx="6" class="dg-key"/>
                     <text x="160" y="92" class="dg-t dg-mid">All training data</text>
-                    <text x="160" y="110" class="dg-s dg-mid">all of it is retrained</text>
+                    <text x="160" y="110" class="dg-s dg-mid">retrain on all that is left</text>
                     <rect x="8" y="146" width="304" height="52" rx="6" class="dg-box"/>
                     <text x="160" y="168" class="dg-t dg-mid">Retrained model</text>
                     <text x="160" y="186" class="dg-s dg-mid">most reliable, most expensive</text>
                     </svg>
                     <svg viewBox="0 0 320 206" role="img" aria-label="Sharded training such as SISA. The training data is split into four shards. The data to remove sits in shard 3, so only shard 3 is retrained. Shards 1, 2 and 4 are kept, and the outputs of the four shard models are combined.">
                     <text x="8" y="18" class="dg-h">Sharded training (SISA)</text>
-                    <text x="199" y="42" class="dg-s dg-mid">Data to remove is here</text>
+                    <text x="199" y="42" class="dg-s dg-mid">Remove data here</text>
                     <path d="M199 48V70" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <path d="M43 122V146" class="dg-line" marker-end="url(#dg-arrow)"/>
                     <path d="M121 122V146" class="dg-line" marker-end="url(#dg-arrow)"/>
@@ -1554,7 +1554,7 @@
     <p>The <strong>harness</strong> is the deterministic code that wraps the model. It decides which tools exist, validates tool arguments against schemas, enforces step, time and spend budgets, and requires human approval for irreversible actions. The <strong>orchestration</strong> layer controls which agents can talk to which, isolates their memory, and can halt a run. These controls work even when the model is fooled, because they sit outside the model.</p>
                     <figure class="diagram">
                     <div class="dg-panels">
-                    <svg viewBox="0 0 320 456" role="img" aria-label="An injected prompt enters the harness, the deterministic code that wraps the model. Input screening cannot reliably stop injection, so the model is fooled and its output is untrusted. The harness still checks everything that leaves the model. An answer must pass output validation before it is used. A tool call must pass tool-call checks on schemas and budgets, then human approval if the action is irreversible. Only checked answers and permitted tool calls leave the harness. These checks sit outside the model, so they still work.">
+                    <svg viewBox="0 0 320 456" role="img" aria-label="An injected prompt meets the controls around the model. Input screening cannot reliably stop injection, so the model is fooled and its output is untrusted. Controls outside the model still check everything that leaves it. An answer must pass output validation before it is used. A tool call must pass the harness checks on schemas and budgets, then human approval if the action is irreversible. Only checked answers and permitted tool calls get through. These checks sit outside the model, so they still work.">
                     <path d="M160 40V104" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
                     <path d="M160 156V180" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
                     <path d="M85 232V260" class="dg-line-threat" marker-end="url(#dg-arrow-threat)"/>
@@ -1563,8 +1563,8 @@
                     <path d="M85 312V420" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
                     <path d="M235 388V420" class="dg-line-safe" marker-end="url(#dg-arrow-safe)"/>
                     <rect x="6" y="56" width="308" height="344" rx="10" class="dg-zone"/>
-                    <text x="16" y="76" class="dg-t">Harness</text>
-                    <text x="16" y="92" class="dg-s">deterministic code</text>
+                    <text x="16" y="76" class="dg-t">Controls</text>
+                    <text x="16" y="92" class="dg-s">around the model</text>
                     <rect x="92" y="8" width="136" height="32" rx="6" class="dg-threat"/>
                     <text x="160" y="28" class="dg-mid dg-text-threat">Injected prompt</text>
                     <rect x="40" y="104" width="240" height="52" rx="6" class="dg-safe"/>
@@ -1577,8 +1577,8 @@
                     <text x="85" y="282" class="dg-t dg-mid dg-text-safe">Output validation</text>
                     <text x="85" y="300" class="dg-s dg-mid">checked before use</text>
                     <rect x="164" y="260" width="142" height="52" rx="6" class="dg-safe"/>
-                    <text x="235" y="282" class="dg-t dg-mid dg-text-safe">Tool-call checks</text>
-                    <text x="235" y="300" class="dg-s dg-mid">schemas and budgets</text>
+                    <text x="235" y="282" class="dg-t dg-mid dg-text-safe">Harness checks</text>
+                    <text x="235" y="300" class="dg-s dg-mid">tool calls, budgets</text>
                     <rect x="164" y="336" width="142" height="52" rx="6" class="dg-safe"/>
                     <text x="235" y="358" class="dg-t dg-mid dg-text-safe">Human approval</text>
                     <text x="235" y="376" class="dg-s dg-mid">if irreversible</text>
@@ -1586,7 +1586,7 @@
                     <text x="235" y="436" class="dg-mid dg-text-safe">only permitted<tspan x="235" dy="15">tool calls leave</tspan></text>
                     </svg>
                     </div>
-                    <figcaption><strong>Guardrails outside the model.</strong> The harness is deterministic code that wraps the model. Its checks still work when the model is fooled, because they sit outside the model.</figcaption>
+                    <figcaption><strong>Guardrails outside the model.</strong> Screening can miss an injected prompt. The later checks still work when the model is fooled, because they sit outside the model.</figcaption>
                     </figure>
 
     <h3>Functional, performance and load testing</h3>
@@ -2147,7 +2147,7 @@
                     <text x="74" y="204" class="dg-s dg-mid">copies the model</text>
                     <rect x="8" y="222" width="132" height="44" rx="6" class="dg-threat"/>
                     <text x="74" y="241" class="dg-mid dg-text-threat">Model inversion</text>
-                    <text x="74" y="256" class="dg-s dg-mid">exposes training data</text>
+                    <text x="74" y="256" class="dg-s dg-mid">reconstructs features</text>
                     </svg>
                     </div>
                     <figcaption><strong>Where each attack strikes.</strong> Poisoning comes in through the training data, so the model itself is changed and can hide a backdoor. Evasion, model extraction and model inversion happen at inference time: evasion sends crafted inputs in, and the other two learn from the outputs.</figcaption>
