@@ -646,7 +646,7 @@ window.STUDY_DATA.domain3 = {
    "subtopic": "3.7"
   },
   {
-   "question": "Users can withdraw consent for their data to be used in model training. Which design choice makes it MOST practical to honor those requests?",
+   "question": "Users can withdraw consent for their data to be used in model training. Which design choice makes it MOST practical to honour those requests?",
    "options": [
     "Asking users to confirm the withdrawal by email each time the model is retrained",
     "Tagging each record with its lawful basis and keeping the tag through lineage",
@@ -696,8 +696,8 @@ window.STUDY_DATA.domain3 = {
   {
    "question": "A vendor supplies a model with a valid signature and a complete AI bill of materials. In testing, one unusual phrase makes the model approve every request. What is the BEST conclusion?",
    "options": [
-    "The signature must be forged, because signed models cannot contain hidden behavior",
-    "The AIBOM is incomplete, because it would normally list this behavior",
+    "The signature must be forged, because signed models cannot contain hidden behaviour",
+    "The AIBOM is incomplete, because it would normally list this behaviour",
     "The model may contain a backdoor and should be quarantined",
     "The result is normal non-determinism, so repeat the test at a lower temperature"
    ],
@@ -708,7 +708,7 @@ window.STUDY_DATA.domain3 = {
   {
    "question": "Before each training run, a pipeline downloads the latest version of a public dataset. Which change BEST reduces the supply chain risk?",
    "options": [
-    "Pin a reviewed version by hash and review each update",
+    "Pin a reviewed version by hash, and review each update before the pipeline uses it",
     "Download the dataset over TLS so that it cannot be changed in transit",
     "Run the download more often so that corrections arrive sooner",
     "Store the downloaded dataset in an encrypted bucket with restricted access"

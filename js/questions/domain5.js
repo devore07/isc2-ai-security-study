@@ -648,7 +648,7 @@ window.STUDY_DATA.domain5 = {
   {
    "question": "An API key for a model endpoint has been stolen, but it has not been revoked. Which signal is MOST likely to reveal that someone else is using it?",
    "options": [
-    "A rise in failed logins for the key's owner across several of the company's other systems",
+    "A rise in failed logins for the key's owner",
     "Valid calls from a new location, at odd hours, to models new to the owner",
     "A signature mismatch on the model file when it is loaded",
     "A drop in the model's accuracy on its regular test set"
@@ -663,7 +663,7 @@ window.STUDY_DATA.domain5 = {
     "Launch as planned, because the risk owner has already accepted the weakness",
     "Remove the entry from the register, because the assistant is changing",
     "Schedule the reassessment for the next annual security review",
-    "Reassess the risk, because its exposure is changing"
+    "Reassess the risk before launch, because the exposure it was based on is changing"
    ],
    "correct": 3,
    "explanation": "Risk acceptance applies to the conditions at the time. Moving from internal users to the public changes likelihood and impact, so the decision has to be made again before launch. The old acceptance does not carry over. Removing the entry hides a weakness that still exists. An annual review would come after customers are already exposed.",
@@ -706,15 +706,15 @@ window.STUDY_DATA.domain5 = {
    "subtopic": "5.6"
   },
   {
-   "question": "A claims-triage model has a recovery time objective of four hours. The recovery plan is to retrain it from clean data, which takes nine days. What is the BEST way to close this gap?",
+   "question": "A support assistant's knowledge base is updated all day and snapshotted once a week. The business can accept losing at most one day of updates. What is the MOST accurate assessment?",
    "options": [
-    "Extend the recovery time objective to nine days so that it matches the plan",
-    "Buy more GPU capacity so that retraining takes about five days",
-    "Remove the objective, because AI models cannot be restored like other systems",
-    "Keep a verified earlier version and a manual process ready"
+    "The recovery time objective is too short for a knowledge base of this size",
+    "The model must be retrained every day so that it contains the latest updates",
+    "The plan is sound, because the model itself can be rolled back at any time",
+    "The snapshots are too infrequent to meet the recovery point objective"
    ],
    "correct": 3,
-   "explanation": "The objective comes from what the business can tolerate, so the plan has to meet it. A verified earlier version or a manual process restores service within hours, and retraining can follow. Changing the objective to fit the plan ignores the business need. Five days still misses it. Models can be restored if versions are kept and checked.",
+   "explanation": "The recovery point objective is how much recent data the business can afford to lose. With weekly snapshots, a restore could lose up to seven days of updates, so snapshots are needed at least daily. The recovery time objective is about how long the service is down. The updates are in the knowledge base, not the model, so neither retraining nor a model rollback brings them back.",
    "subtopic": "5.7"
   }
  ],

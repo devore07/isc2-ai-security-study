@@ -660,7 +660,7 @@ window.STUDY_DATA.domain4 = {
   {
    "question": "The vendor of a prompt-injection classifier releases a new version. What should happen BEFORE it replaces the current one in production?",
    "options": [
-    "Read the vendor's release notes and confirm that the detection rate has improved since the last version",
+    "Read the vendor's release notes and confirm a better detection rate",
     "Test both versions on attack and normal inputs and compare the errors",
     "Deploy it to all users and watch the block rate for a week",
     "Lower the blocking threshold so that the new version catches more"

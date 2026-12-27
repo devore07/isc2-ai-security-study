@@ -650,7 +650,7 @@ window.STUDY_DATA.domain2 = {
    "options": [
     "Wait for the annual course so that all staff receive the same content at the same time",
     "Email the vendor's user guide to all developers and record it as completed training",
-    "Train developers on the tool's risks before granting access",
+    "Train developers on the tool's risks before granting access, using examples from their own work",
     "Let developers use the tool first, then train only those who cause an incident"
    ],
    "correct": 2,
