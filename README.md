@@ -2,25 +2,53 @@
 
 A fork of [dinoselimovic/isc2-ai-security-study](https://github.com/dinoselimovic/isc2-ai-security-study) that adds:
 
-- **Saved reading position.** Each textbook chapter reopens at the paragraph you were on, and the dashboard has a Continue reading card.
-- **Self-hosting.** A small Node server with no dependencies serves the site and stores your progress, so every device picks up from the same place.
+- **Accounts.** Sign in on your phone or computer and carry on from the same place. Reading place, flag, highlights, quizzes, exams, flashcards and exam date all belong to the account.
+- **Reading flag.** Press "Flag my place" (or F) to mark the paragraph at the top of the screen, or tap any paragraph to flag that one. There is one flag, and it stays put until you move it. The dashboard has a "Go to flag" button.
+- **Highlights.** Tap a paragraph and choose Highlight. Tap a heading to highlight the whole section. They are listed at the top of the textbook contents.
+- **Automatic place.** Each chapter also reopens at the paragraph you were last on, flagged or not.
+- **A small server** with no dependencies beyond Node, packaged for Docker.
 
 ## Run it
 
+### Synology NAS (Container Manager)
+
+1. Download this repository as a ZIP, extract it, and copy the folder to the NAS, for example `/docker/isc2-study`.
+2. In Container Manager, open Project, choose Create, set the path to that folder, and use the existing `compose.yaml`.
+3. If port 8080 is taken, change `8080` in `${PORT:-8080}` to a free port.
+4. Finish the wizard. It builds the image and starts the container.
+
+### Proxmox (a VM or LXC that has Docker), or any Docker host
+
 ```sh
+git clone https://github.com/devore07/isc2-ai-security-study.git
+cd isc2-ai-security-study
 docker compose up -d --build
 ```
 
-Then open `http://<host>:8080`. Set `PORT` or `BIND_ADDRESS` in the environment or a `.env` file to change where it listens. Without Docker: `node server/server.js` (Node 22), which keeps its data in `./data`.
+Set `PORT` or `BIND_ADDRESS` in a `.env` file to change where it listens.
 
-- **One person, no login.** Anyone who can reach the port can read and change the progress. Keep it on your LAN or Tailscale, or put a login in front of it in your reverse proxy. Do not expose it to the internet as is.
-- **HTTPS is needed for offline use.** Browsers only allow the offline copy and app install over HTTPS (or `localhost`). Everything else, including saved positions, works over plain HTTP.
-- **Backup.** All progress is in `state.json` in the `study-data` volume: `docker compose cp study-hub:/data/state.json .`
+### Create your account
+
+1. Read the setup code from the container log: `docker compose logs study-hub`, or the Log tab in Container Manager. It changes at every restart until an account exists.
+2. Open `http://<host>:8080`, enter the code, and choose a username and a password of at least 12 characters.
+
+More accounts, or a forgotten password (this also signs out that account everywhere):
+
+```sh
+docker compose exec study-hub node server.js add-user NAME
+docker compose exec study-hub node server.js set-password NAME
+```
+
+## Good to know
+
+- **Use HTTPS.** Over plain HTTP your password crosses the network unencrypted, and browsers disable offline use and app install. Put it behind your reverse proxy, which must send `X-Forwarded-Proto` (Nginx Proxy Manager does), and prefer LAN or Tailscale access over the open internet.
+- **Backup.** Everything is in the `study-data` volume: `docker compose cp study-hub:/data ./backup`. The files hold password hashes, so treat the copy as private.
+- **Offline or conflicting changes** are kept in the browser and merged when the server is back. An unfinished quiz or exam, the daily goals and the exam date are single values: the device that syncs last wins.
+- **Signing out** clears that browser's copy. Sessions last 90 days from last use. Ten wrong passwords lock sign-in for that username for 15 minutes; devices already signed in keep working.
 - **Moving from the public site.** Browsers keep each site's data separate, so progress made on the GitHub Pages site does not carry over.
-- **Offline or conflicting changes** are kept in the browser and merged when the server is back. Chapters, results, flashcards and reading positions merge entry by entry. An unfinished quiz or exam, the daily goals and the exam date are single values: the device that syncs last wins.
-- **Static hosting still works.** With no server behind it, progress stays in the browser.
+- **Static hosting still works.** With no server behind it there are no accounts, and progress stays in the browser.
 
-Tests: `node --test`
+Without Docker: `node server/server.js` (Node 22), which keeps its data in `./data`. Tests: `node --test`
 
 ## Pull in upstream updates
 

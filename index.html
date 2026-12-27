@@ -63,6 +63,7 @@
                 <div><kbd>Enter</kbd></div><div>Next Question</div>
                 <div><kbd>Space</kbd></div><div>Flip Flashcard</div>
                 <div><kbd>←</kbd> <kbd>→</kbd></div><div>Previous/Next Flashcard</div>
+                <div><kbd>F</kbd></div><div>Flag Your Place (textbook)</div>
                 <div><kbd>?</kbd></div><div>Show This Help</div>
                 <div><kbd>ESC</kbd></div><div>Close Modal</div>
             </div>
@@ -85,7 +86,12 @@
             </div>
 
             <!-- Where you left off in the textbook (js/reading.js) -->
-            <div class="continue-reading" id="continue-reading" hidden></div>
+            <div class="resume-row">
+                <div class="continue-reading" id="flag-card" hidden></div>
+                <div class="continue-reading" id="continue-reading" hidden></div>
+            </div>
+
+            <p class="sync-status" id="sync-status" role="status"></p>
 
             <!-- Quick Stats Row -->
             <div class="stats-row">
@@ -264,6 +270,7 @@
         <section id="textbook" class="section">
             <div class="textbook-nav">
                 <h2>Study Guide Contents</h2>
+                <details class="marks-list" id="marks-list" hidden><summary></summary><ul></ul></details>
                 <ul class="chapter-list">
                     <li><a href="#" data-chapter="intro" class="chapter-link active">Introduction</a></li>
                     <li><a href="#" data-chapter="domain1" class="chapter-link">Domain 1: AI Concepts & Security Fundamentals (10%)</a></li>
@@ -275,6 +282,8 @@
                     <li><a href="#" data-chapter="frameworks" class="chapter-link">Key Frameworks Reference</a></li>
                 </ul>
             </div>
+
+            <button type="button" class="flag-here" id="flag-here" title="Flag the paragraph at the top of the screen (F)">Flag my place</button>
 
             <div class="textbook-content" id="textbook-content">
                 <!-- Introduction -->
@@ -2435,7 +2444,6 @@
     </main>
     <footer style="text-align:center; padding:24px 16px; font-size:0.85rem; color:var(--text-light);">
         Unofficial study guide, written with AI from public sources. It contains no real exam questions. Not affiliated with, endorsed by, or sponsored by ISC2. ISC2 is a registered trademark of ISC2, Inc. <a href="https://github.com/dinoselimovic/isc2-ai-security-study/issues" target="_blank" rel="noopener">Report a mistake</a>
-        <div id="sync-status" role="status"></div>
     </footer>
 
     <script src="js/questions/domain1.js"></script>
@@ -2447,6 +2455,7 @@
     <script src="js/data.js"></script>
     <script src="js/sync.js"></script>
     <script src="js/reading.js"></script>
+    <script src="js/marks.js"></script>
     <script src="js/app.js"></script>
     <script>
         // Register Service Worker for PWA

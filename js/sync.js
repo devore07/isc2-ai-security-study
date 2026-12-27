@@ -10,14 +10,18 @@ const Sync = (() => {
     const BASE_KEY = 'isc2-sync-base'; // last agreed value of the keys merged entry by entry
     const PROGRESS = 'isc2-ai-security-progress';
     const READING = 'isc2-reading';
+    const MARKS = 'isc2-marks';
     const SRS = 'flashcard-srs';
-    const KEYS = [READING, PROGRESS, SRS, 'flashcard-log', 'isc2-exam-date', 'isc2-quiz-in-progress',
+    const USER_KEY = 'isc2-sync-user'; // id of the account this browser's copy belongs to
+    const KEYS = [READING, MARKS, PROGRESS, SRS, 'flashcard-log', 'isc2-exam-date', 'isc2-quiz-in-progress',
         'isc2-quiz-length', 'isc2-exam-in-progress', 'daily-goals-v2', 'daily-goals-custom'];
 
     const rawSet = Storage.prototype.setItem;
     const rawRemove = Storage.prototype.removeItem;
     const listeners = [];
-    let status = 'connecting'; // 'connecting' | 'synced' | 'offline' | 'local'
+    let status = 'connecting'; // 'connecting' | 'synced' | 'offline' | 'signedout' | 'local'
+    let userName = '';
+    let leaving = false; // signing out: the app must not write anything back
     let pushTimer = null;
     let busy = Promise.resolve();
 
@@ -37,7 +41,7 @@ const Sync = (() => {
 
     function setAgreed(key, rev, value) {
         setMeta(key, { rev, dirty: localStorage.getItem(key) !== value });
-        if (key === READING || key === SRS) {
+        if (key === MARKS || key === SRS) {
             quietSet(BASE_KEY, JSON.stringify({ ...readBase(), [key]: parse(value, {}) }));
         }
     }
@@ -57,6 +61,7 @@ const Sync = (() => {
         pushTimer = setTimeout(run, 1000);
     }
     Storage.prototype.setItem = function (key, value) {
+        if (leaving && this === localStorage && KEYS.includes(key)) return;
         const changed = this === localStorage && this.getItem(key) !== String(value);
         rawSet.call(this, key, value);
         if (changed) markDirty(key);
@@ -90,6 +95,14 @@ const Sync = (() => {
         return { last: newest(mine.last, theirs.last), positions };
     }
 
+    // The flag moves as one thing; highlights merge one by one
+    function mergeMarks(mine, theirs, base) {
+        return {
+            flag: same(mine.flag, base.flag) ? theirs.flag : mine.flag,
+            highlights: mergeEntries(mine.highlights || {}, theirs.highlights || {}, base.highlights || {})
+        };
+    }
+
     // Results and logs are only ever added to, so keep everything from both
     function mergeProgress(mine, theirs) {
         const merged = { ...theirs, ...mine };
@@ -118,6 +131,7 @@ const Sync = (() => {
         if (a && b && typeof a === 'object' && typeof b === 'object') {
             if (key === PROGRESS) return JSON.stringify(mergeProgress(a, b));
             if (key === READING) return JSON.stringify(mergeReading(a, b));
+            if (key === MARKS) return JSON.stringify(mergeMarks(a, b, readBase()[key] || {}));
             if (key === SRS) return JSON.stringify(mergeEntries(a, b, readBase()[key] || {}));
         }
         // Anything else is a single value. A browser joining for the first time
@@ -128,7 +142,16 @@ const Sync = (() => {
 
     // ---- Talking to the server ----
 
-    const request = (url, options = {}) => fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(4000), ...options });
+    async function request(url, options = {}) {
+        const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(4000), ...options });
+        if (res.status === 401) throw Object.assign(new Error('Signed out'), { signedOut: true });
+        return res;
+    }
+
+    // Drop this browser's copy, so it never leaks into someone else's account
+    function forgetLocal() {
+        [...KEYS, PROGRESS + '-damaged', META_KEY, BASE_KEY, USER_KEY].forEach(key => quietSet(key, null));
+    }
 
     // Take in the server's copy of one key. Returns true if the local value changed.
     function receive(key, theirs) {
@@ -147,7 +170,11 @@ const Sync = (() => {
         const isApi = (res.headers.get('content-type') || '').includes('json');
         if (res.status === 404 || (res.ok && !isApi)) { setStatus('local'); return false; }
         if (!res.ok) throw new Error('Server answered ' + res.status);
-        const { keys } = await res.json();
+        const { user, keys } = await res.json();
+        const owner = localStorage.getItem(USER_KEY);
+        if (owner && owner !== user.id) forgetLocal();
+        quietSet(USER_KEY, user.id);
+        userName = user.name;
         return KEYS.map(key => receive(key, keys[key] || { rev: 0, value: null })).some(Boolean);
     }
 
@@ -157,7 +184,7 @@ const Sync = (() => {
                 const value = localStorage.getItem(key);
                 const body = JSON.stringify({ baseRev: readMeta()[key].rev, value });
                 const res = await request(`${API}/${key}`, {
-                    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body,
+                    method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Study-User': localStorage.getItem(USER_KEY) || '' }, body,
                     keepalive: body.length < 20000 // lets a small save finish while the page closes
                 });
                 if (res.ok) setAgreed(key, (await res.json()).rev, value);
@@ -179,7 +206,7 @@ const Sync = (() => {
                 setStatus('synced');
                 return changed;
             } catch (e) {
-                setStatus('offline');
+                setStatus(e.signedOut ? 'signedout' : 'offline');
                 return false;
             }
         });
@@ -190,7 +217,13 @@ const Sync = (() => {
         try {
             await pull();
             if (status !== 'local') { setStatus('synced'); setTimeout(run, 0); }
-        } catch (e) { setStatus('offline'); }
+        } catch (e) {
+            if (e.signedOut) {
+                location.replace('login.html');
+                return new Promise(() => {}); // the page is on its way out
+            }
+            setStatus('offline');
+        }
     })();
 
     setInterval(() => { if (status === 'offline' && !document.hidden) refresh(); }, 30000);
@@ -209,5 +242,18 @@ const Sync = (() => {
         }
     }
 
-    return { ready, status: () => status, onStatus: fn => listeners.push(fn) };
+    async function signOut() {
+        await run();
+        const unsaved = status !== 'synced' || KEYS.some(key => readMeta()[key]?.dirty);
+        if (unsaved && !confirm('Some progress has not reached the server yet and will be lost from this browser. Sign out anyway?')) return;
+        try {
+            await fetch('api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        } catch (e) { alert('The server is not answering, so you are still signed in.'); return; }
+        leaving = true;
+        status = 'local'; // nothing more to send
+        forgetLocal();
+        location.replace('login.html');
+    }
+
+    return { ready, signOut, userName: () => userName, status: () => status, onStatus: fn => listeners.push(fn) };
 })();

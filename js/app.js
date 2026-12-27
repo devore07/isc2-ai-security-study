@@ -23,6 +23,7 @@ function initializeApp() {
     setupKnowledgeChecks();
     loadProgress();
     Reading.setup();
+    Marks.setup();
     updateDashboard();
     if (sectionFromHash()) showSection(sectionFromHash(), { push: false });
 }
@@ -1379,6 +1380,7 @@ function examCompletionPct(progress) {
 function updateDashboard() {
     const progress = getProgress();
     Reading.render();
+    Marks.render();
     refreshDailyGoals();
     updateRecommendedPace();
     renderStudySchedule();

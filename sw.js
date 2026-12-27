@@ -1,6 +1,6 @@
 // Network-first service worker: always try the live site first so updates
 // show up on a normal refresh, and fall back to the saved copy when offline.
-const CACHE_NAME = 'isc2-ai-security-v12-selfhost';
+const CACHE_NAME = 'isc2-ai-security-v13-selfhost';
 const urlsToCache = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const urlsToCache = [
   './js/data.js',
   './js/sync.js',
   './js/reading.js',
+  './js/marks.js',
   './js/questions/domain1.js',
   './js/questions/domain2.js',
   './js/questions/domain3.js',

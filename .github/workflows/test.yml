@@ -1,0 +1,13 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test
+      - name: Build the image and wait for it to report healthy
+        run: docker compose up -d --build --wait --wait-timeout 90
+      - run: docker compose logs && docker compose down -v

@@ -4,7 +4,9 @@
 
 const Reading = (() => {
     const KEY = 'isc2-reading';
-    const BLOCKS = 'h1, h2, h3, h4, p, li, tr, .knowledge-check';
+    const TEXT_BLOCKS = 'h1, h2, h3, h4, p, li, tr';
+    const BOXES = '.info-box, .tip-box, .warning-box, .key-points'; // count only when they hold bare text
+    const BLOCKS = `${TEXT_BLOCKS}, ${BOXES}, .knowledge-check`;
     const blockCache = {};
     let pending = null;      // position seen but not written yet
     let saveTimer = null;
@@ -22,7 +24,16 @@ const Reading = (() => {
 
     function blocksOf(chapterId) {
         return blockCache[chapterId] ||= [...document.querySelectorAll(`#chapter-${chapterId} :is(${BLOCKS})`)]
-            .filter(el => !el.closest('.chapter-toc') && !el.parentElement.closest('.knowledge-check'));
+            .filter(el => !el.closest('.chapter-toc') && !el.parentElement.closest('.knowledge-check')
+                && !(el.matches(BOXES) && el.querySelector(TEXT_BLOCKS)));
+    }
+
+    // The paragraph at the top of the screen
+    function topBlock() {
+        const chapterId = activeChapter();
+        if (!chapterId) return null;
+        const line = topLine();
+        return blocksOf(chapterId).find(el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > line; }) || null;
     }
 
     function capture() {
@@ -30,7 +41,7 @@ const Reading = (() => {
         if (!chapterId) return;
         const line = topLine();
         const blocks = blocksOf(chapterId);
-        const index = blocks.findIndex(el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > line; });
+        const index = blocks.indexOf(topBlock());
         if (index < 0) return;
         const rect = blocks[index].getBoundingClientRect();
         const area = document.getElementById('chapter-' + chapterId).getBoundingClientRect();
@@ -74,6 +85,8 @@ const Reading = (() => {
     function leave() {
         flush();
         hold();
+        resumedAt = null;
+        Marks.closeToolbar();
         document.querySelectorAll('.reading-resume').forEach(el => el.remove());
     }
 
@@ -187,12 +200,25 @@ const Reading = (() => {
 
     function renderStatus() {
         const el = document.getElementById('sync-status');
-        if (el) el.textContent = {
+        if (!el) return;
+        const status = Sync.status();
+        el.textContent = {
             connecting: '',
-            synced: 'Progress is saved to your server.',
+            synced: `Signed in as ${Sync.userName()}. Progress is saved to your account.`,
+            signedout: 'You are signed out. Progress is saved in this browser until you sign in.',
             offline: 'Server unreachable. Progress is saved in this browser and will sync when it is back.',
             local: 'Progress is saved in this browser only.'
-        }[Sync.status()];
+        }[status];
+        if (status !== 'synced' && status !== 'signedout') return;
+        const action = document.createElement('button');
+        action.type = 'button';
+        action.className = 'link-btn';
+        action.textContent = status === 'synced' ? 'Sign out' : 'Sign in';
+        action.addEventListener('click', () => {
+            flush();
+            if (status === 'synced') Sync.signOut(); else location.href = 'login.html';
+        });
+        el.append(' ', action);
     }
 
     function setup() {
@@ -204,7 +230,7 @@ const Reading = (() => {
         render();
     }
 
-    return { setup, restore, flush, hold, leave, opened, lastChapter, render };
+    return { setup, restore, flush, hold, leave, blocksOf, textOf, findBlock, scrollToPosition, topBlock, opened, lastChapter, render };
 })();
 
 // Save the position before sync.js sends it off as the tab is hidden

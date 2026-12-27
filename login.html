@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in: AI Security Study Hub</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <main class="login-page">
+        <div class="nav-brand">AI Security <em>Study Hub</em></div>
+        <h1 id="login-title">Sign in</h1>
+        <p id="login-help">Your reading place, highlights and scores are saved to your account.</p>
+        <form id="login-form">
+            <label id="code-field" hidden>Setup code
+                <input type="text" name="code" autocomplete="off" autocapitalize="none" spellcheck="false">
+            </label>
+            <label>Username
+                <input type="text" name="name" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32">
+            </label>
+            <label>Password
+                <input type="password" name="password" autocomplete="current-password" required maxlength="256">
+            </label>
+            <p id="login-error" role="alert"></p>
+            <button type="submit" class="start-exam-btn" id="login-submit">Sign in</button>
+        </form>
+    </main>
+    <script src="js/login.js"></script>
+</body>
+</html>
