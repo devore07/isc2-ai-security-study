@@ -684,16 +684,16 @@ window.STUDY_DATA.domain1 = {
    "subtopic": "1.1"
   },
   {
-   "question": "From a security perspective, which statement about evolutionary computation is MOST accurate?",
+   "question": "A multi-tenant SaaS application stores every customer's document embeddings in one vector index. Queries are filtered by a tenant ID supplied in the API request body. What is the MOST significant weakness?",
    "options": [
-    "It requires gradient access to the target model, so black-box models are safe from evolutionary attacks",
-    "It is a form of supervised learning in which each population member is a labeled example",
-    "It cannot generate adversarial inputs, because its mutations are purely random and never guided",
-    "It optimizes the fitness function it is given, so a flawed function yields solutions that defeat the intent"
+    "Approximate nearest-neighbor search may sometimes return a slightly less relevant document",
+    "Embeddings should be stored with homomorphic encryption so that the index cannot be queried",
+    "Tenant isolation depends on a value the client controls; the tenant should come from the authenticated session and be enforced server-side",
+    "A single index will eventually degrade query latency as the number of tenants grows"
    ],
-   "correct": 3,
-   "explanation": "Like reinforcement learning, evolutionary methods exploit gaps in their objective, so the fitness function needs the same care as a reward function. They need no gradients, which is why they suit black-box attacks. They are a separate family of optimization methods, not supervised learning. Selection by fitness guides the search, which is what makes them effective at finding adversarial inputs.",
-   "subtopic": "1.1"
+   "correct": 2,
+   "explanation": "If a caller can change the tenant ID, they can retrieve another customer's data, which is a broken access-control flaw in the vector layer. The identity must come from authentication, and separate namespaces or indexes strengthen isolation. Approximate search affects relevance, not security. Homomorphic encryption is impractical here and would prevent the system from working. Latency is a performance concern.",
+   "subtopic": "1.2"
   },
   {
    "question": "A law firm deploys a RAG assistant over its document management system, where each client matter has its own access list. In testing, a junior associate asks a general question and the answer quotes a privileged memo from a matter the associate is not assigned to. The vendor suggests adding 'Only use documents the user is authorized to see' to the system prompt. What should the security lead recommend?",
@@ -792,16 +792,16 @@ window.STUDY_DATA.domain1 = {
    "subtopic": "1.2"
   },
   {
-   "question": "A multi-tenant SaaS application stores every customer's document embeddings in one vector index. Queries are filtered by a tenant ID supplied in the API request body. What is the MOST significant weakness?",
+   "question": "From a security perspective, which statement about evolutionary computation is MOST accurate?",
    "options": [
-    "Approximate nearest-neighbor search may sometimes return a slightly less relevant document",
-    "Embeddings should be stored with homomorphic encryption so that the index cannot be queried",
-    "Tenant isolation depends on a value the client controls; the tenant should come from the authenticated session and be enforced server-side",
-    "A single index will eventually degrade query latency as the number of tenants grows"
+    "It requires gradient access to the target model, so black-box models are safe from evolutionary attacks",
+    "It is a form of supervised learning in which each population member is a labeled example",
+    "It cannot generate adversarial inputs, because its mutations are purely random and never guided",
+    "It optimizes the fitness function it is given, so a flawed function yields solutions that defeat the intent"
    ],
-   "correct": 2,
-   "explanation": "If a caller can change the tenant ID, they can retrieve another customer's data, which is a broken access-control flaw in the vector layer. The identity must come from authentication, and separate namespaces or indexes strengthen isolation. Approximate search affects relevance, not security. Homomorphic encryption is impractical here and would prevent the system from working. Latency is a performance concern.",
-   "subtopic": "1.2"
+   "correct": 3,
+   "explanation": "Like reinforcement learning, evolutionary methods exploit gaps in their objective, so the fitness function needs the same care as a reward function. They need no gradients, which is why they suit black-box attacks. They are a separate family of optimization methods, not supervised learning. Selection by fitness guides the search, which is what makes them effective at finding adversarial inputs.",
+   "subtopic": "1.1"
   },
   {
    "question": "A bank uses a hosted LLM API to summarize customer complaints for regulatory reporting. For months the summaries were consistent. After the provider released an unannounced model update, summaries began leaving out mentions of fees, even though the bank changed no code or prompts. Which explanation is MOST likely, and which control would have detected the problem earliest?",
