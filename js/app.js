@@ -1,6 +1,7 @@
 // ISC2 AI Security Study Hub - Application Logic
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+    await Sync.ready; // bring down progress from other devices first (js/sync.js)
     initializeApp();
 });
 
@@ -21,6 +22,7 @@ function initializeApp() {
     setupDailyGoals();
     setupKnowledgeChecks();
     loadProgress();
+    Reading.setup();
     updateDashboard();
     if (sectionFromHash()) showSection(sectionFromHash(), { push: false });
 }
@@ -57,6 +59,7 @@ function sectionFromHash() {
 }
 
 function showSection(sectionId, { push = true } = {}) {
+    Reading.leave();
     document.querySelectorAll('.section').forEach(section => {
         section.classList.toggle('active', section.id === sectionId);
     });
@@ -72,6 +75,7 @@ function showSection(sectionId, { push = true } = {}) {
 
     if (sectionId === 'analytics') updateAnalytics();
     if (sectionId === 'review') renderReviewItems();
+    if (sectionId === 'textbook' && Reading.lastChapter()) showChapter(Reading.lastChapter());
 }
 
 // ============ EXAM DATE ============
@@ -122,7 +126,7 @@ function showExamDateModal() {
     modal.innerHTML = `
         <div class="modal-content exam-date-modal-content">
             <h3>When is your exam?</h3>
-            <p class="exam-date-help">The countdown, daily goals and study schedule are all built from this date. It's saved only in this browser.</p>
+            <p class="exam-date-help">The countdown, daily goals and study schedule are all built from this date. It's saved with the rest of your progress.</p>
             <form id="exam-date-form">
                 <label>Exam date
                     <input type="date" name="date" required min="${toDateInputValue(new Date())}" value="${current ? toDateInputValue(current) : ''}">
@@ -288,18 +292,21 @@ function goToTopic(headingId) {
     const chapterId = heading.closest('.chapter').id.replace('chapter-', '');
     if (!document.getElementById('textbook').classList.contains('active')) showSection('textbook');
     showChapter(chapterId, { scroll: false });
+    Reading.hold();
     heading.scrollIntoView({ block: 'start' });
     heading.focus({ preventScroll: true });
 }
 
 function showChapter(chapterId, { scroll = true } = {}) {
+    Reading.leave();
     document.querySelectorAll('.chapter').forEach(chapter => {
         chapter.classList.toggle('active', chapter.id === 'chapter-' + chapterId);
     });
     document.querySelectorAll('.chapter-link').forEach(link => {
         link.classList.toggle('active', link.dataset.chapter === chapterId);
     });
-    if (!scroll) return;
+    Reading.opened(chapterId);
+    if (!scroll || Reading.restore(chapterId)) return;
     // On phones the contents list sits above the chapter, so go to the chapter itself
     if (window.matchMedia('(max-width: 768px)').matches) {
         document.getElementById('textbook-content').scrollIntoView({ block: 'start' });
@@ -1371,6 +1378,7 @@ function examCompletionPct(progress) {
 
 function updateDashboard() {
     const progress = getProgress();
+    Reading.render();
     refreshDailyGoals();
     updateRecommendedPace();
     renderStudySchedule();

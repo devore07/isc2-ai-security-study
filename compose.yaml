@@ -1,0 +1,16 @@
+services:
+  study-hub:
+    build: .
+    image: isc2-ai-security-study
+    restart: unless-stopped
+    ports:
+      # Set BIND_ADDRESS=127.0.0.1 if a reverse proxy on this host is the only way in
+      - "${BIND_ADDRESS:-0.0.0.0}:${PORT:-8080}:8080"
+    volumes:
+      - study-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  study-data:
