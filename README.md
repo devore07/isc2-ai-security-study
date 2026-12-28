@@ -60,6 +60,7 @@ OIDC_NAME=Example ID
 
 - **Use HTTPS.** Over plain HTTP your password crosses the network unencrypted, and browsers disable offline use and app install. Put it behind your reverse proxy, which must send `X-Forwarded-Proto` (Nginx Proxy Manager does), and prefer LAN or Tailscale access over the open internet.
 - **Backup.** Everything is in the `study-data` volume: `docker compose cp study-hub:/data ./backup`. The files hold password hashes, so treat the copy as private.
+- **On a phone.** Open the site while the server is reachable and add it to the home screen (iPhone: Share, then Add to Home Screen. Android: menu, then Install app). Open it from the new icon, sign in there, and wait until the dashboard says the device can open the site offline. An installed app may not share the browser's sign-in.
 - **Offline or conflicting changes** are kept in the browser and merged when the server is back. An unfinished quiz or exam, the daily goals and the exam date are single values: the device that syncs last wins.
 - **Signing out** clears that browser's copy. Sessions last 90 days from last use. Ten wrong passwords lock sign-in for that username for 15 minutes; devices already signed in keep working.
 - **Moving from the public site.** Browsers keep each site's data separate, so progress made on the GitHub Pages site does not carry over.
@@ -74,7 +75,7 @@ git remote add upstream https://github.com/dinoselimovic/isc2-ai-security-study.
 git fetch upstream && git merge upstream/main
 ```
 
-If a merge changes site files, bump `CACHE_NAME` in `sw.js`.
+If a merge changes site files, run `node --test`. It prints the new `CACHE_NAME` for `sw.js`. Devices only pick up a new version when that name changes.
 
 ---
 

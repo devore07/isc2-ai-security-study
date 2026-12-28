@@ -198,6 +198,8 @@ const Reading = (() => {
         });
     }
 
+    let offlineReady = false; // every file in sw.js is saved
+
     function renderStatus() {
         const el = document.getElementById('sync-status');
         if (!el) return;
@@ -209,6 +211,7 @@ const Reading = (() => {
             offline: 'Server unreachable. Progress is saved in this browser and will sync when it is back.',
             local: 'Progress is saved in this browser only.'
         }[status];
+        if (offlineReady && (status === 'synced' || status === 'local')) el.textContent += ' This device can open the site offline.';
         if (status !== 'synced' && status !== 'signedout') return;
         const action = document.createElement('button');
         action.type = 'button';
@@ -226,6 +229,7 @@ const Reading = (() => {
         window.addEventListener('scroll', onScroll, { passive: true });
         ['pagehide', 'sync-reload'].forEach(name => window.addEventListener(name, flush, true));
         Sync.onStatus(renderStatus);
+        navigator.serviceWorker?.ready.then(() => { offlineReady = true; renderStatus(); });
         renderStatus();
         render();
     }

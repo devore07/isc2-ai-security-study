@@ -1,6 +1,9 @@
-// Network-first service worker: always try the live site first so updates
-// show up on a normal refresh, and fall back to the saved copy when offline.
-const CACHE_NAME = 'isc2-ai-security-v16-selfhost';
+// Opens the site from the copy saved on this device, so it works with no
+// connection and never waits for a server that does not answer. A new version
+// is saved whole in the background, then the page reloads once to show it.
+// The name ends in a hash of the files below. If a file changes, "node --test"
+// fails and prints the new name: without it, devices keep the old copy.
+const CACHE_NAME = 'isc2-ai-security-c654640ef6';
 const urlsToCache = [
   './',
   './index.html',
@@ -43,21 +46,22 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Fetch: network first, update the saved copy, fall back to it when offline
+// Fetch: saved files come from the saved copy, everything else from the network
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.url.startsWith(new URL('api/', self.registration.scope).href)) return; // saved progress is never cached
 
   event.respondWith(
-    fetch(req, { cache: 'no-cache' })
-      .then(response => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
-        }
-        return response;
-      })
-      .catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
+    caches.open(CACHE_NAME).then(async cache => {
+      const saved = await cache.match(req);
+      if (saved) return saved;
+      try {
+        return await fetch(req);
+      } catch (e) {
+        if (req.mode === 'navigate') return cache.match('./index.html');
+        throw e;
+      }
+    })
   );
 });

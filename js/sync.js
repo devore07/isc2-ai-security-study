@@ -165,8 +165,8 @@ const Sync = (() => {
         return value !== mine;
     }
 
-    async function pull() {
-        const res = await request(API);
+    async function pull(options) {
+        const res = await request(API, options);
         const isApi = (res.headers.get('content-type') || '').includes('json');
         if (res.status === 404 || (res.ok && !isApi)) { setStatus('local'); return false; }
         if (!res.ok) throw new Error('Server answered ' + res.status);
@@ -215,7 +215,7 @@ const Sync = (() => {
 
     const ready = (async () => {
         try {
-            await pull();
+            await pull({ signal: AbortSignal.timeout(2000) }); // the page waits for this
             if (status !== 'local') { setStatus('synced'); setTimeout(run, 0); }
         } catch (e) {
             if (e.signedOut) {
