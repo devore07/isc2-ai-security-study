@@ -1,11 +1,25 @@
-# AI Security Study Hub (self-hosted fork)
+# AI Security Study Hub
 
-A fork of [dinoselimovic/isc2-ai-security-study](https://github.com/dinoselimovic/isc2-ai-security-study) that adds:
+A free, unofficial study guide for the ISC2 AI Security pilot exam that you host yourself, with accounts and progress that follows you between your phone and computer.
 
-- **Accounts.** Sign in on your phone or computer and carry on from the same place. Reading place, flag, highlights, quizzes, exams, flashcards and exam date all belong to the account.
+Built on the original study guide by [dinoselimovic](https://github.com/dinoselimovic). See [Credits](#credits).
+
+## What's in the guide
+
+- A textbook chapter for each of the six domains, with 18 diagrams, plus a frameworks reference
+- 258 quiz questions with an explanation after every answer, and a mixed quiz weighted by exam domain
+- Two full-length practice exams (160 questions, 3 hours), a half-length exam and a quick exam
+- Flashcards with spaced repetition, and a review list of the questions you missed
+- A study schedule built from your own exam date
+
+## What this version adds
+
+- **Accounts.** Sign in on your phone or computer and carry on from the same place. Reading place, flag, highlights, quizzes, exams, flashcards and exam date all belong to the account. You can also sign in through your own OpenID Connect provider.
 - **Reading flag.** Press "Flag my place" (or F) to mark the paragraph at the top of the screen, or tap any paragraph to flag that one. There is one flag, and it stays put until you move it. The dashboard has a "Go to flag" button.
 - **Highlights.** Tap a paragraph and choose Highlight. Tap a heading to highlight the whole section. They are listed at the top of the textbook contents.
 - **Automatic place.** Each chapter also reopens at the paragraph you were last on, flagged or not.
+- **More study content.** Textbook diagrams, extra quiz questions, broader topic coverage in the practice exams, and further corrections.
+- **Offline use.** Once saved on a device over HTTPS, the site opens without a connection and syncs when the server is back.
 - **A small server** with no dependencies beyond Node, packaged for Docker.
 
 ## Run it
@@ -63,12 +77,12 @@ OIDC_NAME=Example ID
 - **On a phone.** Open the site while the server is reachable and add it to the home screen (iPhone: Share, then Add to Home Screen. Android: menu, then Install app). Open it from the new icon, sign in there, and wait until the dashboard says the device can open the site offline. An installed app may not share the browser's sign-in.
 - **Offline or conflicting changes** are kept in the browser and merged when the server is back. An unfinished quiz or exam, the daily goals and the exam date are single values: the device that syncs last wins.
 - **Signing out** clears that browser's copy. Sessions last 90 days from last use. Ten wrong passwords lock sign-in for that username for 15 minutes; devices already signed in keep working.
-- **Moving from the public site.** Browsers keep each site's data separate, so progress made on the GitHub Pages site does not carry over.
+- **Moving from the original site.** Browsers keep each site's data separate, so progress made on the original GitHub Pages site does not carry over.
 - **Static hosting still works.** With no server behind it there are no accounts, and progress stays in the browser.
 
 Without Docker: `node server/server.js` (Node 22), which keeps its data in `./data`. Tests: `node --test`
 
-## Pull in upstream updates
+## Pull in updates from the original
 
 ```sh
 git remote add upstream https://github.com/dinoselimovic/isc2-ai-security-study.git
@@ -76,22 +90,6 @@ git fetch upstream && git merge upstream/main
 ```
 
 If a merge changes site files, run `node --test`. It prints the new `CACHE_NAME` for `sw.js`. Devices only pick up a new version when that name changes.
-
----
-
-# About the study guide
-
-A free, unofficial study guide for the ISC2 AI Security pilot exam.
-
-**Original public site: https://dinoselimovic.github.io/isc2-ai-security-study/**
-
-- A textbook chapter for each of the six domains, plus a frameworks reference
-- 258 quiz questions with an explanation after every answer
-- Two full-length practice exams (160 questions, 3 hours), a half-length exam and a quick exam
-- Flashcards with spaced repetition, and a review list of the questions you missed
-- A study schedule built from your own exam date
-
-It works offline after the first visit (over HTTPS) and needs no account.
 
 ## How it was made
 
@@ -101,7 +99,16 @@ The content and code were written with AI (Claude), using ISC2's public exam out
 
 ## Found a mistake?
 
-[Open an issue](https://github.com/dinoselimovic/isc2-ai-security-study/issues) with the question or section and, if you can, a link to the correct source.
+[Open a pull request](https://github.com/devore07/isc2-ai-security-study/pulls) with the correction and, if you can, a link to the correct source.
+
+## Credits
+
+Thank you to [dinoselimovic](https://github.com/dinoselimovic), who created the original AI Security Study Hub and shared it publicly. The study guide, practice exams and site design all started there.
+
+If you want the original, which runs in the browser with nothing to install:
+
+- Original site: https://dinoselimovic.github.io/isc2-ai-security-study/
+- Original repository: https://github.com/dinoselimovic/isc2-ai-security-study
 
 ## Disclaimer
 
