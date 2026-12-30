@@ -3829,3 +3829,8 @@ body.dark-mode { --highlight: #4A4020; }
 .dg-area { fill: var(--tint); }
 /* On a phone the figure uses the page margins, so labels keep their full size */
 @media (max-width: 768px) { .diagram { margin-left: -42px; margin-right: -42px; padding: 1rem 0.7rem; } .dg-panels { gap: 2rem; } }
+
+/* Source numbers in the textbook. Drawn from data-n so the text saved with highlights stays the same. */
+.ref { margin-left: 0.25em; font: 600 0.7em/1 var(--font-sans); vertical-align: super; text-decoration: none; }
+.ref::before { content: attr(data-n); }
+.ref:hover, .ref:focus-visible { text-decoration: underline; }
