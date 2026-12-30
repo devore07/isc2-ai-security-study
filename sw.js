@@ -3,7 +3,7 @@
 // is saved whole in the background, then the page reloads once to show it.
 // The name ends in a hash of the files below. If a file changes, "node --test"
 // fails and prints the new name: without it, devices keep the old copy.
-const CACHE_NAME = 'isc2-ai-security-3ec3508f4f';
+const CACHE_NAME = 'isc2-ai-security-2b21db4556';
 const urlsToCache = [
   './',
   './index.html',

@@ -37,14 +37,14 @@ Each domain has three **Try it** figures within its lessons. Choose a case or mo
 
 ## Run it
 
-### Synology NAS (Container Manager)
+### With a container management app
 
-1. Download this repository as a ZIP, extract it, and copy the folder to the NAS, for example `/docker/isc2-study`.
-2. In Container Manager, open Project, choose Create, set the path to that folder, and use the existing `compose.yaml`.
+1. Download this repository as a ZIP, extract it, and copy the folder to your server.
+2. In the app, create a Compose project from that folder, using the existing `compose.yaml`.
 3. If port 8080 is taken, change `8080` in `${PORT:-8080}` to a free port.
-4. Finish the wizard. It builds the image and starts the container.
+4. Start the project. It builds the image and starts the container.
 
-### Proxmox (a VM or LXC that has Docker), or any Docker host
+### From the command line, on any Docker host
 
 ```sh
 git clone https://github.com/devore07/isc2-ai-security-study.git
@@ -56,7 +56,7 @@ Set `PORT` or `BIND_ADDRESS` in a `.env` file to change where it listens.
 
 ### Create your account
 
-1. Read the setup code from the container log: `docker compose logs study-hub`, or the Log tab in Container Manager. It changes at every restart until an account exists.
+1. Read the setup code from the container log: `docker compose logs study-hub`, or your container app's log view. It changes at every restart until an account exists.
 2. Open `http://<host>:8080`, enter the code, and choose a username and a password of at least 12 characters.
 
 More accounts, or a forgotten password (this also signs out that account everywhere):
@@ -85,7 +85,7 @@ OIDC_NAME=Example ID
 
 ## Good to know
 
-- **Use HTTPS.** Over plain HTTP your password crosses the network unencrypted, and browsers disable offline use and app install. Put it behind your reverse proxy, which must send `X-Forwarded-Proto` (Nginx Proxy Manager does), and prefer LAN or Tailscale access over the open internet.
+- **Use HTTPS.** Over plain HTTP your password crosses the network unencrypted, and browsers disable offline use and app install. Put it behind your reverse proxy, which must send `X-Forwarded-Proto`, and prefer access over your local network or a VPN to the open internet.
 - **Backup.** Everything is in the `study-data` volume: `docker compose cp study-hub:/data ./backup`. The files hold password hashes, so treat the copy as private.
 - **On a phone.** Open the site while the server is reachable and add it to the home screen (iPhone: Share, then Add to Home Screen. Android: menu, then Install app). Open it from the new icon, sign in there, and wait until the dashboard says the device can open the site offline. An installed app may not share the browser's sign-in.
 - **Offline or conflicting changes** are kept in the browser and merged when the server is back. An unfinished quiz or exam, the daily goals and the exam date are single values: the device that syncs last wins.
@@ -112,7 +112,7 @@ The content and code were written with AI (Claude), using ISC2's public exam out
 
 ## Found a mistake?
 
-[Open a pull request](https://github.com/devore07/isc2-ai-security-study/pulls) with the correction and, if you can, a link to the correct source.
+[Open an issue](https://github.com/devore07/isc2-ai-security-study/issues) or a pull request with the correction and, if you can, a link to the correct source.
 
 ## Credits
 
