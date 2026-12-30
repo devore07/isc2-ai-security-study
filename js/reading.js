@@ -20,7 +20,13 @@ const Reading = (() => {
 
     const activeChapter = () => document.querySelector('#textbook.active .chapter.active')?.id.replace('chapter-', '');
     const topLine = () => (document.querySelector('.navbar')?.getBoundingClientRect().bottom || 0) + 16;
-    const textOf = el => el.textContent.trim().replace(/\s+/g, ' ').slice(0, 80);
+
+    // Leaves out the full names of acronyms, which were added later, so places saved before still match
+    function textOf(el) {
+        const copy = el.cloneNode(true);
+        copy.querySelectorAll('.full-name').forEach(name => name.remove());
+        return copy.textContent.trim().replace(/\s+/g, ' ').slice(0, 80);
+    }
 
     function blocksOf(chapterId) {
         return blockCache[chapterId] ||= [...document.querySelectorAll(`#chapter-${chapterId} :is(${BLOCKS})`)]

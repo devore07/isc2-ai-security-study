@@ -1,9 +1,10 @@
 // Opens the site from the copy saved on this device, so it works with no
 // connection and never waits for a server that does not answer. A new version
 // is saved whole in the background, then the page reloads once to show it.
-// The name ends in a hash of the files below. If a file changes, "node --test"
-// fails and prints the new name: without it, devices keep the old copy.
-const CACHE_NAME = 'isc2-ai-security-2b21db4556';
+// The name holds the version in the page footer and a hash of the files below.
+// If a file changes, raise that version. "node --test" then fails and prints the
+// new name: without it, devices keep the old copy.
+const CACHE_NAME = 'isc2-ai-security-v1.0-7628de36d2';
 const urlsToCache = [
   './',
   './index.html',

@@ -20,5 +20,8 @@ test('every file the page loads is saved for offline use', () => {
 test('the cache name matches the saved files, so devices get every change', () => {
     const hash = crypto.createHash('sha256');
     saved.forEach(file => hash.update(read(file)));
-    assert.equal(sw.match(/CACHE_NAME = '([^']+)'/)[1], 'isc2-ai-security-' + hash.digest('hex').slice(0, 10));
+    const version = read('index.html').toString().match(/<span id="site-version">(\d+\.\d+)<\/span>/)[1];
+    const expected = `isc2-ai-security-v${version}-${hash.digest('hex').slice(0, 10)}`;
+    assert.equal(sw.match(/CACHE_NAME = '([^']+)'/)[1], expected,
+        `Site files changed. Raise the version in the footer of index.html if you have not yet, run this again, then set CACHE_NAME in sw.js to ${expected}`);
 });

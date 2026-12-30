@@ -102,11 +102,11 @@ git remote add upstream https://github.com/dinoselimovic/isc2-ai-security-study.
 git fetch upstream && git merge upstream/main
 ```
 
-If a merge changes site files, run `node --test`. It prints the new `CACHE_NAME` for `sw.js`. Devices only pick up a new version when that name changes.
+If you change site files, or a merge does, raise the version in the footer of `index.html` (1.0, then 1.1) and run `node --test`. It prints the new `CACHE_NAME` for `sw.js`. Devices only pick up a new version when that name changes, and the footer then shows which version a device has.
 
 ## How it was made
 
-The content and code were written with AI (Claude), using ISC2's public exam outline and public standards such as NIST AI RMF, OWASP, MITRE ATLAS and the EU AI Act. [The fact-check log](docs/fact-check-log.md) lists corrections and their sources. Mistakes are still possible, so check anything important against the original source.
+The content and code were written with AI (Claude), using ISC2's public exam outline and public standards such as NIST AI RMF, OWASP, MITRE ATLAS and the EU AI Act. [The fact-check log](docs/fact-check-log.md) lists corrections and their sources, and [the acronym list](docs/acronym-names.md) shows where each full name comes from. Mistakes are still possible, so check anything important against the original source.
 
 **It contains no real exam questions.** Please don't send any, or describe what was on your exam: ISC2 candidates agree to keep exam content confidential.
 
