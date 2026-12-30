@@ -196,3 +196,16 @@ Each chapter now ends with the sources that support two or more passages, and sm
 - **chapter**: lawfulness, purpose limitation, data minimization, accuracy, storage limitation, integrity and confidentiality, and accountability. → lawfulness, fairness and transparency; purpose limitation; data minimization; accuracy; storage limitation; integrity and confidentiality; and accountability. ([source](https://eur-lex.europa.eu/eli/reg/2016/679/oj))
 - **chapter**: Many materials (and probably the exam) still use the 2025 numbering, so learn → Many materials still use the 2025 numbering, and ISC2 has not said which edition the exam follows, so learn ([source](https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/))
 - **chapter**: knowledge base of real-world attacks on AI. It is → knowledge base of adversary tactics and techniques against AI systems. It is; It organizes adversary → It organizes; currently 16) → 16 as of August 2026); well over 100 and growing monthly), with case studies and mitigations. → well over 100), with case studies and mitigations, and is updated about monthly.; it adds AI-specific tactics for gaining access to a model and staging attacks against it. → it adds two AI-specific tactics: AI Model Access (gaining access to a model) and AI Attack Adaptation (tailoring attacks to the target; called AI Attack Staging until August 2026). ([source](https://github.com/mitre-atlas/atlas-data/blob/main/CHANGELOG.md))
+
+## Cards, quiz items and glossary
+
+These repeated points corrected above.
+
+- **flashcard**: Domain 1, uncertainty described as poor calibration → how unsure the model is, or should be, with calibration defined separately
+- **flashcard/glossary**: Domain 1, model inversion reconstructs training data → reconstructs sensitive attributes or typical examples of a class
+- **flashcard**: Domain 1, all guardrails are probabilistic → classifier-based guardrails are
+- **flashcard**: Domain 2, explainability is "why", interpretability is understandable by design → "how" and "why", as in NIST AI 100-1, with the design meaning kept as a second usage
+- **flashcard/quiz**: Domain 3, micro-shredding for the highest assurance → physical destruction, with NIST SP 800-88 Rev. 2's advice against shredding
+- **flashcard**: Domain 6, an agent abusing its tool rights as elevation of privilege → an agent tricked into using them for a user who lacks them
+- **glossary**: machine unlearning after a poisoning finding → retrain from clean data in that case
+- **exam explanations**: Domains 2 and 3, AI Act Article 10 → Article 4a. No exam question or answer changed.

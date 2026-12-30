@@ -470,11 +470,11 @@ window.STUDY_DATA.domain3 = {
    "options": [
     "Cryptographic erase through the drive controller",
     "A single-pass overwrite with zeros",
-    "Physical destruction such as micro-shredding",
+    "Physical destruction of the drives",
     "Deleting the files and reformatting the drives"
    ],
    "correct": 2,
-   "explanation": "A drive that cannot be powered on cannot run a cryptographic erase or an overwrite, so physical destruction to small particles is needed. Cryptographic erase and overwriting both require a working drive. Deleting files and reformatting is not sanitization at all.",
+   "explanation": "A drive that cannot be powered on cannot run a cryptographic erase or an overwrite, so physical destruction is needed. The exam outline names micro-shredding, but NIST SP 800-88 Rev. 2 advises against shredding for all but the lowest security categories, and its FAQ points to incineration or melting for SSDs that held more sensitive data. Cryptographic erase and overwriting both require a working drive. Deleting files and reformatting is not sanitization at all.",
    "subtopic": "3.4"
   },
   {
@@ -920,7 +920,7 @@ window.STUDY_DATA.domain3 = {
     "Increase the size of the training set using the same data sources"
    ],
    "correct": 1,
-   "explanation": "Removing protected attributes does not remove bias, because proxies such as postcode can encode them. Measuring outcomes by group, which may require processing sensitive attributes under safeguards (as the EU AI Act Art. 10 allows for high-risk systems), is needed to find and fix the problem. Dropping one proxy without testing may leave others. A disclaimer does not fix discrimination, and more data from the same biased sources reproduces the bias.",
+   "explanation": "Removing protected attributes does not remove bias, because proxies such as postcode can encode them. Measuring outcomes by group, which may require processing sensitive attributes under safeguards (as Art. 4a of the EU AI Act allows where strictly necessary), is needed to find and fix the problem. Dropping one proxy without testing may leave others. A disclaimer does not fix discrimination, and more data from the same biased sources reproduces the bias.",
    "subtopic": "3.2"
   },
   {
@@ -1624,7 +1624,7 @@ window.STUDY_DATA.domain3 = {
   },
   {
    "front": "Cryptographic erase vs. micro-shredding?",
-   "back": "Cryptographic erase (a purge method in NIST SP 800-88 Rev. 2) destroys the encryption keys and needs a working, fully encrypted drive. Micro-shredding physically destroys media and is used for failed drives or the highest assurance."
+   "back": "Cryptographic erase (a purge method in NIST SP 800-88 Rev. 2) destroys the encryption keys and needs a working, fully encrypted drive. Micro-shredding physically destroys media, so it also works on failed drives, but NIST now advises against shredding for all but the lowest security categories. For more sensitive SSDs its FAQ points to incineration or melting."
   },
   {
    "front": "What belongs in a model card?",

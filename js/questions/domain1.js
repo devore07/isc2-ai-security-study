@@ -1128,7 +1128,7 @@ window.STUDY_DATA.domain1 = {
   },
   {
    "front": "Hallucination vs non-determinism vs uncertainty",
-   "back": "Hallucination (NIST: confabulation): confident false output. Non-determinism: the same input can produce different outputs. Uncertainty: the model does not reliably know when it is wrong (calibration)."
+   "back": "Hallucination (NIST: confabulation): confident false output. Non-determinism: the same input can produce different outputs. Uncertainty: how unsure the model is, or should be, because the data is noisy (aleatoric) or the model has gaps (epistemic). Calibration: whether its confidence matches how often it is right."
   },
   {
    "front": "Data drift vs concept drift vs behavioral drift",
@@ -1168,7 +1168,7 @@ window.STUDY_DATA.domain1 = {
   },
   {
    "front": "Model inversion vs data poisoning",
-   "back": "Inversion: reconstructing sensitive training data or attributes from outputs (mitigate by limiting output detail, rate limiting, differential privacy). Poisoning: corrupting training, fine-tuning or retrieval data, possibly planting a backdoor (mitigate with provenance and validation)."
+   "back": "Inversion: reconstructing sensitive attributes or typical examples of a class from outputs (mitigate by limiting output detail, rate limiting, differential privacy). Poisoning: corrupting training, fine-tuning or retrieval data, possibly planting a backdoor (mitigate with provenance and validation)."
   },
   {
    "front": "OWASP vs MITRE ATLAS vs NIST",
@@ -1176,7 +1176,7 @@ window.STUDY_DATA.domain1 = {
   },
   {
    "front": "LLM guardrails: input vs output",
-   "back": "Input: token limits, injection classifiers, PII detection. Output: schema checks, PII and secret scanning, toxicity detection, groundedness checks, encoding before downstream use. Guardrails are probabilistic, so layer them with deterministic controls."
+   "back": "Input: token limits, injection classifiers, PII detection. Output: schema checks, PII and secret scanning, toxicity detection, groundedness checks, encoding before downstream use. Classifier-based guardrails are probabilistic and can be bypassed, so layer them with deterministic controls."
   },
   {
    "front": "Model verification techniques",
@@ -1250,7 +1250,7 @@ window.STUDY_DATA.domain1 = {
   },
   {
    "term": "Model Inversion",
-   "definition": "Attack that reconstructs sensitive training data or attributes from a model's outputs or confidence scores"
+   "definition": "Attack that reconstructs sensitive attributes or typical examples of a class from a model's outputs or confidence scores"
   },
   {
    "term": "OWASP Top 10 for LLM Applications",

@@ -339,7 +339,7 @@ const glossary = [
     },
     {
         "term": "Machine Unlearning",
-        "definition": "Techniques that remove the influence of specific training data from a model without full retraining, for example after an erasure request or a poisoning finding."
+        "definition": "Techniques that remove the influence of specific training data from a model without full retraining, for example after an erasure request. Approximate methods can fail to remove poisoned data, so retrain from clean data in that case."
     },
     {
         "term": "MAESTRO",

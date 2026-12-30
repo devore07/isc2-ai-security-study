@@ -1485,7 +1485,7 @@ window.STUDY_DATA.domain6 = {
   },
   {
    "front": "STRIDE categories and an AI example of each",
-   "back": "Spoofing (deepfake voice to pass verification), Tampering (poisoned training data), Repudiation (unlogged agent actions), Information disclosure (model inversion), Denial of service (token flooding), Elevation of privilege (agent abusing tool rights)."
+   "back": "Spoofing (deepfake voice to pass verification), Tampering (poisoned training data), Repudiation (unlogged agent actions), Information disclosure (model inversion), Denial of service (token flooding), Elevation of privilege (agent tricked into using its tool rights for a user who lacks them)."
   },
   {
    "front": "PASTA",

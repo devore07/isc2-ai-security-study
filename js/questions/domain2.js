@@ -836,7 +836,7 @@ window.STUDY_DATA.domain2 = {
     "Add a consent clause about ethnicity to the general terms and conditions"
    ],
    "correct": 1,
-   "explanation": "Article 10(5) of the AI Act allows special-category data to be processed for bias monitoring where strictly necessary and subject to strong safeguards; the Digital Omnibus extended this basis beyond high-risk systems. Covert inference is still processing of special-category data and lacks transparency. Skipping testing leaves bias undetected. Consent buried in the terms of service is not freely given or specific.",
+   "explanation": "Article 4a of the AI Act, which replaced Article 10(5) in 2026, allows special-category data to be processed to detect and correct bias where strictly necessary and subject to strong safeguards. It also reaches beyond high-risk systems in narrower cases. Covert inference is still processing of special-category data and lacks transparency. Skipping testing leaves bias undetected. Consent buried in the terms of service is not freely given or specific.",
    "subtopic": "2.2"
   },
   {
@@ -1504,7 +1504,7 @@ window.STUDY_DATA.domain2 = {
   },
   {
    "front": "Transparency vs explainability vs interpretability",
-   "back": "Transparency = disclosure about the system (that AI is used, its data, its limits). Explainability = why this particular output (SHAP, LIME, counterfactuals). Interpretability = a model that is understandable by design."
+   "back": "Transparency = disclosure about the system (that AI is used, its data, its limits). Explainability = how the system reached this output (SHAP, LIME, counterfactuals). Interpretability = why, and what the output means to the person using it; in machine learning it also often describes a model that is understandable by design, such as a decision tree."
   },
   {
    "front": "Impact assessment dimensions (outline)",
