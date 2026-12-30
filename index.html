@@ -400,6 +400,9 @@
         <div class="concept-card"><h4>RNN / LSTM</h4><p>Processes sequences one step at a time and carries a hidden state forward. Used for time series and older language models. Long sequences are hard for a plain RNN because early information fades; LSTM cells keep an internal memory state to reduce this.<a class="ref" href="https://developers.google.com/machine-learning/glossary" target="_blank" rel="noopener" data-n="7" aria-label="Source 7"></a></p></div>
         <div class="concept-card"><h4>Transformer</h4><p>Uses self-attention to weigh every token against every other token in parallel (introduced in 2017). It is the basis of LLMs. Because instructions and data arrive in the same token stream, prompt injection is possible.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></p></div>
     </div>
+    <figure class="diagram exercise" id="visual-networks">
+        <figcaption><strong>Follow the information</strong> Which pattern uses self-attention? Choose a letter to identify the architecture.</figcaption>
+    </figure>
 
     <h3>AI hardware infrastructure</h3>
     <p><strong>GPUs</strong> run thousands of parallel operations and dominate training and inference. <strong>TPUs</strong> are Google's application-specific chips built for tensor math. Other accelerators (NPUs, custom ASICs) do similar work. <strong>Memory</strong>, especially high-bandwidth memory on the accelerator, often limits which model sizes and context lengths you can serve. Security points: compute exhaustion is a denial-of-service and cost risk, and shared GPU memory can leak data between jobs (the 2024 "LeftoverLocals" disclosure showed one process reading another's leftover GPU local memory on some vendors' hardware).<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></p>
@@ -461,6 +464,9 @@
 
     <h3>Fine-tuning techniques</h3>
     <p>Full fine-tuning updates all weights: costly and a full copy of the model. <strong>Parameter-Efficient Fine-Tuning (PEFT)</strong> is the family of methods that train only a small number of parameters. <strong>LoRA (Low-Rank Adaptation)</strong> freezes the base weights and trains small low-rank matrices (an "adapter") added alongside them. QLoRA does the same on a quantized base model. Adapters are easy-to-share artifacts that can carry backdoors, and fine-tuning can weaken safety alignment, so verify adapters and re-run safety evaluations.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></p>
+    <figure class="diagram exercise" id="visual-tuning">
+        <figcaption><strong>What actually gets trained?</strong> Compare four ways to adapt an assistant to your department’s writing style. Which one trains just an adapter?</figcaption>
+    </figure>
 
     <h3>Autonomous systems, agents, and agentic AI</h3>
     <p>An <strong>agent</strong> is an LLM in a loop: it plans, calls tools (APIs, code execution, browsers), observes results, and acts toward a goal with some autonomy. <strong>Agent-to-agent (A2A)</strong> communication lets agents delegate to each other. The open A2A protocol uses "Agent Cards" to advertise each agent's skills and authentication needs. The Model Context Protocol (MCP) standardizes how an agent connects to tools and data. <strong>Session persistence</strong> keeps state across turns or sessions, and <strong>memory</strong> (short-term context, long-term stores) lets agents recall facts later. One poisoned memory entry can influence many future sessions. The OWASP Top 10 for Agentic Applications (2026) names risks such as Agent Goal Hijack (ASI01), Tool Misuse and Exploitation (ASI02), Memory &amp; Context Poisoning (ASI06) and Insecure Inter-Agent Communication (ASI07).<a class="ref" href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" target="_blank" rel="noopener" data-n="6" aria-label="Source 6"></a><a class="ref" href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener" data-n="10" aria-label="Source 10"></a></p>
@@ -527,6 +533,9 @@
         <li><strong>Behavioral drift:</strong> the system's own outputs or actions change, often after a silent vendor model update, prompt change or new tool. This is common with hosted LLM APIs.</li>
     </ul>
     <p>Drift can be natural or adversarial; detect it with baselines and continuous monitoring. Sources use "model drift" in different ways: often for any drop in a model's performance over time, sometimes as another name for concept drift. The ISC2 outline lists model, data and behavioral drift side by side, so check what the question says has changed.</p>
+    <figure class="diagram exercise" id="visual-drift">
+        <figcaption><strong>Which kind of drift?</strong> Each row shows a different fraud detector before and after a change. Which case shows concept drift?</figcaption>
+    </figure>
 
     <h3>Model collapse</h3>
     <p>When models are trained repeatedly on content generated by earlier models, the rare "tail" of the real distribution disappears and quality degrades over generations (published in <em>Nature</em> in 2024). The defense is data provenance: label synthetic content, keep and weight verified human-origin data, and control the share of synthetic data in training sets.<a class="ref" href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf" target="_blank" rel="noopener" data-n="3" aria-label="Source 3"></a><a class="ref" href="https://www.nature.com/articles/s41586-024-07566-y" target="_blank" rel="noopener" data-n="13" aria-label="Source 13"></a></p>
@@ -790,6 +799,9 @@
 
     <h3>NIST AI RMF and ISO/IEC 42001</h3>
     <p>NIST lists seven trustworthiness characteristics: valid and reliable; safe; secure and resilient; accountable and transparent; explainable and interpretable; privacy-enhanced; and fair with harmful bias managed. GOVERN sets culture, policy and accountability; one of its subcategories (GOVERN 1.6) is maintaining an <em>AI system inventory</em>. MAP sets context and identifies impacts, MEASURE tests and tracks, and MANAGE prioritises, treats and monitors risk. ISO/IEC 42001 is a separate standard, with requirements that an outside body can audit and certify. Related standards: ISO/IEC 23894 (AI risk management guidance), ISO/IEC 42005:2025 (AI system impact assessment) and ISO/IEC 42006:2025 (requirements for bodies that certify an AIMS).<a class="ref" href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a><a class="ref" href="https://www.surecloud.com/resource-hub/iso-42001-annex-controls" target="_blank" rel="noopener" data-n="6" aria-label="Source 6"></a></p>
+    <figure class="diagram exercise" id="visual-rmf">
+        <figcaption><strong>One case, four NIST functions</strong> A claims team wants to catch urgent cases sooner. Choose an activity to see where it fits in the AI RMF.</figcaption>
+    </figure>
 
     <h3>AI governance versus traditional IT governance</h3>
     <ul>
@@ -837,6 +849,9 @@
         </table>
     </div>
     <p>When base rates differ between groups, these metrics generally cannot all be satisfied at once, so choosing one is a documented governance decision. US employment practice often uses the <strong>four-fifths rule</strong> as a screen for adverse impact. Mitigation can happen <strong>before training</strong> (rebalancing or reweighing the data), <strong>during training</strong> (fairness constraints) or <strong>after training</strong> (adjusting decision thresholds).<a class="ref" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1270.pdf" target="_blank" rel="noopener" data-n="11" aria-label="Source 11"></a><a class="ref" href="https://arxiv.org/abs/1703.00056" target="_blank" rel="noopener" data-n="13" aria-label="Source 13"></a></p>
+    <figure class="diagram exercise" id="visual-fairness">
+        <figcaption><strong>Same error rates, different approvals</strong> Two groups each have 20 applicants. Switch measures to see who counts in the denominator and how the comparison changes.</figcaption>
+    </figure>
 
     <h3>Transparency and explainability</h3>
     <p><strong>Transparency</strong> is about the system: disclosing that AI is used, what data it uses, and its limits (model cards). <strong>Explainability</strong> is about a decision: how the system reached <em>this</em> output. Methods include SHAP and LIME (feature attribution) and counterfactuals ("approved if income were 5,000 higher"). <strong>Interpretability</strong> is about what the output means to the person using it. NIST sums it up as three questions: transparency answers "what happened", explainability "how", and interpretability "why". In machine learning, "interpretable" also often describes a model that is understandable by design, such as a decision tree. GDPR requires meaningful information about the logic involved in automated decisions, and the AI Act (Art. 86) gives people affected by certain high-risk decisions a right to an explanation.<a class="ref" href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener" data-n="2" aria-label="Source 2"></a><a class="ref" href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a><a class="ref" href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" target="_blank" rel="noopener" data-n="8" aria-label="Source 8"></a><a class="ref" href="https://arxiv.org/abs/1810.03993" target="_blank" rel="noopener" data-n="14" aria-label="Source 14"></a></p>
@@ -849,6 +864,9 @@
     <h2>2.3 Implement AI Risk Management and Assessments</h2>
     <h3>AI-specific risk quantification and mapping</h3>
     <p>Score each risk by likelihood and impact, but add AI factors: the model's error rate at production scale, adversarial exposure (is it public? does it read untrusted content?), the degree of autonomy, and whether decisions can be reversed. A model that is 2% wrong on 1 million decisions a year makes 20,000 errors. To compare that with the risk appetite, put a cost on it. If each error costs EUR 15 to correct, the yearly exposure is EUR 300,000. With an approved limit of EUR 100,000, the risk is outside appetite and must be treated. A review step that catches 75% of the errors leaves 5,000 errors, or EUR 75,000. That is inside the limit, so the risk owner can accept what remains, once the cost of the review is counted too. Map each risk to threat catalogues (MITRE ATLAS, OWASP) and to an owner in the risk register.<a class="ref" href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></p>
+    <figure class="diagram exercise" id="visual-risk">
+        <figcaption><strong>Where is the risk limit?</strong> Reviewers catch some of the 20,000 errors each year. At €15 per missed error, what catch rate brings losses below €100,000?</figcaption>
+    </figure>
 
     <h3>Impact assessments</h3>
     <ul>
@@ -1106,6 +1124,9 @@
             <tr><td>Deletion</td><td>Deletion across copies, backups, embeddings and derived models; sanitization evidence</td></tr>
         </tbody>
     </table>
+    <figure class="diagram exercise" id="visual-lineage">
+        <figcaption><strong>What survives deletion?</strong> Trace a support ticket from collection to model training. Does deleting the original remove its influence everywhere?</figcaption>
+    </figure>
     <div class="tip-box"><strong>Exam tip:</strong> Accountability for the data sits with the <em>owner</em> (or, legally, the controller) and cannot be handed to the custodian, steward or vendor. A vendor acting as a GDPR processor still has legal duties of its own. If a question asks who should approve a new use of data for training, pick the data owner. If it asks what to do FIRST with a new dataset, classification and an impact assessment usually come before technical controls.<a class="ref" href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></div>
 
     <div class="knowledge-check" data-id="kc-d3-4"></div>
@@ -1133,6 +1154,9 @@
         </tbody>
     </table>
     <p>NIST SP 800-226 (<em>Guidelines for Evaluating Differential Privacy Guarantees</em>) explains the privacy parameter epsilon (ε): a smaller ε means stronger privacy and more noise. It also covers the privacy-utility trade-off and the difference between the central model (a trusted curator adds noise) and the local model (each user's device adds noise before sending). It warns that synthetic data generated without DP can still leak information about real individuals. In DP-SGD, each example's gradient is clipped and noise is added during training, which limits memorization and the success of membership inference. Privacy loss adds up. Every query or release spends part of a <strong>privacy budget</strong>, so track the total and refuse further queries once it is spent.<a class="ref" href="https://csrc.nist.gov/pubs/sp/800/226/final" target="_blank" rel="noopener" data-n="9" aria-label="Source 9"></a><a class="ref" href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final" target="_blank" rel="noopener" data-n="10" aria-label="Source 10"></a></p>
+    <figure class="diagram exercise" id="visual-privacy">
+        <figcaption><strong>Spend a privacy budget</strong> Three fresh releases about the same people have cost 0.3 each. Set ε for a fourth release using simple additive accounting.</figcaption>
+    </figure>
 
     <h3>Global privacy regulations</h3>
     <table class="info-table">
@@ -1360,6 +1384,9 @@
 
     <h3>Model integrity</h3>
     <p>Hash every artifact (weights, tokenizer, configuration, adapters) and sign them, for example with Sigstore-based model signing. Verify the signature and hash at load time, not just at build time, so that tampering in storage or transit is caught. Use version control so that each deployed version can be traced and the exact same artifact can be redeployed. (Retraining may not reproduce identical weights.) Signing proves origin and integrity, not safety: a correctly signed model can still contain a backdoor. An old version also keeps its valid signature after a flaw is found in it. Set a minimum approved version and refuse to load anything older.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="2" aria-label="Source 2"></a><a class="ref" href="https://www.ic3.gov/CSA/2024/240415.pdf" target="_blank" rel="noopener" data-n="14" aria-label="Source 14"></a></p>
+    <figure class="diagram exercise" id="visual-release">
+        <figcaption><strong>Three signatures, one release</strong> Choose a model to deploy. It needs a valid signature, current approval and a passing safety test.</figcaption>
+    </figure>
 
     <h3>Model availability</h3>
     <p>Rate limiting (requests and tokens per period), quota enforcement (per tenant and per key), cost caps, input-size limits, timeouts and queue limits. Plan <strong>graceful degradation</strong>: fall back to a smaller model, cached answers or a reduced feature set instead of failing completely when load spikes or a sponge or denial-of-wallet attack hits. The fallback needs the same guardrails, access controls and safety testing as the main model.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="2" aria-label="Source 2"></a></p>
@@ -1469,6 +1496,9 @@
             <tr><td><strong>Inference endpoint</strong></td><td>Prompt injection, model extraction through high query volume, denial of wallet, sensitive output</td><td>Authentication, rate and token quotas, input and output filtering, monitoring of query patterns<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="3" aria-label="Source 3"></a></td></tr>
         </tbody>
     </table>
+    <figure class="diagram exercise" id="visual-retrieval">
+        <figcaption><strong>The closest match is off-limits</strong> The assistant can receive two chunks. Change the caller’s access and see which matches the retrieval query can return.</figcaption>
+    </figure>
 
     <h3>Architectural trade-offs</h3>
     <p>Security designs compete with <strong>latency</strong> (each guardrail call adds time), <strong>explainability</strong> (simpler or interpretable models are easier to audit but may be less accurate), and <strong>cost</strong> (larger models, dedicated hardware and full logging cost more). The right balance follows the risk of the use case. A credit decision under regulatory scrutiny may justify an interpretable model and slower response. A low-risk autocomplete may accept a lightweight filter. Compare what a control costs to run with the loss it prevents, and start with controls that limit impact cheaply, such as removing tools an agent does not need.</p>
@@ -1511,6 +1541,9 @@
 
     <h3>Isolated accelerator capacity</h3>
     <p>GPUs shared across tenants can leak data through leftover memory or side channels. Options, from strongest to weakest isolation: dedicated hosts or GPUs, hardware partitioning (for example NVIDIA Multi-Instance GPU), and time-slicing, where jobs take turns on the whole GPU. Confidential computing is a separate kind of protection, not a step on this scale. It protects data while it is in use, even from the host operator. It does not combine with every sharing option, so check what your hardware and driver support. Scheduling sensitive jobs on dedicated nodes, plus clearing memory between jobs, limits exposure.<a class="ref" href="https://blog.trailofbits.com/2024/01/16/leftoverlocals-listening-to-llm-responses-through-leaked-gpu-local-memory" target="_blank" rel="noopener" data-n="11" aria-label="Source 11"></a></p>
+    <figure class="diagram exercise" id="visual-gpu">
+        <figcaption><strong>Who shares the GPU, and when?</strong> Time runs left to right. Each strip is one GPU. Which setup lets A and B run simultaneously in separate hardware partitions?</figcaption>
+    </figure>
 
     <h3>Physical and environmental security</h3>
     <p>AI racks have very high power density. Plan for redundant power (UPS, generators), adequate cooling (often liquid cooling), locked racks and cages, access logging, CCTV, and fire suppression suited to electronics (clean-agent gas or pre-action sprinklers). Loss of cooling can take down a training cluster as surely as an attack can.<a class="ref" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></p>
@@ -1753,6 +1786,9 @@
 
     <h3>Provisioning and deprovisioning</h3>
     <p>Create agent identities through a governed workflow (request, owner, approval, least-privilege template). Tie identity lifecycle to the agent's deployment lifecycle: when an agent is retired, replaced or re-scoped, revoke its tokens, rotate shared secrets and remove role grants. When a human owner leaves, reassign or disable the agents they owned.<a class="ref" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a><a class="ref" href="https://owasp.org/www-project-non-human-identities-top-10/2025/top-10-2025" target="_blank" rel="noopener" data-n="18" aria-label="Source 18"></a><a class="ref" href="https://learn.microsoft.com/en-us/entra/id-governance/agent-id-governance-overview" target="_blank" rel="noopener" data-n="23" aria-label="Source 23"></a></p>
+    <figure class="diagram exercise" id="visual-departure">
+        <figcaption><strong>When an employee leaves</strong> Follow four kinds of access across an employee’s departure. What can outlive the owner’s sign-in?</figcaption>
+    </figure>
 
     <h3>Periodic access reviews and ISPM</h3>
     <p>Owners certify on a regular schedule that each identity still needs its access. Identity Security Posture Management (ISPM) tools continuously scan IdPs, clouds and SaaS for posture problems such as dormant accounts, over-privileged NHIs, missing MFA, long-lived keys and toxic permission combinations, and they prioritize fixes.<a class="ref" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></p>
@@ -1842,6 +1878,9 @@
 
                     <h3>Configuration management and drift tracking</h3>
                     <p>Configuration Management (CM) covers far more than model weights: system prompts, guardrail rules, retrieval settings, tool permissions, temperature, model routing and the model version pinned behind an API. Automated model updates (including silent version changes by a hosted provider) must go through change control. <strong>Configuration drift tracking</strong> compares the running state to the approved baseline and alerts on differences, such as a system prompt edited directly in production.<a class="ref" href="https://atlas.mitre.org/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a><a class="ref" href="https://doi.org/10.6028/NIST.SP.800-128" target="_blank" rel="noopener" data-n="7" aria-label="Source 7"></a></p>
+                    <figure class="diagram exercise" id="visual-rejects">
+                        <figcaption><strong>When fewer rejections are suspicious</strong> Traffic holds at 1,000 requests per hour. Compare two possible outcomes of the same guardrail release.</figcaption>
+                    </figure>
 
                     <div class="tip-box"><strong>Exam tip:</strong> When a question asks what must exist FIRST for monitoring or response to work, look for the baseline, the owner or the approved procedure. Tools come after you know what "normal" is and who decides.</div>
 
@@ -1863,6 +1902,9 @@
 
                     <h3>Correlation across SIEM, SOAR and threat intelligence</h3>
                     <p>AI logs are most useful when joined with identity, endpoint, network and cloud logs in the SIEM. Example: a spike in tool calls from an agent becomes meaningful when correlated with the fact that its service token was used from a new IP range. SOAR automates the response steps (disable a key, throttle a client, open a ticket). Threat intelligence feeds (including ATLAS case studies and known jailbreak strings) enrich detections.<a class="ref" href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener" data-n="2" aria-label="Source 2"></a></p>
+                    <figure class="diagram exercise" id="visual-trace">
+                        <figcaption><strong>What did the agent actually do?</strong> Follow request 81 from retrieval to the mail tool. Change the tool result while keeping the assistant’s reply fixed.</figcaption>
+                    </figure>
 
                     <h3>Log integrity and evidence documentation</h3>
                     <p>Logs only help in an investigation if they can be trusted. Use append-only or write-once storage, cryptographic hashing or signing, synchronized time sources, restricted access (attackers and insiders often try to delete logs), and documented chain of custody for anything that may become evidence. Treat an unexplained gap in the logs as a possible attack until other sources rule it out.<a class="ref" href="https://atlas.mitre.org/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a><a class="ref" href="https://doi.org/10.6028/NIST.SP.800-53r5" target="_blank" rel="noopener" data-n="5" aria-label="Source 5"></a></p>
@@ -1962,6 +2004,9 @@
 
                     <h3>Preservation of investigative artifacts</h3>
                     <p>Before or while containing, capture model states, weights and their hashes, configurations (system prompts, guardrail rules, tool permissions), dataset and vector-store snapshots, and the relevant logs. Rolling back without preserving the compromised version destroys evidence. For agents, also save the context window, long-term memory and tool-call history, which may be lost when the session ends. With a hosted model you cannot copy the weights, so record the model identifier, request IDs, prompts and responses yourself, and ask the provider to preserve its logs. Article 73 of the EU AI Act makes this explicit for high-risk systems: providers must not alter the system in a way that could affect later evaluation of the incident's causes before informing the authorities.<a class="ref" href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/03/AI-Incident-Response-1.pdf" target="_blank" rel="noopener" data-n="13" aria-label="Source 13"></a><a class="ref" href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener" data-n="15" aria-label="Source 15"></a><a class="ref" href="https://csrc.nist.gov/pubs/sp/800/86/final" target="_blank" rel="noopener" data-n="16" aria-label="Source 16"></a></p>
+                    <figure class="diagram exercise" id="visual-containment">
+                        <figcaption><strong>Stop harm and preserve evidence</strong> A runaway agent is trying to send more messages. Compare the consequences of ending its session at different points.</figcaption>
+                    </figure>
 
                     <div class="tip-box"><strong>Exam tip:</strong> Order matters. Typical BEST sequence: contain the harm without destroying evidence (isolate, suspend, revoke), preserve evidence (snapshot before changing), then eradicate and recover. Capture anything that would disappear, such as an agent's context and memory, before you end a session or shut a system down. If an option rolls back or retrains before snapshotting, it is usually wrong.<a class="ref" href="https://csrc.nist.gov/pubs/sp/800/86/final" target="_blank" rel="noopener" data-n="16" aria-label="Source 16"></a></div>
 
@@ -2341,6 +2386,9 @@
                     </div>
                     <figcaption><strong>Who gets the new version</strong> In a shadow deployment no user sees its outputs, in a canary a small percentage of real users do, and in blue-green every user does at once. Blue-green is quick to reverse because switching back to the old version is the rollback.<a class="ref" href="https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html" target="_blank" rel="noopener" data-n="12" aria-label="Source 12"></a><a class="ref" href="https://sre.google/workbook/canarying-releases" target="_blank" rel="noopener" data-n="13" aria-label="Source 13"></a><a class="ref" href="https://martinfowler.com/bliki/BlueGreenDeployment.html" target="_blank" rel="noopener" data-n="14" aria-label="Source 14"></a></figcaption>
                     </figure>
+                    <figure class="diagram exercise" id="visual-rollback">
+                        <figcaption><strong>Spot the incomplete rollback</strong> The team restored the old prompt. Which part still differs from the last approved release? Choose a component to check.</figcaption>
+                    </figure>
 
 <div class="knowledge-check" data-id="kc-d6-4"></div>
 
@@ -2362,6 +2410,9 @@
 
 <h3>AI Bill of Materials (AIBOM)</h3>
 <p>An AIBOM extends the SBOM idea to AI. It covers <strong>software</strong> (frameworks, libraries, serving stack), <strong>models</strong> (base model, version, fine-tunes, hashes, license), <strong>data</strong> (training, fine-tuning and retrieval datasets, with their sources and licenses) and <strong>hardware</strong> dependencies (accelerators, firmware, drivers). CycloneDX supports ML-BOMs (since v1.5), and SPDX 3.0 has AI and Dataset profiles. Its security value: when a vulnerable library or a poisoned public dataset is disclosed, a complete and current AIBOM lets you find the affected models quickly. The hardware layer counts too: a flaw in a GPU driver or firmware affects every model that runs on it.</p>
+<figure class="diagram exercise" id="visual-dependencies">
+    <figcaption><strong>Trace the affected services</strong> Two dependencies connect three services. Choose a reported issue to trace which services need review.</figcaption>
+</figure>
 
 <div class="knowledge-check" data-id="kc-d6-5"></div>
 
@@ -2455,6 +2506,9 @@
 
 <h3>Mitigation validation via regression testing</h3>
 <p>Turn every confirmed finding into an automated regression test. Re-run the original attack and its variants after the fix, and after every later model, prompt or data change, because a retrained or vendor-updated model can quietly reintroduce old weaknesses. Also re-check clean performance so that a fix does not break the product.<a class="ref" href="https://atlas.mitre.org/" target="_blank" rel="noopener" data-n="9" aria-label="Source 9"></a><a class="ref" href="https://csrc.nist.gov/pubs/sp/800/218/a/final" target="_blank" rel="noopener" data-n="11" aria-label="Source 11"></a></p>
+<figure class="diagram exercise" id="visual-regression">
+    <figcaption><strong>Did the fix work?</strong> A new filter is tested on the same 50 policy challenges and 50 legitimate requests. Can you close the finding?</figcaption>
+</figure>
 
 <h3>Continuous monitoring for residual risks</h3>
 <p>Residual risk is what remains after mitigations. Monitor it: guardrail block rates, injection detections, unusual query patterns that suggest extraction, token spend anomalies, drift, and new threat intelligence (new ATLAS techniques, OWASP updates). Set thresholds that trigger re-assessment, and confirm that residual risk stays within the appetite the risk owner accepted.<a class="ref" href="https://atlas.mitre.org/" target="_blank" rel="noopener" data-n="9" aria-label="Source 9"></a><a class="ref" href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf" target="_blank" rel="noopener" data-n="21" aria-label="Source 21"></a></p>
@@ -3202,6 +3256,7 @@
     <script src="js/sync.js"></script>
     <script src="js/reading.js"></script>
     <script src="js/marks.js"></script>
+    <script src="js/visuals.js"></script>
     <script src="js/app.js"></script>
     <script>
         // Register Service Worker for PWA

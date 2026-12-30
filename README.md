@@ -6,11 +6,24 @@ Built on the original study guide by [dinoselimovic](https://github.com/dinoseli
 
 ## What's in the guide
 
-- A textbook chapter for each of the six domains, with 18 diagrams, plus a frameworks reference
+- A textbook chapter for each of the six domains, with 18 diagrams and 18 interactive figures, plus a frameworks reference
 - 258 quiz questions with an explanation after every answer, and a mixed quiz weighted by exam domain
 - Two full-length practice exams (160 questions, 3 hours), a half-length exam and a quick exam
 - Flashcards with spaced repetition, and a review list of the questions you missed
 - A study schedule built from your own exam date
+
+### Try the interactive figures
+
+Each domain has three **Try it** figures within its lessons. Choose a case or move a slider to update the diagram and explanation. Using a keyboard, Tab to a button and press Enter or Space, or use the arrow keys on a slider. Figures work offline once the site is saved. They reset on reload and do not affect quiz scores or saved progress.
+
+| Domain | Figures and sections |
+|---|---|
+| 1. Fundamentals | Neural networks (1.1), prompting and tuning (1.2), drift (1.3) |
+| 2. Governance | AI RMF (2.1), fairness metrics (2.2), risk limit (2.3) |
+| 3. Data and models | Deletion and lineage (3.1), privacy budget (3.2), model approval (3.6) |
+| 4. Architecture | Retrieval permissions (4.1), GPU sharing (4.2), deprovisioning (4.7) |
+| 5. Operations | Reject rates (5.1), tool logs (5.2), containment and evidence (5.5) |
+| 6. Testing | Rollback (6.2), AI bill of materials (6.3), regression tests (6.6) |
 
 ## What this version adds
 
