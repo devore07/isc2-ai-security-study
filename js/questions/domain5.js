@@ -1600,7 +1600,7 @@ window.STUDY_DATA.domain5 = {
   },
   {
    "front": "5.5: AI-specific containment actions?",
-   "back": "Model rollback, endpoint isolation, rate limiting, pipeline suspension, agent termination with credential revocation, disabling tools, fallback to a human or rules-based flow."
+   "back": "Endpoint isolation, rate limiting, pipeline suspension, agent termination with credential revocation, disabling tools, fallback to a human or rules-based flow, and model rollback (only after a snapshot of the compromised version)."
   },
   {
    "front": "5.5: What artifacts must be preserved before changing a compromised AI system?",
