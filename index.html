@@ -408,7 +408,7 @@
 
     <h3>AI hardware infrastructure</h3>
     <p><strong>GPUs</strong> run thousands of parallel operations and dominate training and inference. <strong>TPUs</strong> are Google's application-specific chips built for tensor math, and other accelerators (NPUs, custom ASICs) do similar work. <strong>Memory</strong>, especially high-bandwidth memory on the accelerator, often limits which model sizes and context lengths you can serve.</p>
-    <p>On the security side, compute exhaustion is both a denial-of-service risk and a cost risk.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a> Shared GPU memory can also leak data between jobs. In 2024, the "LeftoverLocals" disclosure showed one process reading another's leftover GPU local memory on some vendors' hardware.</p>
+    <p>On the security side, compute exhaustion is both a denial-of-service risk and a cost risk.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a> Shared GPU memory can also leak data between jobs. In 2024, the "LeftoverLocals" disclosure showed one process reading another's leftover GPU local memory on some vendors' hardware.<a class="ref" href="https://blog.trailofbits.com/2024/01/16/leftoverlocals-listening-to-llm-responses-through-leaked-gpu-local-memory/" target="_blank" rel="noopener" data-n="25" aria-label="Source 25"></a></p>
     <div class="tip-box"><strong>Exam tip:</strong> If a question pairs "multi-tenant GPU cluster" with "data leakage," the answer is about isolation (dedicated hardware, memory clearing, confidential computing), not about the model itself.</div>
     <div class="knowledge-check" data-id="kc-d1-4"></div>
 
@@ -775,6 +775,7 @@
         <li><a href="https://github.com/mitre-atlas/atlas-data" target="_blank" rel="noopener">MITRE ATLAS data and changelog</a></li>
         <li><a href="https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development/guidelines/secure-deployment" target="_blank" rel="noopener">NCSC, Guidelines for secure AI system development: secure deployment</a></li>
         <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener">EU AI Act, Regulation (EU) 2024/1689</a></li>
+        <li><a href="https://blog.trailofbits.com/2024/01/16/leftoverlocals-listening-to-llm-responses-through-leaked-gpu-local-memory/" target="_blank" rel="noopener">Trail of Bits, LeftoverLocals (CVE-2023-4969)</a></li>
     </ol>
 
     <button class="mark-complete-btn" data-chapter="domain1">Mark as Complete</button>
@@ -943,7 +944,7 @@
     </ul>
 
     <h3>IP, copyright and fair use of training data</h3>
-    <p>US fair use weighs four factors: the purpose of the use (including how transformative it is), the nature of the work, the amount used, and the effect on the market. Court outcomes on AI training differ with the facts.</p>
+    <p>US fair use weighs four factors: the purpose of the use (including how transformative it is), the nature of the work, the amount used, and the effect on the market. Court outcomes on AI training differ with the facts.<a class="ref" href="https://www.law.cornell.edu/uscode/text/17/107" target="_blank" rel="noopener" data-n="23" aria-label="Source 23"></a></p>
     <p>In the EU, the text-and-data-mining exception respects machine-readable opt-outs by rights holders. GPAI providers must also keep a copyright policy and publish a summary of their training content.<a class="ref" href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener" data-n="2" aria-label="Source 2"></a></p>
     <p>Practical controls include using licensed or provenance-tracked datasets, honoring opt-outs, filtering regurgitated content, and obtaining IP indemnities from vendors.<a class="ref" href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener" data-n="2" aria-label="Source 2"></a></p>
 
@@ -1125,6 +1126,7 @@
         <li><a href="https://confidentialcomputing.io/wp-content/uploads/sites/10/2023/03/CCC_outreach_whitepaper_updated_November_2022.pdf" target="_blank" rel="noopener">Confidential Computing Consortium white paper (Nov 2022)</a></li>
         <li><a href="https://arxiv.org/abs/2311.08943" target="_blank" rel="noopener">Hobbs and Li, Safety, Trust, and Ethics Considerations for Human-AI Teaming in Aerospace Control</a></li>
         <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-50r1.pdf" target="_blank" rel="noopener">NIST SP 800-50r1, Building a Cybersecurity and Privacy Learning Program</a></li>
+        <li><a href="https://www.law.cornell.edu/uscode/text/17/107" target="_blank" rel="noopener">17 U.S.C. 107, Fair use</a></li>
     </ol>
 
     <button class="mark-complete-btn" data-chapter="domain2">Mark as Complete</button>
@@ -1153,7 +1155,7 @@
     <h3>Data sovereignty and cross-border residency</h3>
     <p><strong>Residency</strong> is where the data is physically stored or processed. <strong>Sovereignty</strong> means the data is subject to the laws of the jurisdiction that holds it. <strong>Localization</strong> is a legal rule that data must stay in-country.</p>
     <p>In AI systems, data crosses borders in ways that are easy to miss. Training may run in one region and inference in another, a vector store may be replicated globally, a vendor may log prompts overseas, or support staff abroad may be able to open the data remotely. Under the GDPR, transfers outside the EEA need a Chapter V mechanism, such as an adequacy decision, standard contractual clauses, or binding corporate rules.<a class="ref" href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></p>
-    <p>Keeping data in-country does not settle sovereignty on its own, because a provider can be ordered by its home country to hand over data it controls, wherever that data is stored. The US CLOUD Act works this way. Keys that the provider cannot use reduce this exposure.</p>
+    <p>Keeping data in-country does not settle sovereignty on its own, because a provider can be ordered by its home country to hand over data it controls, wherever that data is stored. The US CLOUD Act works this way.<a class="ref" href="https://www.law.cornell.edu/uscode/text/18/2713" target="_blank" rel="noopener" data-n="21" aria-label="Source 21"></a> Keys that the provider cannot use reduce this exposure.</p>
 
     <h3>Classification, tagging and sensitive data impact assessments</h3>
     <p>Classify data before it enters an AI pipeline, and make the tags machine-readable so that they travel with the data into feature stores, embeddings, and fine-tuning sets. Embeddings and model outputs derived from sensitive data inherit its sensitivity.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="2" aria-label="Source 2"></a></p>
@@ -1326,7 +1328,7 @@
     </ul>
 
     <h3>Key management lifecycle</h3>
-    <p>Keys move through generation, distribution, storage, use, rotation, revocation, and destruction. A <strong>KMS</strong> (often backed by an HSM) centralizes this lifecycle, usually with <em>envelope encryption</em>: data keys encrypt the data, and a key-encryption key in the KMS wraps the data keys.<a class="ref" href="https://docs.cloud.google.com/kms/docs/envelope-encryption" target="_blank" rel="noopener" data-n="15" aria-label="Source 15"></a> <strong>Rotation</strong> limits the blast radius of a compromised key. Cryptoperiods follow policy (see NIST SP 800-57).</p>
+    <p>Keys move through generation, distribution, storage, use, rotation, revocation, and destruction. A <strong>KMS</strong> (often backed by an HSM) centralizes this lifecycle, usually with <em>envelope encryption</em>: data keys encrypt the data, and a key-encryption key in the KMS wraps the data keys.<a class="ref" href="https://docs.cloud.google.com/kms/docs/envelope-encryption" target="_blank" rel="noopener" data-n="15" aria-label="Source 15"></a> <strong>Rotation</strong> limits the blast radius of a compromised key. Cryptoperiods follow policy (see NIST SP 800-57).<a class="ref" href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final" target="_blank" rel="noopener" data-n="22" aria-label="Source 22"></a></p>
     <p><strong>BYOK</strong> and HYOK differ in where the key is held. BYOK lets a customer import its own key material into the provider's KMS, whereas HYOK (or external key management) keeps the keys outside the provider entirely.<a class="ref" href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html" target="_blank" rel="noopener" data-n="16" aria-label="Source 16"></a></p>
     <p><strong>Secret management</strong> (vaults) holds the API keys and tokens used by pipelines and agents. These secrets should never appear in code or prompts.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="2" aria-label="Source 2"></a></p>
                     <figure class="diagram">
@@ -1525,6 +1527,8 @@
         <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener">NIST SP 800-53 Rev. 5: Security and Privacy Controls</a></li>
         <li><a href="https://arxiv.org/abs/2605.29245" target="_blank" rel="noopener">Implicit Identity Technologies for LLMs: Fingerprinting and Watermarking (survey, 2026)</a></li>
         <li><a href="https://www.ic3.gov/CSA/2025/250522.pdf" target="_blank" rel="noopener">CISA, NSA and partners: AI Data Security</a></li>
+        <li><a href="https://www.law.cornell.edu/uscode/text/18/2713" target="_blank" rel="noopener">18 U.S.C. 2713 (CLOUD Act)</a></li>
+        <li><a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final" target="_blank" rel="noopener">NIST SP 800-57 Part 1 Rev. 5, Recommendation for Key Management</a></li>
     </ol>
 
     <button class="mark-complete-btn" data-chapter="domain3">Mark as Complete</button>
@@ -1617,7 +1621,7 @@
 
     <h3>Isolated accelerator capacity</h3>
     <p>GPUs shared across tenants can leak data through leftover memory or side channels. Dedicated hosts or GPUs give the strongest isolation, followed by hardware partitioning (for example, NVIDIA Multi-Instance GPU). The weakest is time-slicing, where jobs take turns on the whole GPU. To limit exposure, schedule sensitive jobs on dedicated nodes and clear memory between jobs.<a class="ref" href="https://blog.trailofbits.com/2024/01/16/leftoverlocals-listening-to-llm-responses-through-leaked-gpu-local-memory" target="_blank" rel="noopener" data-n="11" aria-label="Source 11"></a></p>
-    <p>Confidential computing is a separate kind of protection, not a step on this scale. It protects data while the data is in use, even from the host operator. Because it does not combine with every sharing option, check what your hardware and driver support.</p>
+    <p>Confidential computing is a separate kind of protection, not a step on this scale. It protects data while the data is in use, even from the host operator.<a class="ref" href="https://www.nvidia.com/en-us/data-center/solutions/confidential-computing/" target="_blank" rel="noopener" data-n="24" aria-label="Source 24"></a> Because it does not combine with every sharing option, check what your hardware and driver support.</p>
     <figure class="diagram exercise" id="visual-gpu">
         <figcaption><strong>Who shares the GPU, and when?</strong> Time runs left to right. Each strip is one GPU. Which setup lets A and B run simultaneously in separate hardware partitions?</figcaption>
     </figure>
@@ -1919,6 +1923,7 @@
         <li><a href="https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-162.pdf" target="_blank" rel="noopener">NIST SP 800-162 Guide to ABAC</a></li>
         <li><a href="https://learn.microsoft.com/en-us/entra/identity-platform/delegated-access-primer" target="_blank" rel="noopener">Microsoft identity platform: delegated access</a></li>
         <li><a href="https://learn.microsoft.com/en-us/entra/id-governance/agent-id-governance-overview" target="_blank" rel="noopener">Microsoft Entra: governing agent identities</a></li>
+        <li><a href="https://www.nvidia.com/en-us/data-center/solutions/confidential-computing/" target="_blank" rel="noopener">NVIDIA Confidential Computing</a></li>
     </ol>
 
     <button class="mark-complete-btn" data-chapter="domain4">Mark as Complete</button>
@@ -2076,7 +2081,7 @@
                     <h3>Multi-disciplinary escalation paths</h3>
                     <p>AI incidents need SecOps, MLOps, data science, legal, and compliance. Data science can tell whether behavior is a model limitation or an attack, while legal and compliance decide on notification.<a class="ref" href="https://genai.owasp.org/resource/genai-incident-response-guide-1-0" target="_blank" rel="noopener" data-n="6" aria-label="Source 6"></a></p>
                     <p>Under the EU AI Act (Article 73), providers of high-risk AI systems must report serious incidents to the market surveillance authorities of the Member State where they occurred, within deadlines set in the Article. The general outer limit is 15 days after becoming aware, with shorter limits for a death or for widespread or critical-infrastructure incidents.<a class="ref" href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener" data-n="15" aria-label="Source 15"></a></p>
-                    <p>Under GDPR Article 33, the controller must notify the supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours of becoming aware of it, unless the breach is unlikely to put people at risk.</p>
+                    <p>Under GDPR Article 33, the controller must notify the supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours of becoming aware of it, unless the breach is unlikely to put people at risk.<a class="ref" href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" target="_blank" rel="noopener" data-n="20" aria-label="Source 20"></a></p>
 
                     <h3>AI-specific containment actions</h3>
                     <ul>
@@ -2270,6 +2275,7 @@
                         <li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker" target="_blank" rel="noopener">Microsoft Azure Architecture Center: Circuit Breaker pattern</a></li>
                         <li><a href="https://airc.nist.gov/airmf-resources/playbook/manage" target="_blank" rel="noopener">NIST AI RMF Playbook: Manage</a></li>
                         <li><a href="https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final" target="_blank" rel="noopener">NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems</a></li>
+                        <li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" target="_blank" rel="noopener">GDPR, Regulation (EU) 2016/679</a></li>
                     </ol>
 
                     <button class="mark-complete-btn" data-chapter="domain5">Mark as Complete</button>
@@ -2488,7 +2494,7 @@
 
 <h3>Third-party vendor risks, certifications, and assessment reports</h3>
 <p>Foundation-model APIs, hosted vector databases, pre-trained models from public hubs, labeling vendors, and data brokers all extend your attack surface. Assess these vendors with security questionnaires, SOC 2 Type II reports, ISO/IEC 27001 and ISO/IEC 42001 certificates, model cards, and red-team summaries.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a><a class="ref" href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf" target="_blank" rel="noopener" data-n="15" aria-label="Source 15"></a></p>
-<p>Check the <em>scope</em> of any certificate or report, because a certificate that covers the vendor's corporate IT but not the model-hosting service gives little assurance. For SOC 2, a <strong>Type I</strong> report covers the design of controls at one point in time, whereas a <strong>Type II</strong> report also tests whether they worked over a period, so it is stronger evidence.</p>
+<p>Check the <em>scope</em> of any certificate or report, because a certificate that covers the vendor's corporate IT but not the model-hosting service gives little assurance. For SOC 2, a <strong>Type I</strong> report covers the design of controls at one point in time, whereas a <strong>Type II</strong> report also tests whether they worked over a period, so it is stronger evidence.<a class="ref" href="https://catalogimages.wiley.com/images/db/pdf/9781945498602.excerpt.pdf" target="_blank" rel="noopener" data-n="24" aria-label="Source 24"></a></p>
 <p>Contracts with vendors should cover retention of your data, its use for training, breach notification, model-change notice, and audit rights.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a><a class="ref" href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf" target="_blank" rel="noopener" data-n="15" aria-label="Source 15"></a></p>
 <div class="tip-box"><strong>Exam tip:</strong> A certification is evidence, not a guarantee. When a stem says the vendor "is ISO certified," the BEST next step is usually to verify the scope and the date and to fill the remaining gaps through contract terms and your own testing.</div>
 
@@ -2500,10 +2506,10 @@
 </ul>
 
 <h3>Pedigree and provenance verification</h3>
-<p><strong>Provenance</strong> is the recorded history of a component: where it came from, who has held it, and what has changed. <strong>Pedigree</strong> goes further. NIST uses the term for the checked make-up and provenance of a component, such as which open source and proprietary code a product contains, and in which versions.</p>
+<p><strong>Provenance</strong> is the recorded history of a component: where it came from, who has held it, and what has changed. <strong>Pedigree</strong> goes further. NIST uses the term for the checked make-up and provenance of a component, such as which open source and proprietary code a product contains, and in which versions.<a class="ref" href="https://csrc.nist.gov/glossary/term/pedigree" target="_blank" rel="noopener" data-n="22" aria-label="Source 22"></a></p>
 <p>Cryptographic hashes (SHA-256) prove integrity: the bytes are the ones approved. Digital signatures add authenticity by showing that a known party vouched for those bytes.<a class="ref" href="https://atlas.mitre.org/" target="_blank" rel="noopener" data-n="9" aria-label="Source 9"></a> OpenSSF Model Signing (released in 2025 and built on Sigstore) produces a detached signature over every file in a model directory.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></p>
-<p>Verify components at the <strong>point of use</strong> (load time), not only at build time, and require rebuilt components to match approved digests.<a class="ref" href="https://atlas.mitre.org/" target="_blank" rel="noopener" data-n="9" aria-label="Source 9"></a> A rebuild only matches if the build is reproducible. If it is not, treat the rebuilt component as a new version: check its signature, test it, and approve it.</p>
-<p>Generated <em>content</em> can carry provenance too: C2PA Content Credentials attach signed provenance manifests to media.</p>
+<p>Verify components at the <strong>point of use</strong> (load time), not only at build time, and require rebuilt components to match approved digests.<a class="ref" href="https://atlas.mitre.org/" target="_blank" rel="noopener" data-n="9" aria-label="Source 9"></a> A rebuild only matches if the build is reproducible.<a class="ref" href="https://reproducible-builds.org/docs/definition/" target="_blank" rel="noopener" data-n="23" aria-label="Source 23"></a> If it is not, treat the rebuilt component as a new version: check its signature, test it, and approve it.</p>
+<p>Generated <em>content</em> can carry provenance too: C2PA Content Credentials attach signed provenance manifests to media.<a class="ref" href="https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html" target="_blank" rel="noopener" data-n="25" aria-label="Source 25"></a></p>
 
 <h3>AI Bill of Materials (AIBOM)</h3>
 <p>An AIBOM extends the SBOM idea to AI. It covers <strong>software</strong> (frameworks, libraries, serving stack), <strong>models</strong> (base model, version, fine-tunes, hashes, license), <strong>data</strong> (training, fine-tuning, and retrieval datasets, with their sources and licenses), and <strong>hardware</strong> dependencies (accelerators, firmware, drivers). CycloneDX has supported ML-BOMs since v1.5, and SPDX 3.0 has AI and Dataset profiles.<a class="ref" href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener" data-n="4" aria-label="Source 4"></a></p>
@@ -2652,6 +2658,10 @@
     <li><a href="https://github.com/NVIDIA/garak" target="_blank" rel="noopener">NVIDIA garak README</a></li>
     <li><a href="https://github.com/mitre-atlas/atlas-data" target="_blank" rel="noopener">MITRE ATLAS data and changelog</a></li>
     <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf" target="_blank" rel="noopener">NIST AI 100-1, AI Risk Management Framework (AI RMF 1.0)</a></li>
+    <li><a href="https://csrc.nist.gov/glossary/term/pedigree" target="_blank" rel="noopener">NIST CSRC Glossary: pedigree</a></li>
+    <li><a href="https://reproducible-builds.org/docs/definition/" target="_blank" rel="noopener">Reproducible Builds: Definitions</a></li>
+    <li><a href="https://catalogimages.wiley.com/images/db/pdf/9781945498602.excerpt.pdf" target="_blank" rel="noopener">AICPA SOC 2 Guide (2018 edition, publisher excerpt)</a></li>
+    <li><a href="https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html" target="_blank" rel="noopener">C2PA Technical Specification 2.5</a></li>
 </ol>
 
 <button class="mark-complete-btn" data-chapter="domain6">Mark as Complete</button>
